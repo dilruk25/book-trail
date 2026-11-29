@@ -1,8 +1,8 @@
 const AdminDashboardPage = () => {
   return (
-    <main>
+    <section>
       <p>Admin Dashboard Page</p>
-    </main>
+    </section>
   )
 }
 

@@ -1,8 +1,8 @@
 const LoginPage = () => {
   return (
-    <main>
+    <section>
       <p>Login Page</p>
-    </main>
+    </section>
   )
 }
 
