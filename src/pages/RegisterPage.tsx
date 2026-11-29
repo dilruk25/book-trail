@@ -1,8 +1,8 @@
 const RegisterPage = () => {
   return (
-    <main>
+    <section>
       <p>Register Page</p>
-    </main>
+    </section>
   )
 }
 

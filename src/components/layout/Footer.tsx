@@ -1,5 +1,5 @@
 const Footer = () => {
-  return <h3>Footer</h3>
+  return <p>Footer</p>
 }
 
 export default Footer

@@ -1,5 +1,5 @@
 const Navbar = () => {
-  return <h3>Navbar</h3>
+  return <p>Navbar</p>
 }
 
 export default Navbar
