@@ -1,8 +1,8 @@
 const BookDetailsPage = () => {
   return (
-    <main>
+    <section>
       <p>Book Details Page</p>
-    </main>
+    </section>
   )
 }
 
