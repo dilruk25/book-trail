@@ -1,5 +1,5 @@
 import booksUrl from '../data/books.json?url'
-import type { book } from '../types/book.ts'
+import type { Book } from '../types/book.ts'
 
 export interface BookFilterCriteria {
   searchQuery: string
@@ -7,25 +7,31 @@ export interface BookFilterCriteria {
 }
 
 /** Fetches the book catalog from books.json. */
-export const fetchBooks = async (signal?: AbortSignal): Promise<book[]> => {
+export const fetchBooks = async (signal?: AbortSignal): Promise<Book[]> => {
   const response = await fetch(booksUrl, { signal })
   if (!response.ok) {
     throw new Error(`Failed to load books (${response.status})`)
   }
-  return (await response.json()) as book[]
+
+  const data: unknown = await response.json()
+  if (!Array.isArray(data)) {
+    throw new Error('Invalid books data format')
+  }
+
+  return data as Book[]
 }
 
 /** Returns sorted unique genres from the catalog prefixed with 'All'. */
-export const getBookGenres = (books: book[]): string[] => {
+export const getBookGenres = (books: Book[]): string[] => {
   const unique = Array.from(new Set(books.map((b) => b.genre))).sort()
   return ['All', ...unique]
 }
 
 /** Filters books by selected genre and case-insensitive title or author query. */
 export const filterBooks = (
-  books: book[],
+  books: Book[],
   { searchQuery, selectedGenre }: BookFilterCriteria,
-): book[] => {
+): Book[] => {
   const normalizedQuery = searchQuery.trim().toLowerCase()
 
   return books.filter((item) => {

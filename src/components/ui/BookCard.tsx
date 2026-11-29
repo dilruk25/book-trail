@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import type { book } from '../../types/book.ts'
+import type { Book } from '../../types/book.ts'
 
 const BookCard = ({
   id,
@@ -11,7 +11,7 @@ const BookCard = ({
   totalCopies,
   availableCopies,
   rating,
-}: book) => {
+}: Book) => {
   const isAvailable = availableCopies > 0
 
   return (
