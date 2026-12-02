@@ -49,6 +49,7 @@ const BookListPage = () => {
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="Search books by title or author"
             placeholder="Search by title or author..."
             className="rounded-lg border bg-white px-3 py-1.5 text-sm focus:border-amber-700 focus:outline-none"
           />
