@@ -3,9 +3,9 @@ import { NavLink } from 'react-router'
 
 const HeroSection = () => {
   return (
-    <section className="flex flex-col items-stretch gap-10 bg-amber-700 lg:w-full lg:flex-row lg:justify-between">
-      {/*  Hero Content*/}
-      <div className="flex w-full flex-col items-start gap-5 bg-green-300 lg:flex-1">
+    <section className="flex flex-col items-stretch gap-10 lg:w-full lg:flex-row lg:justify-between">
+      {/* Hero Content */}
+      <div className="flex w-full flex-col items-start gap-5 lg:flex-1">
         <p className="text-sm">YOUR NEXT CHAPTER STARTS HERE</p>
         <h1 className="text-4xl font-bold md:text-6xl">
           Good books.
@@ -15,17 +15,16 @@ const HeroSection = () => {
         <p className="text-base">
           Discover stories you’ll love, borrow at your own pace, and make room for a little wonder.
         </p>
-        <div></div>
 
         <div className="flex flex-wrap items-center gap-2">
           <p className="flex">Popular:</p>
-          <NavLink className="flex" to="/">
+          <NavLink className="flex hover:underline" to="/books">
             Fiction
           </NavLink>
-          <NavLink className="flex" to="/">
+          <NavLink className="flex hover:underline" to="/books">
             Personal growth
           </NavLink>
-          <NavLink className="flex" to="/">
+          <NavLink className="flex hover:underline" to="/books">
             Mystery
           </NavLink>
         </div>
@@ -35,8 +34,8 @@ const HeroSection = () => {
         </div>
       </div>
 
-      {/*Hero Image*/}
-      <div className="flex w-full justify-center bg-amber-300 lg:flex-1 lg:justify-end">
+      {/* Hero Image */}
+      <div className="flex w-full justify-center lg:flex-1 lg:justify-end">
         <img
           src={carouselImage1}
           alt="BookTrail library illustration"
