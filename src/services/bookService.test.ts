@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Book } from '../types/book.ts'
-import { fetchBooks, filterBooks, getBookGenres } from './bookService.ts'
+import {
+  fetchBooks,
+  filterBooks,
+  getBookCatalogView,
+  getBookGenres,
+  getPaginationTokens,
+  paginateBooks,
+  sortBooks,
+} from './bookService.ts'
 
 const sampleBooks: Book[] = [
   {
@@ -13,6 +21,7 @@ const sampleBooks: Book[] = [
     totalCopies: 5,
     availableCopies: 3,
     rating: 4.8,
+    isbn: '978-0735211292',
   },
   {
     id: 'BK-002',
@@ -24,6 +33,7 @@ const sampleBooks: Book[] = [
     totalCopies: 4,
     availableCopies: 0,
     rating: 4.6,
+    isbn: '978-0062315007',
   },
   {
     id: 'BK-003',
@@ -37,6 +47,20 @@ const sampleBooks: Book[] = [
     rating: 4.5,
   },
 ]
+
+const buildManyBooks = (count: number): Book[] =>
+  Array.from({ length: count }, (_, index) => ({
+    id: `BK-${String(index + 1).padStart(3, '0')}`,
+    title: `Book ${String(index + 1).padStart(2, '0')}`,
+    author: `Author ${index + 1}`,
+    genre: index % 2 === 0 ? 'Fiction' : 'Science',
+    description: `Description ${index + 1}`,
+    publishedYear: 2000 + index,
+    totalCopies: 3,
+    availableCopies: index % 3 === 0 ? 0 : 2,
+    rating: Number((4.0 + (index % 5) * 0.2).toFixed(1)),
+    isbn: `978-0000000${String(index + 1).padStart(2, '0')}`,
+  }))
 
 describe('bookService', () => {
   afterEach(() => {
@@ -122,6 +146,14 @@ describe('bookService', () => {
       expect(result.map((b) => b.id)).toEqual(['BK-001'])
     })
 
+    it('filterBooks_whenQueryMatchesIsbn_returnsMatchingBooks', () => {
+      const result = filterBooks(sampleBooks, {
+        searchQuery: '978-0062315007',
+        selectedGenre: 'All',
+      })
+      expect(result.map((b) => b.id)).toEqual(['BK-002'])
+    })
+
     it('filterBooks_whenGenreSelected_returnsBooksInGenre', () => {
       const result = filterBooks(sampleBooks, { searchQuery: '', selectedGenre: 'Self-help' })
       expect(result.map((b) => b.id)).toEqual(['BK-001', 'BK-003'])
@@ -133,6 +165,168 @@ describe('bookService', () => {
         selectedGenre: 'Self-help',
       })
       expect(result.map((b) => b.id)).toEqual(['BK-003'])
+    })
+
+    it('filterBooks_whenAvailabilityIsAvailable_returnsBooksWithCopies', () => {
+      const result = filterBooks(sampleBooks, {
+        searchQuery: '',
+        selectedGenre: 'All',
+        availability: 'available',
+      })
+      expect(result.map((b) => b.id)).toEqual(['BK-001', 'BK-003'])
+    })
+
+    it('filterBooks_whenAvailabilityIsOnLoan_returnsBooksWithZeroCopies', () => {
+      const result = filterBooks(sampleBooks, {
+        searchQuery: '',
+        selectedGenre: 'All',
+        availability: 'on-loan',
+      })
+      expect(result.map((b) => b.id)).toEqual(['BK-002'])
+    })
+
+    it('filterBooks_whenAllCriteriaCombined_returnsIntersection', () => {
+      const result = filterBooks(sampleBooks, {
+        searchQuery: 'atomic',
+        selectedGenre: 'Self-help',
+        availability: 'available',
+      })
+      expect(result.map((b) => b.id)).toEqual(['BK-001'])
+    })
+  })
+
+  describe('sortBooks', () => {
+    it('sortBooks_whenRecommended_preservesInputOrderWithoutMutating', () => {
+      const input = [sampleBooks[1], sampleBooks[0], sampleBooks[2]]
+      const result = sortBooks(input, 'recommended')
+
+      expect(result.map((b) => b.id)).toEqual(['BK-002', 'BK-001', 'BK-003'])
+      expect(result).not.toBe(input)
+    })
+
+    it('sortBooks_whenTitleAsc_sortsByTitleThenId', () => {
+      const tieBooks: Book[] = [
+        { ...sampleBooks[0], id: 'BK-010', title: 'Same Title' },
+        { ...sampleBooks[1], id: 'BK-002', title: 'Same Title' },
+        { ...sampleBooks[2], id: 'BK-003', title: 'Alpha' },
+      ]
+
+      const result = sortBooks(tieBooks, 'title-asc')
+      expect(result.map((b) => b.id)).toEqual(['BK-003', 'BK-002', 'BK-010'])
+    })
+
+    it('sortBooks_whenRatingDesc_sortsByRatingDescThenTitleAsc', () => {
+      const tieBooks: Book[] = [
+        { ...sampleBooks[0], id: 'BK-001', title: 'Zebra', rating: 4.8 },
+        { ...sampleBooks[1], id: 'BK-002', title: 'Alpha', rating: 4.8 },
+        { ...sampleBooks[2], id: 'BK-003', title: 'Beta', rating: 4.9 },
+      ]
+
+      const result = sortBooks(tieBooks, 'rating-desc')
+      expect(result.map((b) => b.id)).toEqual(['BK-003', 'BK-002', 'BK-001'])
+    })
+
+    it('sortBooks_whenNewest_sortsByPublishedYearDescThenTitleAsc', () => {
+      const tieBooks: Book[] = [
+        { ...sampleBooks[0], id: 'BK-001', title: 'Zebra', publishedYear: 2020 },
+        { ...sampleBooks[1], id: 'BK-002', title: 'Alpha', publishedYear: 2020 },
+        { ...sampleBooks[2], id: 'BK-003', title: 'Beta', publishedYear: 2023 },
+      ]
+
+      const result = sortBooks(tieBooks, 'newest')
+      expect(result.map((b) => b.id)).toEqual(['BK-003', 'BK-002', 'BK-001'])
+    })
+  })
+
+  describe('paginateBooks', () => {
+    it('paginateBooks_whenEmpty_returnsZeroBoundsAndPageOne', () => {
+      expect(paginateBooks([], 2, 6)).toEqual({
+        items: [],
+        currentPage: 1,
+        totalPages: 1,
+        startIndex: 0,
+        endIndex: 0,
+      })
+    })
+
+    it('paginateBooks_whenValidPage_slicesItemsAndComputesBounds', () => {
+      const books = buildManyBooks(14)
+
+      const page2 = paginateBooks(books, 2, 6)
+      expect(page2.currentPage).toBe(2)
+      expect(page2.totalPages).toBe(3)
+      expect(page2.startIndex).toBe(7)
+      expect(page2.endIndex).toBe(12)
+      expect(page2.items).toHaveLength(6)
+      expect(page2.items[0].id).toBe('BK-007')
+
+      const page3 = paginateBooks(books, 3, 6)
+      expect(page3.currentPage).toBe(3)
+      expect(page3.startIndex).toBe(13)
+      expect(page3.endIndex).toBe(14)
+      expect(page3.items).toHaveLength(2)
+    })
+
+    it('paginateBooks_whenPageOutOfRange_clampsCurrentPage', () => {
+      const books = buildManyBooks(8)
+
+      expect(paginateBooks(books, 0, 6).currentPage).toBe(1)
+      expect(paginateBooks(books, -5, 6).currentPage).toBe(1)
+      expect(paginateBooks(books, 99, 6).currentPage).toBe(2)
+    })
+
+    it('paginateBooks_whenPageSizeInvalid_defaultsToSix', () => {
+      const books = buildManyBooks(8)
+
+      const result = paginateBooks(books, 1, 0)
+      expect(result.items).toHaveLength(6)
+      expect(result.totalPages).toBe(2)
+    })
+  })
+
+  describe('getPaginationTokens', () => {
+    it('getPaginationTokens_whenSinglePage_returnsEmptyArray', () => {
+      expect(getPaginationTokens(1, 1)).toEqual([])
+      expect(getPaginationTokens(1, 0)).toEqual([])
+    })
+
+    it('getPaginationTokens_whenSevenOrFewerPages_returnsAllPages', () => {
+      expect(getPaginationTokens(2, 5)).toEqual([1, 2, 3, 4, 5])
+      expect(getPaginationTokens(4, 7)).toEqual([1, 2, 3, 4, 5, 6, 7])
+    })
+
+    it('getPaginationTokens_whenMoreThanSevenPages_returnsEllipsisWindow', () => {
+      expect(getPaginationTokens(1, 10)).toEqual([1, 2, 3, 4, 'ellipsis', 10])
+      expect(getPaginationTokens(3, 10)).toEqual([1, 2, 3, 4, 'ellipsis', 10])
+      expect(getPaginationTokens(5, 10)).toEqual([1, 'ellipsis', 4, 5, 6, 'ellipsis', 10])
+      expect(getPaginationTokens(8, 10)).toEqual([1, 'ellipsis', 7, 8, 9, 10])
+      expect(getPaginationTokens(10, 10)).toEqual([1, 'ellipsis', 7, 8, 9, 10])
+      expect(getPaginationTokens(99, 10)).toEqual([1, 'ellipsis', 7, 8, 9, 10])
+    })
+  })
+
+  describe('getBookCatalogView', () => {
+    it('getBookCatalogView_composesFilteringSortingPaginationAndGenres', () => {
+      const books = buildManyBooks(15)
+
+      const view = getBookCatalogView(books, {
+        searchQuery: '',
+        selectedGenre: 'Fiction',
+        availability: 'available',
+        sortBy: 'title-asc',
+        currentPage: 99,
+        pageSize: 3,
+      })
+
+      expect(view.genres).toEqual(['All', 'Fiction', 'Science'])
+      expect(view.totalCatalogCount).toBe(15)
+      expect(view.totalFilteredCount).toBe(5)
+      expect(view.totalPages).toBe(2)
+      expect(view.currentPage).toBe(2)
+      expect(view.startIndex).toBe(4)
+      expect(view.endIndex).toBe(5)
+      expect(view.items).toHaveLength(2)
+      expect(view.paginationTokens).toEqual([1, 2])
     })
   })
 })
