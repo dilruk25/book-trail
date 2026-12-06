@@ -1,60 +1,54 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import type { Book } from '../../types/book.ts'
+import Badge from './Badge.tsx'
 
-const BookCard = ({
-  id,
-  title,
-  author,
-  genre,
-  description,
-  publishedYear,
-  totalCopies,
-  availableCopies,
-  rating,
-}: Book) => {
-  const isAvailable = availableCopies > 0
+export type BookCardProps = Book
+
+const BookCard = ({ id, title, author, genre, availableCopies, coverImage }: BookCardProps) => {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const hasCoverImage = Boolean(coverImage && failedSrc !== coverImage)
 
   return (
-    <article className="flex h-full flex-col justify-between rounded-xl border border-gray-200 bg-white p-5 shadow-xs transition hover:shadow-md">
-      {/*Adds consistent vertical spacing between sections*/}
-      <div className="space-y-3">
-        {/*Top section - Genre + Rating*/}
-        <div className="flex items-center justify-between gap-2">
-          <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
-            {genre}
-          </span>
-          <span className="text-xs font-semibold text-gray-700">★ {rating.toFixed(1)}</span>
+    <Link
+      to={`/books/${id}`}
+      className="group block h-full rounded-[12px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+    >
+      <article className="flex h-full flex-col gap-[10px] rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] p-[16px] transition group-hover:border-[var(--color-accent)]/40 group-hover:shadow-md">
+        <div className="flex h-[254px] w-full items-center justify-center bg-[var(--color-tint)] p-[16px]">
+          <div className="relative h-[216px] w-[144px] shrink-0 overflow-hidden rounded-[2px]">
+            {hasCoverImage && coverImage ? (
+              <img
+                src={coverImage}
+                alt={`${title} cover`}
+                onError={() => setFailedSrc(coverImage)}
+                className="size-full rounded-[2px] object-cover"
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                className="flex size-full flex-col justify-between rounded-[2px] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-left shadow-xs"
+              >
+                <span className="text-[10px] font-semibold tracking-wider text-[var(--color-accent)] uppercase">
+                  {genre}
+                </span>
+                <span className="line-clamp-4 font-serif text-[13px] leading-snug font-medium text-[var(--color-text)]">
+                  {title}
+                </span>
+                <span className="line-clamp-1 text-[11px] text-[var(--color-muted)]">{author}</span>
+              </div>
+            )}
+          </div>
         </div>
 
-        {/*Middle section - Title + Author*/}
-        <div>
-          <h2 className="line-clamp-2 text-lg font-semibold text-gray-900">{title}</h2>
-          <p className="text-sm text-gray-600">
-            {author} · {publishedYear}
-          </p>
-        </div>
+        <Badge available={availableCopies > 0} className="self-start" />
 
-        {/*Middle section - Short Book Description*/}
-        <p className="line-clamp-3 text-sm text-gray-600">{description}</p>
-      </div>
-
-      {/*------------------------------------------------------------------------------------------------------------------*/}
-      {/*Bottom Section - Availability + View Details*/}
-      <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3">
-        <span
-          className={`text-xs font-medium ${isAvailable ? 'text-emerald-700' : 'text-red-600'}`}
-        >
-          {isAvailable ? `${availableCopies}/${totalCopies} available` : 'Out of stock'}
-        </span>
-
-        <Link
-          to={`/books/${id}`}
-          className="text-xs font-semibold text-amber-700 hover:text-amber-900 hover:underline"
-        >
-          View details →
-        </Link>
-      </div>
-    </article>
+        <h2 className="font-serif text-[20px] leading-[1.45] font-medium text-[var(--color-text)]">
+          {title}
+        </h2>
+        <p className="text-[14px] leading-[1.45] text-[var(--color-muted)]">{author}</p>
+      </article>
+    </Link>
   )
 }
 

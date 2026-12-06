@@ -1,21 +1,27 @@
-import Navbar from '../components/layout/Navbar.tsx'
+import { Outlet, useMatch } from 'react-router'
 import Footer from '../components/layout/Footer.tsx'
-import { Outlet } from 'react-router'
+import Navbar from '../components/layout/Navbar.tsx'
 
 const AppLayout = () => {
+  const isBooksCatalogRoute = Boolean(useMatch('/books'))
+
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="bg-amber-700">
+    <div className="flex min-h-screen flex-col bg-[var(--color-background)] text-[var(--color-text)]">
+      <header>
         <Navbar />
       </header>
 
-      <main className="w-full flex-1 bg-amber-200 px-4 py-6 sm:px-6 lg:px-8">
-        <div className="mx-auto w-full max-w-7xl">
+      <main className="w-full flex-1">
+        {isBooksCatalogRoute ? (
           <Outlet />
-        </div>
+        ) : (
+          <div className="mx-auto w-full max-w-[1440px] px-[24px] py-8 md:px-[40px] lg:px-[64px] xl:px-[96px]">
+            <Outlet />
+          </div>
+        )}
       </main>
 
-      <footer className="bg-amber-700">
+      <footer>
         <Footer />
       </footer>
     </div>

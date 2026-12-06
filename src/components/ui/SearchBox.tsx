@@ -1,43 +1,58 @@
-const SearchBox = () => {
+import type { RefObject } from 'react'
+import searchGlyph from '../../assets/icons/search-glyph.svg'
+import Button from './Button.tsx'
+
+export interface SearchBoxProps {
+  value: string
+  onChange: (value: string) => void
+  onSubmit?: () => void
+  placeholder?: string
+  ariaLabel?: string
+  id?: string
+  inputRef?: RefObject<HTMLInputElement | null>
+}
+
+const SearchBox = ({
+  value,
+  onChange,
+  onSubmit,
+  placeholder = 'Search by title, author, or ISBN',
+  ariaLabel = 'Search books by title or author',
+  id = 'book-search-input',
+  inputRef,
+}: SearchBoxProps) => {
   return (
-    <form className="mx-auto max-w-md" role="search">
-      <label htmlFor="search" className="sr-only">
-        Search books
-      </label>
-      <div className="relative">
-        <div className="pointer-events-none absolute inset-y-0 inset-s-0 flex items-center ps-3">
-          <svg
-            className="h-4 w-4 text-gray-500"
-            aria-hidden="true"
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            fill="none"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeWidth="2"
-              d="m21 21-3.5-3.5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"
-            />
-          </svg>
-        </div>
-        <input
-          type="search"
-          id="search"
-          aria-label="Search books"
-          className="block w-full rounded-lg border border-gray-300 bg-white p-3 ps-9 text-sm text-gray-900 shadow-xs placeholder:text-gray-500 focus:border-amber-700 focus:ring-2 focus:ring-amber-700/20 focus:outline-none"
-          placeholder="Search"
-          required
+    <form
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault()
+        onSubmit?.()
+      }}
+      className="flex w-full flex-col gap-[20px] md:flex-row md:items-center md:gap-[16px]"
+    >
+      <div className="flex min-h-[48px] w-full flex-1 items-center gap-[12px] rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[14px] focus-within:border-[var(--color-accent)] focus-within:ring-2 focus-within:ring-[var(--color-accent)]/15">
+        <img
+          src={searchGlyph}
+          alt=""
+          width={24}
+          height={24}
+          className="icon-adaptive size-6 shrink-0"
         />
-        <button
-          type="submit"
-          className="absolute inset-e-1.5 bottom-1.5 box-border rounded bg-amber-700 px-3 py-1.5 text-xs leading-5 font-medium text-white shadow-xs hover:bg-amber-800 focus:ring-4 focus:ring-amber-700/30 focus:outline-none"
-        >
-          Search
-        </button>
+        <input
+          ref={inputRef}
+          id={id}
+          type="search"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          aria-label={ariaLabel}
+          placeholder={placeholder}
+          className="w-full bg-transparent text-[15px] leading-[1.55] text-[var(--color-text)] placeholder:text-[var(--color-muted)] focus:outline-none"
+        />
       </div>
+
+      <Button type="submit" variant="primary" className="w-full shrink-0 md:w-auto">
+        Search
+      </Button>
     </form>
   )
 }
