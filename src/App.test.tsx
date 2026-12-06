@@ -1,9 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.tsx'
 import * as bookService from './services/bookService.ts'
+import { useBookStore } from './stores/useBookStore.ts'
+import { useThemeStore } from './stores/useThemeStore.ts'
 
 const renderAtRoute = (initialPath: string) => {
   const queryClient = new QueryClient({
@@ -24,8 +27,17 @@ const renderAtRoute = (initialPath: string) => {
 }
 
 describe('App routing', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    useBookStore.getState().resetFilters()
+    useThemeStore.getState().setTheme('light')
+  })
+
   afterEach(() => {
     vi.restoreAllMocks()
+    localStorage.clear()
+    useBookStore.getState().resetFilters()
+    useThemeStore.getState().setTheme('light')
   })
 
   it('should render HomePage when navigating to root path', () => {
@@ -36,17 +48,48 @@ describe('App routing', () => {
     ).toBeInTheDocument()
   })
 
-  it('should render BookListPage when navigating to /books', async () => {
+  it('should render BookListPage with layout chrome when navigating to /books', async () => {
     vi.spyOn(bookService, 'fetchBooks').mockResolvedValue([])
 
     renderAtRoute('/books')
 
-    expect(await screen.findByRole('heading', { name: 'Books' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Find your next great read.' }),
+    ).toBeInTheDocument()
+
+    const nav = screen.getByRole('navigation', { name: 'Main navigation' })
+    expect(within(nav).getByRole('link', { name: 'Explore books' })).toBeInTheDocument()
+
+    const footer = screen.getByRole('contentinfo')
+    expect(within(footer).getByText('BookTrail')).toBeInTheDocument()
+    expect(
+      within(footer).getByText('Stories worth sharing. A community worth joining.'),
+    ).toBeInTheDocument()
   })
 
   it('should render NotFoundPage when navigating to an unknown route', () => {
     renderAtRoute('/unknown-page')
 
     expect(screen.getByRole('heading', { name: '404 - Page Not Found' })).toBeInTheDocument()
+  })
+
+  it('should toggle the mobile navigation menu from the hamburger button', async () => {
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue([])
+    const user = userEvent.setup()
+
+    renderAtRoute('/')
+
+    const menuButton = screen.getByRole('button', { name: 'Toggle navigation menu' })
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('navigation', { name: 'Mobile navigation' })).not.toBeInTheDocument()
+
+    await user.click(menuButton)
+    expect(menuButton).toHaveAttribute('aria-expanded', 'true')
+    const mobileNav = screen.getByRole('navigation', { name: 'Mobile navigation' })
+    expect(within(mobileNav).getByRole('link', { name: 'Explore books' })).toBeInTheDocument()
+
+    await user.click(within(mobileNav).getByRole('link', { name: 'Explore books' }))
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('navigation', { name: 'Mobile navigation' })).not.toBeInTheDocument()
   })
 })
