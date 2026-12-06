@@ -7,5 +7,30 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
     fileParallelism: false,
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          include: ['src/**/*.test.{ts,tsx}'],
+          exclude: [
+            'src/App.test.tsx',
+            'src/pages/**/*.test.{ts,tsx}',
+            'src/**/*.integration.test.{ts,tsx}',
+          ],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'integration',
+          include: [
+            'src/App.test.tsx',
+            'src/pages/**/*.test.{ts,tsx}',
+            'src/**/*.integration.test.{ts,tsx}',
+          ],
+        },
+      },
+    ],
   },
 })
