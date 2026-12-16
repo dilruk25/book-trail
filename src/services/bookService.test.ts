@@ -3,6 +3,7 @@ import type { Book } from '../types/book.ts'
 import {
   fetchBooks,
   filterBooks,
+  getBookById,
   getBookCatalogView,
   getBookGenres,
   getPaginationTokens,
@@ -64,6 +65,7 @@ const buildManyBooks = (count: number): Book[] =>
 
 describe('bookService', () => {
   afterEach(() => {
+    vi.unstubAllEnvs()
     vi.restoreAllMocks()
   })
 
@@ -104,6 +106,39 @@ describe('bookService', () => {
       await expect(fetchBooks()).rejects.toThrow('Invalid books data format')
     })
 
+    it('fetchBooks_whenArrayContainsInvalidBookRecord_throwsError', async () => {
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+        ok: true,
+        json: async () => [{ id: 'BK-BAD', title: 'Incomplete record' }],
+      } as Response)
+
+      await expect(fetchBooks()).rejects.toThrow('Invalid books data format')
+    })
+
+    it('fetchBooks_whenBaseUrlIsConfigured_requestsPublicDataPath', async () => {
+      vi.stubEnv('BASE_URL', '/book-trail/')
+      const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+        ok: true,
+        json: async () => sampleBooks,
+      } as Response)
+
+      await fetchBooks()
+
+      expect(fetchMock).toHaveBeenCalledWith('/book-trail/data/books.json', { signal: undefined })
+    })
+
+    it('fetchBooks_whenBaseUrlHasNoTrailingSlash_normalizesPublicDataPath', async () => {
+      vi.stubEnv('BASE_URL', '/book-trail')
+      const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+        ok: true,
+        json: async () => sampleBooks,
+      } as Response)
+
+      await fetchBooks()
+
+      expect(fetchMock).toHaveBeenCalledWith('/book-trail/data/books.json', { signal: undefined })
+    })
+
     it('fetchBooks_whenSignalProvided_passesAbortSignalToFetch', async () => {
       const controller = new AbortController()
       const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
@@ -113,6 +148,52 @@ describe('bookService', () => {
 
       await fetchBooks(controller.signal)
 
+      expect(fetchMock).toHaveBeenCalledWith(expect.any(String), { signal: controller.signal })
+    })
+  })
+
+  describe('getBookById', () => {
+    it('getBookById_whenIdExists_returnsMatchingBook', async () => {
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+        ok: true,
+        json: async () => sampleBooks,
+      } as Response)
+
+      const book = await getBookById('BK-002')
+
+      expect(book).toEqual(sampleBooks[1])
+    })
+
+    it('getBookById_whenIdUnknown_returnsNull', async () => {
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+        ok: true,
+        json: async () => sampleBooks,
+      } as Response)
+
+      const book = await getBookById('BK-999')
+
+      expect(book).toBeNull()
+    })
+
+    it('getBookById_whenIdBlank_returnsNullWithoutFetching', async () => {
+      const fetchMock = vi.spyOn(globalThis, 'fetch')
+
+      const book = await getBookById('   ')
+
+      expect(book).toBeNull()
+      expect(fetchMock).not.toHaveBeenCalled()
+    })
+
+    it('getBookById_whenRequestFails_propagatesErrorAndPassesSignal', async () => {
+      const controller = new AbortController()
+      const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+        ok: false,
+        status: 503,
+      } as Response)
+
+      await expect(getBookById('BK-001', controller.signal)).rejects.toThrow(
+        'Failed to load books (503)',
+      )
       expect(fetchMock).toHaveBeenCalledWith(expect.any(String), { signal: controller.signal })
     })
   })
