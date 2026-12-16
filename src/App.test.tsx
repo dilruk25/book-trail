@@ -73,6 +73,36 @@ describe('App routing', () => {
     expect(screen.getByRole('heading', { name: '404 - Page Not Found' })).toBeInTheDocument()
   })
 
+  it('should render BookDetailsPage at /books/:id and navigate back to /books', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => [
+        {
+          id: 'BK-001',
+          title: 'Atomic Habits',
+          author: 'James Clear',
+          genre: 'Self-help',
+          description: 'A practical guide to building good habits.',
+          publishedYear: 2018,
+          totalCopies: 5,
+          availableCopies: 3,
+          rating: 4.8,
+        },
+      ],
+    } as Response)
+
+    renderAtRoute('/books/BK-001')
+
+    expect(await screen.findByRole('heading', { name: 'Atomic Habits' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('link', { name: '← Back to books' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Find your next great read.' }),
+    ).toBeInTheDocument()
+  })
+
   it('should toggle the mobile navigation menu from the hamburger button', async () => {
     vi.spyOn(bookService, 'fetchBooks').mockResolvedValue([])
     const user = userEvent.setup()

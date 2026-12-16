@@ -1,4 +1,3 @@
-import booksUrl from '../data/books.json?url'
 import type {
   Book,
   BookCatalogView,
@@ -11,19 +10,65 @@ export type { BookFilterCriteria }
 
 const DEFAULT_PAGE_SIZE = 6
 
-/** Fetches the book catalog from books.json. */
+const getBooksDataUrl = (): string => {
+  const baseUrl = import.meta.env.BASE_URL || '/'
+  const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`
+  return `${normalizedBase}data/books.json`
+}
+
+const isOptionalString = (value: unknown): value is string | undefined =>
+  value === undefined || typeof value === 'string'
+
+const isBookRecord = (value: unknown): value is Book => {
+  if (typeof value !== 'object' || value === null) {
+    return false
+  }
+
+  const candidate = value as Record<string, unknown>
+
+  return (
+    typeof candidate.id === 'string' &&
+    typeof candidate.title === 'string' &&
+    typeof candidate.author === 'string' &&
+    typeof candidate.genre === 'string' &&
+    typeof candidate.description === 'string' &&
+    typeof candidate.publishedYear === 'number' &&
+    Number.isFinite(candidate.publishedYear) &&
+    typeof candidate.totalCopies === 'number' &&
+    Number.isFinite(candidate.totalCopies) &&
+    typeof candidate.availableCopies === 'number' &&
+    Number.isFinite(candidate.availableCopies) &&
+    typeof candidate.rating === 'number' &&
+    Number.isFinite(candidate.rating) &&
+    isOptionalString(candidate.coverImage) &&
+    isOptionalString(candidate.isbn)
+  )
+}
+
+/** Fetches the book catalog from the static JSON dataset in public/data/books.json. */
 export const fetchBooks = async (signal?: AbortSignal): Promise<Book[]> => {
-  const response = await fetch(booksUrl, { signal })
+  const response = await fetch(getBooksDataUrl(), { signal })
   if (!response.ok) {
     throw new Error(`Failed to load books (${response.status})`)
   }
 
   const data: unknown = await response.json()
-  if (!Array.isArray(data)) {
+  if (!Array.isArray(data) || !data.every(isBookRecord)) {
     throw new Error('Invalid books data format')
   }
 
-  return data as Book[]
+  return data
+}
+
+/** Retrieves a single book by ID from the catalog, or null when not found. */
+export const getBookById = async (id: string, signal?: AbortSignal): Promise<Book | null> => {
+  const normalizedId = id.trim()
+  if (normalizedId === '') {
+    return null
+  }
+
+  const books = await fetchBooks(signal)
+  return books.find((book) => book.id === normalizedId) ?? null
 }
 
 /** Returns sorted unique genres from the catalog prefixed with 'All'. */
