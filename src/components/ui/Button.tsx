@@ -1,6 +1,6 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ComponentPropsWithRef } from 'react'
 
-export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+export type ButtonProps = ComponentPropsWithRef<'button'> & {
   variant?: 'primary' | 'secondary'
 }
 
@@ -9,6 +9,7 @@ const Button = ({
   variant = 'primary',
   className,
   children,
+  ref,
   ...props
 }: ButtonProps) => {
   const variantClasses =
@@ -18,6 +19,7 @@ const Button = ({
 
   return (
     <button
+      ref={ref}
       type={type}
       className={[
         'inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-[8px] px-[22px] py-[13px] text-[14px] leading-[1.45] font-semibold transition disabled:cursor-not-allowed disabled:opacity-50',

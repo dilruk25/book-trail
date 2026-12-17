@@ -7,6 +7,7 @@ import {
   getBookCatalogView,
   getBookGenres,
   getPaginationTokens,
+  getRelatedBooks,
   paginateBooks,
   sortBooks,
 } from './bookService.ts'
@@ -408,6 +409,26 @@ describe('bookService', () => {
       expect(view.endIndex).toBe(5)
       expect(view.items).toHaveLength(2)
       expect(view.paginationTokens).toEqual([1, 2])
+    })
+  })
+
+  describe('getRelatedBooks', () => {
+    it('getRelatedBooks_prioritizesSameGenreAndHighestRatingExcludingTarget', () => {
+      const catalog: Book[] = [
+        sampleBooks[0],
+        sampleBooks[1],
+        sampleBooks[2],
+        { ...sampleBooks[0], id: 'BK-004', title: 'Mindset', genre: 'Self-help', rating: 4.9 },
+        { ...sampleBooks[1], id: 'BK-005', title: 'Dune', genre: 'Sci-Fi', rating: 5.0 },
+      ]
+
+      const related = getRelatedBooks(catalog, sampleBooks[0], 3)
+
+      expect(related.map((b) => b.id)).toEqual(['BK-004', 'BK-003', 'BK-005'])
+    })
+
+    it('getRelatedBooks_whenNoOtherBooksExist_returnsEmptyArray', () => {
+      expect(getRelatedBooks([sampleBooks[0]], sampleBooks[0], 3)).toEqual([])
     })
   })
 })

@@ -3,7 +3,9 @@ import Footer from '../components/layout/Footer.tsx'
 import Navbar from '../components/layout/Navbar.tsx'
 
 const AppLayout = () => {
-  const isBooksCatalogRoute = Boolean(useMatch('/books'))
+  const isCatalogMatch = Boolean(useMatch('/books'))
+  const isBookDetailsMatch = Boolean(useMatch('/books/:id'))
+  const isFullBleedRoute = isCatalogMatch || isBookDetailsMatch
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--color-background)] text-[var(--color-text)]">
@@ -12,7 +14,7 @@ const AppLayout = () => {
       </header>
 
       <main className="w-full flex-1">
-        {isBooksCatalogRoute ? (
+        {isFullBleedRoute ? (
           <Outlet />
         ) : (
           <div className="mx-auto w-full max-w-[1440px] px-[24px] py-8 md:px-[40px] lg:px-[64px] xl:px-[96px]">

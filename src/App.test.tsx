@@ -96,7 +96,7 @@ describe('App routing', () => {
 
     expect(await screen.findByRole('heading', { name: 'Atomic Habits' })).toBeInTheDocument()
 
-    await user.click(screen.getByRole('link', { name: '← Back to books' }))
+    await user.click(screen.getByRole('link', { name: 'Back to explore' }))
 
     expect(
       await screen.findByRole('heading', { name: 'Find your next great read.' }),
