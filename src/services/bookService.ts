@@ -60,7 +60,7 @@ export const fetchBooks = async (signal?: AbortSignal): Promise<Book[]> => {
   return data
 }
 
-/** Retrieves a single book by ID from the catalog, or null when not found. */
+/** Finds a single book by ID from the catalog, or returns null when not found. */
 export const getBookById = async (id: string, signal?: AbortSignal): Promise<Book | null> => {
   const normalizedId = id.trim()
   if (normalizedId === '') {
@@ -69,6 +69,31 @@ export const getBookById = async (id: string, signal?: AbortSignal): Promise<Boo
 
   const books = await fetchBooks(signal)
   return books.find((book) => book.id === normalizedId) ?? null
+}
+
+/** Selects up to `limit` related books, prioritizing the same genre and higher ratings. */
+export const getRelatedBooks = (books: Book[], targetBook: Book, limit = 3): Book[] => {
+  const safeLimit = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : 3
+  if (safeLimit === 0) {
+    return []
+  }
+
+  return books
+    .filter((book) => book.id !== targetBook.id)
+    .sort((a, b) => {
+      const aSameGenre = a.genre === targetBook.genre ? 1 : 0
+      const bSameGenre = b.genre === targetBook.genre ? 1 : 0
+      if (aSameGenre !== bSameGenre) {
+        return bSameGenre - aSameGenre
+      }
+
+      if (a.rating !== b.rating) {
+        return b.rating - a.rating
+      }
+
+      return a.title.localeCompare(b.title)
+    })
+    .slice(0, safeLimit)
 }
 
 /** Returns sorted unique genres from the catalog prefixed with 'All'. */

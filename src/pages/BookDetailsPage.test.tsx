@@ -1,9 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as bookService from '../services/bookService.ts'
+import { useAuthStore } from '../stores/useAuthStore.ts'
+import { useLoanStore } from '../stores/useLoanStore.ts'
 import type { Book } from '../types/book.ts'
 import BookDetailsPage from './BookDetailsPage.tsx'
 
@@ -18,6 +20,50 @@ const sampleBook: Book = {
   availableCopies: 3,
   rating: 4.8,
   isbn: '978-0735211292',
+}
+
+const catalogBooks: Book[] = [
+  sampleBook,
+  {
+    id: 'BK-002',
+    title: 'Deep Work',
+    author: 'Cal Newport',
+    genre: 'Self-help',
+    description: 'Rules for focused success in a distracted world.',
+    publishedYear: 2016,
+    totalCopies: 4,
+    availableCopies: 2,
+    rating: 4.7,
+  },
+  {
+    id: 'BK-003',
+    title: 'The Alchemist',
+    author: 'Paulo Coelho',
+    genre: 'Fiction',
+    description: 'A young shepherd travels in search of his personal legend.',
+    publishedYear: 1988,
+    totalCopies: 4,
+    availableCopies: 0,
+    rating: 4.6,
+  },
+  {
+    id: 'BK-004',
+    title: 'The Psychology of Money',
+    author: 'Morgan Housel',
+    genre: 'Finance',
+    description: 'Explores how human behaviour influences financial decisions.',
+    publishedYear: 2020,
+    totalCopies: 3,
+    availableCopies: 2,
+    rating: 4.7,
+  },
+]
+
+const signInMember = () => {
+  useAuthStore.getState().setSession({
+    user: { id: 'USR-1', name: 'Alex', email: 'alex@booktrail.org', role: 'member' },
+    token: 'simulated-token-123',
+  })
 }
 
 const renderBookDetailsAt = (initialPath: string) => {
@@ -35,6 +81,8 @@ const renderBookDetailsAt = (initialPath: string) => {
         <Routes>
           <Route path="/books/:id" element={<BookDetailsPage />} />
           <Route path="/books" element={<p>Books Catalog</p>} />
+          <Route path="/login" element={<p>Login Route</p>} />
+          <Route path="/register" element={<p>Register Route</p>} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -42,50 +90,198 @@ const renderBookDetailsAt = (initialPath: string) => {
 }
 
 describe('BookDetailsPage', () => {
+  beforeEach(() => {
+    useAuthStore.getState().clearSession()
+    useLoanStore.getState().resetLoans()
+  })
+
   afterEach(() => {
     vi.restoreAllMocks()
+    useAuthStore.getState().clearSession()
+    useLoanStore.getState().resetLoans()
   })
 
   it('should display loading state while book details are being fetched', () => {
     vi.spyOn(bookService, 'getBookById').mockImplementation(() => new Promise(() => {}))
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
 
     renderBookDetailsAt('/books/BK-001')
 
-    expect(screen.getByRole('status')).toHaveTextContent('Loading book details...')
-    expect(screen.getByRole('link', { name: '← Back to books' })).toHaveAttribute('href', '/books')
+    expect(screen.getByRole('status')).toHaveTextContent('Finding your next read…')
   })
 
-  it('should display book details when the book is successfully retrieved', async () => {
+  it('should display book details, breadcrumb, edition metadata, and related books when retrieved', async () => {
     const getBookSpy = vi.spyOn(bookService, 'getBookById').mockResolvedValue(sampleBook)
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
 
     renderBookDetailsAt('/books/BK-001')
 
     expect(await screen.findByRole('heading', { name: 'Atomic Habits' })).toBeInTheDocument()
     expect(getBookSpy).toHaveBeenCalledWith('BK-001', expect.any(AbortSignal))
-    expect(screen.getByText('James Clear', { selector: 'p' })).toBeInTheDocument()
+
+    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    expect(within(breadcrumb).getByRole('link', { name: 'Explore books' })).toHaveAttribute(
+      'href',
+      '/books',
+    )
+    expect(within(breadcrumb).getByText('Atomic Habits')).toHaveAttribute('aria-current', 'page')
+
+    expect(screen.getByText('by James Clear')).toBeInTheDocument()
     expect(screen.getByText(sampleBook.description)).toBeInTheDocument()
-    expect(screen.getByText('● Available')).toBeInTheDocument()
+    expect(screen.getByText('3 of 5 copies ready for their next reader')).toBeInTheDocument()
+    expect(screen.getByText('978-0735211292')).toBeInTheDocument()
     expect(screen.getByText('2018')).toBeInTheDocument()
     expect(screen.getByText('4.8 / 5')).toBeInTheDocument()
-    expect(screen.getByText('3')).toBeInTheDocument()
-    expect(screen.getByText('5')).toBeInTheDocument()
-    expect(screen.getByText('978-0735211292')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '← Back to books' })).toHaveAttribute('href', '/books')
+    expect(screen.getByRole('link', { name: 'Back to explore' })).toHaveAttribute('href', '/books')
+
+    const relatedHeading = await screen.findByRole('heading', { name: 'If this caught your eye…' })
+    const relatedSection = relatedHeading.closest('section')
+    expect(relatedSection).not.toBeNull()
+    expect(within(relatedSection!).getByRole('heading', { name: 'Deep Work' })).toBeInTheDocument()
+    expect(
+      within(relatedSection!).getByRole('heading', { name: 'The Psychology of Money' }),
+    ).toBeInTheDocument()
+    expect(
+      within(relatedSection!).getByRole('heading', { name: 'The Alchemist' }),
+    ).toBeInTheDocument()
   })
 
-  it('should omit ISBN row when book has no ISBN and show On loan when unavailable', async () => {
-    const { isbn: _ignoredIsbn, ...bookWithoutIsbn } = sampleBook
-    void _ignoredIsbn
-    vi.spyOn(bookService, 'getBookById').mockResolvedValue({
-      ...bookWithoutIsbn,
+  it('should omit ISBN row when book has no ISBN and disable borrowing when unavailable', async () => {
+    signInMember()
+    const unavailableBook: Book = {
+      id: 'BK-003',
+      title: 'The Alchemist',
+      author: 'Paulo Coelho',
+      genre: 'Fiction',
+      description: 'A young shepherd travels in search of his personal legend.',
+      publishedYear: 1988,
+      totalCopies: 4,
       availableCopies: 0,
-    })
+      rating: 4.6,
+    }
+    vi.spyOn(bookService, 'getBookById').mockResolvedValue(unavailableBook)
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
 
-    renderBookDetailsAt('/books/BK-002')
+    renderBookDetailsAt('/books/BK-003')
 
-    expect(await screen.findByRole('heading', { name: 'Atomic Habits' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'The Alchemist' })).toBeInTheDocument()
     expect(screen.getByText('● On loan')).toBeInTheDocument()
     expect(screen.queryByText('ISBN')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Borrow this book →' })).toBeDisabled()
+  })
+
+  it('should display guest authentication notice when an unauthenticated user clicks borrow', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(bookService, 'getBookById').mockResolvedValue(sampleBook)
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
+
+    renderBookDetailsAt('/books/BK-001')
+
+    expect(await screen.findByRole('heading', { name: 'Atomic Habits' })).toBeInTheDocument()
+    expect(
+      screen.getByText('Sign in to borrow. You can have up to 3 active loans.'),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Borrow this book →' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    const notice = screen.getByRole('status', { name: 'Member sign-in required' })
+    expect(within(notice).getByRole('link', { name: 'Log in to borrow' })).toHaveAttribute(
+      'href',
+      '/login',
+    )
+    expect(within(notice).getByRole('link', { name: 'Join the library' })).toHaveAttribute(
+      'href',
+      '/register',
+    )
+  })
+
+  it('should allow an authenticated member to borrow and return a book via confirmation dialogs', async () => {
+    const user = userEvent.setup()
+    signInMember()
+    vi.spyOn(bookService, 'getBookById').mockResolvedValue(sampleBook)
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
+
+    renderBookDetailsAt('/books/BK-001')
+
+    expect(await screen.findByRole('heading', { name: 'Atomic Habits' })).toBeInTheDocument()
+    expect(
+      screen.getByText('You can borrow 3 more books. Your next chapter is ready.'),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Borrow this book →' }))
+
+    const borrowDialog = screen.getByRole('dialog', { name: 'Start a new chapter?' })
+    expect(within(borrowDialog).getByText(/1 of 3 loan spaces in use/i)).toBeInTheDocument()
+
+    await user.click(within(borrowDialog).getByRole('button', { name: 'Confirm borrowing' }))
+
+    expect(await screen.findByText('Already on your shelf')).toBeInTheDocument()
+    expect(screen.getByText(/You have this book on loan · Due /)).toBeInTheDocument()
+    expect(screen.getByText('Available copies').nextElementSibling).toHaveTextContent('2')
+    expect(screen.getByText('You’re ready to start reading.')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Return book' }))
+
+    const returnDialog = screen.getByRole('dialog', { name: 'Ready to pass it along?' })
+    await user.click(within(returnDialog).getByRole('button', { name: 'Confirm return' }))
+
+    expect(await screen.findByRole('button', { name: 'Borrow this book →' })).toBeEnabled()
+    expect(screen.getByText('3 of 5 copies ready for their next reader')).toBeInTheDocument()
+    expect(screen.getByText('Book returned to the shelf.')).toBeInTheDocument()
+  })
+
+  it('should prevent borrowing when the member already has 3 active loans', async () => {
+    signInMember()
+    useLoanStore.setState({
+      loans: [
+        {
+          id: 'LN-1',
+          bookId: 'BK-002',
+          userId: 'USR-1',
+          bookTitle: 'Deep Work',
+          bookAuthor: 'Cal Newport',
+          bookGenre: 'Self-help',
+          borrowedAt: '2026-11-10T12:00:00.000Z',
+          dueDate: '2026-11-24T12:00:00.000Z',
+          status: 'active',
+        },
+        {
+          id: 'LN-2',
+          bookId: 'BK-003',
+          userId: 'USR-1',
+          bookTitle: 'The Alchemist',
+          bookAuthor: 'Paulo Coelho',
+          bookGenre: 'Fiction',
+          borrowedAt: '2026-11-11T12:00:00.000Z',
+          dueDate: '2026-11-25T12:00:00.000Z',
+          status: 'active',
+        },
+        {
+          id: 'LN-3',
+          bookId: 'BK-004',
+          userId: 'USR-1',
+          bookTitle: 'The Psychology of Money',
+          bookAuthor: 'Morgan Housel',
+          bookGenre: 'Finance',
+          borrowedAt: '2026-11-12T12:00:00.000Z',
+          dueDate: '2026-11-26T12:00:00.000Z',
+          status: 'active',
+        },
+      ],
+    })
+    vi.spyOn(bookService, 'getBookById').mockResolvedValue(sampleBook)
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
+
+    renderBookDetailsAt('/books/BK-001')
+
+    expect(await screen.findByRole('heading', { name: 'Atomic Habits' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Borrow this book →' })).toBeDisabled()
+    expect(
+      screen.getByText(
+        'You’ve reached the limit of 3 active loans. Return a book to borrow another.',
+      ),
+    ).toBeInTheDocument()
   })
 
   it('should display error state and retry when Try again is clicked', async () => {
@@ -94,6 +290,7 @@ describe('BookDetailsPage', () => {
       .spyOn(bookService, 'getBookById')
       .mockRejectedValueOnce(new Error('Failed to load books (500)'))
       .mockResolvedValueOnce(sampleBook)
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
 
     renderBookDetailsAt('/books/BK-001')
 
@@ -108,6 +305,7 @@ describe('BookDetailsPage', () => {
 
   it('should display not-found state when the book ID does not exist', async () => {
     vi.spyOn(bookService, 'getBookById').mockResolvedValue(null)
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
 
     renderBookDetailsAt('/books/UNKNOWN-ID')
 
