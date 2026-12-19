@@ -33,6 +33,7 @@ describe('App routing', () => {
   beforeEach(() => {
     localStorage.clear()
     resetSimulatedAuthAccounts()
+    bookService.resetSimulatedBookMutations()
     useAuthStore.getState().clearSession()
     useLoanStore.getState().resetLoans()
     useBookStore.getState().resetFilters()
@@ -43,6 +44,7 @@ describe('App routing', () => {
     vi.restoreAllMocks()
     localStorage.clear()
     resetSimulatedAuthAccounts()
+    bookService.resetSimulatedBookMutations()
     useAuthStore.getState().clearSession()
     useLoanStore.getState().resetLoans()
     useBookStore.getState().resetFilters()
@@ -308,5 +310,79 @@ describe('App routing', () => {
     expect(screen.queryByRole('heading', { name: 'Admin Dashboard' })).not.toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'Welcome back.' })).toBeInTheDocument()
     expect(within(mainNav).queryByRole('link', { name: 'Admin dashboard' })).not.toBeInTheDocument()
+  })
+
+  it('syncs admin book create, edit, and delete immediately across /books and /books/:id', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => [
+        {
+          id: 'BK-001',
+          title: 'Atomic Habits',
+          author: 'James Clear',
+          genre: 'Self-help',
+          description: 'A practical guide to building good habits.',
+          publishedYear: 2018,
+          totalCopies: 5,
+          availableCopies: 3,
+          rating: 4.8,
+        },
+      ],
+    } as Response)
+
+    useAuthStore.getState().setSession({
+      user: { id: 'ADM-1', name: 'Jordan Patel', email: 'librarian@booktrail.org', role: 'admin' },
+      token: 'bt-sim-admin-test',
+    })
+
+    renderAtRoute('/admin/dashboard')
+    await screen.findByRole('link', { name: 'Atomic Habits' })
+
+    // Create a new book
+    await user.click(screen.getByRole('button', { name: '+ Add book' }))
+    await user.type(screen.getByLabelText(/^title/i), 'Piranesi')
+    await user.type(screen.getByLabelText(/^author/i), 'Susanna Clarke')
+    await user.type(screen.getByLabelText(/^genre/i), 'Fantasy')
+    await user.type(screen.getByLabelText(/published year/i), '2020')
+    await user.type(screen.getByLabelText(/description/i), 'A labyrinth of infinite halls.')
+    await user.click(screen.getByRole('button', { name: 'Add book' }))
+    await screen.findByText('Book added to catalog.')
+
+    // Verify it appears in /books and /books/BK-002
+    await user.click(screen.getByRole('link', { name: 'View public catalog' }))
+    expect(await screen.findByRole('heading', { name: 'Piranesi' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('link', { name: /Piranesi/i }))
+    expect(await screen.findByRole('heading', { name: 'Piranesi' })).toBeInTheDocument()
+    expect(screen.getByText('A labyrinth of infinite halls.')).toBeInTheDocument()
+
+    // Return to Admin Dashboard, edit Piranesi, verify on /books
+    const mainNav = screen.getByRole('navigation', { name: 'Main navigation' })
+    await user.click(within(mainNav).getByRole('link', { name: 'Admin dashboard' }))
+    await user.click(await screen.findByRole('button', { name: 'Edit Piranesi' }))
+    const titleInput = screen.getByLabelText(/^title/i)
+    await user.clear(titleInput)
+    await user.type(titleInput, 'Piranesi (Illustrated)')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    await screen.findByText('Book details updated.')
+
+    await user.click(screen.getByRole('link', { name: 'View public catalog' }))
+    expect(
+      await screen.findByRole('heading', { name: 'Piranesi (Illustrated)' }),
+    ).toBeInTheDocument()
+
+    // Delete it and confirm it is gone from /books
+    await user.click(within(mainNav).getByRole('link', { name: 'Admin dashboard' }))
+    await user.click(await screen.findByRole('button', { name: 'Delete Piranesi (Illustrated)' }))
+    const dialog = screen.getByRole('dialog', { name: 'Remove book from catalog?' })
+    await user.click(within(dialog).getByRole('button', { name: 'Delete book' }))
+    await screen.findByText('Book removed from catalog.')
+
+    await user.click(screen.getByRole('link', { name: 'View public catalog' }))
+    expect(await screen.findByRole('heading', { name: 'Atomic Habits' })).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: 'Piranesi (Illustrated)' }),
+    ).not.toBeInTheDocument()
   })
 })

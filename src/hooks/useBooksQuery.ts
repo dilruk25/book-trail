@@ -1,6 +1,14 @@
-import { queryOptions, useQuery } from '@tanstack/react-query'
-import { fetchBooks, getBookById, getBookGenres } from '../services/bookService.ts'
-import type { Book } from '../types/book.ts'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  createBook,
+  deleteBook,
+  fetchBooks,
+  getBookById,
+  getBookGenres,
+  updateBook,
+} from '../services/bookService.ts'
+import type { Book, BookInput } from '../types/book.ts'
+import type { LoanRecord } from '../types/loan.ts'
 
 const CATALOG_STALE_TIME_MS = 5 * 60 * 1000
 
@@ -37,5 +45,59 @@ export const useBookByIdQuery = (id?: string) => {
   return useQuery({
     ...bookByIdQueryOptions(normalizedId),
     enabled: normalizedId.length > 0,
+  })
+}
+
+export const useCreateBookMutation = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (input: BookInput) => createBook(input),
+    onSuccess: (createdBook) => {
+      queryClient.setQueryData<Book[]>(bookQueryKeys.all, (current) =>
+        current ? [createdBook, ...current] : [createdBook],
+      )
+      queryClient.setQueryData<Book | null>(bookQueryKeys.detail(createdBook.id), createdBook)
+      void queryClient.invalidateQueries({ queryKey: bookQueryKeys.all })
+    },
+  })
+}
+
+export const useUpdateBookMutation = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      input,
+      loans = [],
+    }: {
+      id: string
+      input: BookInput
+      loans?: LoanRecord[]
+    }) => updateBook(id, input, loans),
+    onSuccess: (updatedBook) => {
+      queryClient.setQueryData<Book[]>(bookQueryKeys.all, (current) =>
+        current?.map((book) => (book.id === updatedBook.id ? updatedBook : book)),
+      )
+      queryClient.setQueryData<Book | null>(bookQueryKeys.detail(updatedBook.id), updatedBook)
+      void queryClient.invalidateQueries({ queryKey: bookQueryKeys.all })
+      void queryClient.invalidateQueries({ queryKey: bookQueryKeys.detail(updatedBook.id) })
+    },
+  })
+}
+
+export const useDeleteBookMutation = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, loans = [] }: { id: string; loans?: LoanRecord[] }) => deleteBook(id, loans),
+    onSuccess: (_data, { id }) => {
+      queryClient.setQueryData<Book[]>(bookQueryKeys.all, (current) =>
+        current?.filter((book) => book.id !== id),
+      )
+      queryClient.removeQueries({ queryKey: bookQueryKeys.detail(id) })
+      void queryClient.invalidateQueries({ queryKey: bookQueryKeys.all })
+    },
   })
 }
