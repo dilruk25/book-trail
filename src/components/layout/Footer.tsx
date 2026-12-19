@@ -14,37 +14,37 @@ const Footer = () => {
             </p>
           </div>
 
-          <div className="flex shrink-0 flex-col gap-[12px]">
-            <h3 className="text-[14px] leading-[1.45] font-semibold text-[var(--color-text)]">
+          <div className="flex shrink-0 flex-col gap-[4px]">
+            <h3 className="pb-[8px] text-[14px] leading-[1.45] font-semibold text-[var(--color-text)]">
               Discover
             </h3>
             <Link
               to="/books"
-              className="text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline"
+              className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline"
             >
               Explore books
             </Link>
             <Link
-              to="/"
-              className="text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline"
+              to="/about"
+              className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline"
             >
               About BookTrail
             </Link>
           </div>
 
-          <div className="flex shrink-0 flex-col gap-[12px]">
-            <h3 className="text-[14px] leading-[1.45] font-semibold text-[var(--color-text)]">
+          <div className="flex shrink-0 flex-col gap-[4px]">
+            <h3 className="pb-[8px] text-[14px] leading-[1.45] font-semibold text-[var(--color-text)]">
               Your library
             </h3>
             <Link
-              to="/books"
-              className="text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline"
+              to="/loans"
+              className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline"
             >
               My loans
             </Link>
             <Link
               to="/register"
-              className="text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline"
+              className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline"
             >
               Become a member
             </Link>
