@@ -385,4 +385,111 @@ describe('App routing', () => {
       screen.queryByRole('heading', { name: 'Piranesi (Illustrated)' }),
     ).not.toBeInTheDocument()
   })
+
+  it('routes Navbar About and Footer About BookTrail to AboutPage', async () => {
+    const user = userEvent.setup()
+
+    renderAtRoute('/')
+
+    const mainNav = screen.getByRole('navigation', { name: 'Main navigation' })
+    await user.click(within(mainNav).getByRole('link', { name: 'About' }))
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Stories worth sharing. A community worth joining.',
+      }),
+    ).toBeInTheDocument()
+
+    await user.click(within(mainNav).getByRole('link', { name: 'Home' }))
+    const footer = screen.getByRole('contentinfo')
+    await user.click(within(footer).getByRole('link', { name: 'About BookTrail' }))
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Stories worth sharing. A community worth joining.',
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('protects /loans for guests, preserves destination across login, and shows My loans in Navbar for members', async () => {
+    const user = userEvent.setup()
+
+    renderAtRoute('/')
+
+    const mainNav = screen.getByRole('navigation', { name: 'Main navigation' })
+    expect(within(mainNav).queryByRole('link', { name: 'My loans' })).not.toBeInTheDocument()
+
+    const footer = screen.getByRole('contentinfo')
+    await user.click(within(footer).getByRole('link', { name: 'My loans' }))
+
+    expect(await screen.findByRole('heading', { name: 'Welcome back.' })).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText(/email address/i), 'alex@booktrail.org')
+    await user.type(screen.getByLabelText(/^password/i), 'Reader123!')
+    await user.click(screen.getByRole('button', { name: 'Log in' }))
+
+    expect(await screen.findByRole('heading', { name: 'My loans' })).toBeInTheDocument()
+    expect(within(mainNav).getByRole('link', { name: 'My loans' })).toHaveAttribute(
+      'href',
+      '/loans',
+    )
+  })
+
+  it('filters BookListPage when clicking a genre link on HomePage', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue([
+      {
+        id: 'BK-001',
+        title: 'Atomic Habits',
+        author: 'James Clear',
+        genre: 'Self-help',
+        description: 'A practical guide to building good habits.',
+        publishedYear: 2018,
+        totalCopies: 5,
+        availableCopies: 3,
+        rating: 4.8,
+      },
+      {
+        id: 'BK-002',
+        title: 'The Alchemist',
+        author: 'Paulo Coelho',
+        genre: 'Fiction',
+        description: 'A young shepherd travels in search of his personal legend.',
+        publishedYear: 1988,
+        totalCopies: 4,
+        availableCopies: 2,
+        rating: 4.6,
+      },
+    ])
+
+    renderAtRoute('/')
+
+    const hero = screen.getByRole('region', { name: /good books\.\s*great company\./i })
+    await user.click(within(hero).getByRole('link', { name: 'Fiction' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Find your next great read.' }),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Filter by genre')).toHaveValue('Fiction')
+    expect(screen.getByRole('heading', { name: 'The Alchemist' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Atomic Habits' })).not.toBeInTheDocument()
+  })
+
+  it('navigates from NotFoundPage links back to Home and Explore books', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue([])
+
+    const firstRender = renderAtRoute('/non-existent-route')
+    await user.click(within(screen.getByRole('main')).getByRole('link', { name: 'Back to home' }))
+    expect(
+      await screen.findByRole('heading', { name: /good books\.\s*great company\./i }),
+    ).toBeInTheDocument()
+    firstRender.unmount()
+
+    renderAtRoute('/another-missing-route')
+    await user.click(within(screen.getByRole('main')).getByRole('link', { name: 'Explore books' }))
+    expect(
+      await screen.findByRole('heading', { name: 'Find your next great read.' }),
+    ).toBeInTheDocument()
+  })
 })

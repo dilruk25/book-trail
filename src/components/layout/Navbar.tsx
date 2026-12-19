@@ -11,12 +11,15 @@ interface NavItem {
   to: string
   label: string
   end?: boolean
+  authOnly?: boolean
   adminOnly?: boolean
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
   { to: '/', label: 'Home', end: true },
   { to: '/books', label: 'Explore books' },
+  { to: '/loans', label: 'My loans', authOnly: true },
+  { to: '/about', label: 'About' },
   { to: '/admin/dashboard', label: 'Admin dashboard', adminOnly: true },
 ]
 
@@ -47,7 +50,9 @@ const Navbar = () => {
 
   const closeMenu = () => setIsMenuOpen(false)
 
-  const visibleNavItems = NAV_ITEMS.filter((item) => !item.adminOnly || user?.role === 'admin')
+  const visibleNavItems = NAV_ITEMS.filter(
+    (item) => (!item.authOnly || isAuthenticated) && (!item.adminOnly || user?.role === 'admin'),
+  )
 
   const handleSearchClick = () => {
     closeMenu()
@@ -74,16 +79,13 @@ const Navbar = () => {
           onClick={onItemClick}
           className={({ isActive }) =>
             isActive
-              ? 'text-[var(--color-text)] transition hover:text-[var(--color-accent)]'
-              : 'transition hover:text-[var(--color-accent)]'
+              ? 'inline-flex min-h-[44px] items-center text-[var(--color-text)] transition hover:text-[var(--color-accent)]'
+              : 'inline-flex min-h-[44px] items-center transition hover:text-[var(--color-accent)]'
           }
         >
           {item.label}
         </NavLink>
       ))}
-      <Link to="/" onClick={onItemClick} className="transition hover:text-[var(--color-accent)]">
-        About
-      </Link>
     </>
   )
 
