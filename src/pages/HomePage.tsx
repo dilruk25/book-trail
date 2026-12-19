@@ -4,82 +4,78 @@ import FeaturedBooksSection from '../features/home/components/FeaturedBooksSecti
 import HeroSection from '../features/home/components/HeroSection.tsx'
 import { LOAN_PERIOD_DAYS, MAX_ACTIVE_LOANS } from '../services/loanService.ts'
 import { useAuthState } from '../stores/useAuthStore.ts'
+import { useBookStore } from '../stores/useBookStore.ts'
 
-const COMMUNITY_PROMISES = [
-  {
-    title: 'Free membership',
-    description:
-      'Borrow from a thoughtfully curated community library with zero subscription fees or late penalties.',
-  },
-  {
-    title: `${LOAN_PERIOD_DAYS}-day reading pace`,
-    description: `Keep up to ${MAX_ACTIVE_LOANS} active loans at a time and return each title whenever you finish.`,
-  },
-  {
-    title: 'Shared shelf circulation',
-    description:
-      'Returned books return straight to live catalog availability so the next reader can pick them up.',
-  },
-] as const
+const BROWSE_GENRES = ['Fiction', 'Mystery', 'Self-help', 'History', 'Children'] as const
 
 const BORROWING_STEPS = [
   {
-    step: '01',
-    title: 'Explore the shelf',
-    description:
-      'Filter by genre, search by title, author, or ISBN, and check live copy availability.',
+    step: '1.',
+    title: 'Pick a book',
+    description: 'Search by title, author, or genre and check live copy availability.',
   },
   {
-    step: '02',
-    title: 'Borrow with one click',
-    description: `Sign in to your free member account and borrow up to ${MAX_ACTIVE_LOANS} books for ${LOAN_PERIOD_DAYS} days.`,
+    step: '2.',
+    title: `Borrow for ${LOAN_PERIOD_DAYS} days`,
+    description: `Sign in and borrow up to ${MAX_ACTIVE_LOANS} books at a time with one click.`,
   },
   {
-    step: '03',
-    title: 'Read and return',
-    description:
-      'Track due dates and return finished reads anytime from My loans or the book details page.',
+    step: '3.',
+    title: 'Return anytime',
+    description: 'Manage active loans and return books from My loans with no late fees.',
   },
 ] as const
 
 const HomePage = () => {
   const navigate = useNavigate()
-  const { user, isAuthenticated } = useAuthState()
+  const { isAuthenticated } = useAuthState()
+  const setSelectedGenre = useBookStore((state) => state.setSelectedGenre)
+  const resetFilters = useBookStore((state) => state.resetFilters)
+
+  const handleGenreSelect = (genre: string) => {
+    resetFilters()
+    setSelectedGenre(genre)
+  }
 
   return (
     <div className="w-full">
       <HeroSection />
 
       <section
-        aria-labelledby="community-promise-heading"
-        className="w-full border-t border-[var(--color-border)] bg-[var(--color-surface)]"
+        aria-labelledby="browse-genre-heading"
+        className="w-full bg-[var(--color-background)]"
       >
-        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[24px] px-[24px] py-[44px] md:gap-[28px] md:px-[40px] md:py-[60px] lg:px-[64px] xl:px-[96px]">
-          <div className="flex flex-col gap-[8px]">
-            <p className="text-[12px] leading-[1.4] font-semibold tracking-[0.08em] text-[var(--color-accent)] uppercase">
-              Our community promise
-            </p>
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[20px] px-[24px] pb-[20px] md:px-[40px] lg:px-[64px] xl:px-[96px]">
+          <div className="flex flex-col gap-[10px] border-t border-[var(--color-border)] pt-[32px] sm:flex-row sm:items-center sm:justify-between">
             <h2
-              id="community-promise-heading"
-              className="font-serif text-[28px] leading-[1.2] font-normal text-[var(--color-text)] md:text-[36px]"
+              id="browse-genre-heading"
+              className="font-serif text-[26px] leading-[1.25] font-normal text-[var(--color-text)] md:text-[28px]"
             >
-              A calmer way to borrow and share.
+              Browse by genre
             </h2>
+
+            <Link
+              to="/books"
+              onClick={resetFilters}
+              className="inline-flex min-h-[44px] items-center self-start text-[14px] leading-[1.45] font-medium text-[var(--color-accent)] hover:underline sm:self-auto"
+            >
+              Explore all books →
+            </Link>
           </div>
 
-          <div className="grid grid-cols-1 gap-[20px] md:grid-cols-3 md:gap-[24px]">
-            {COMMUNITY_PROMISES.map((item) => (
-              <article
-                key={item.title}
-                className="flex flex-col gap-[10px] rounded-[12px] border border-[var(--color-border)] bg-[var(--color-background)] p-[24px]"
+          <div className="grid grid-cols-1 gap-[12px] sm:grid-cols-2 lg:grid-cols-5 lg:gap-[16px]">
+            {BROWSE_GENRES.map((genre) => (
+              <Link
+                key={genre}
+                to="/books"
+                onClick={() => handleGenreSelect(genre)}
+                className="flex min-h-[60px] items-center justify-between rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[18px] py-[14px] text-[14px] font-medium text-[var(--color-text)] transition hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
               >
-                <h3 className="font-serif text-[20px] leading-[1.35] font-medium text-[var(--color-text)]">
-                  {item.title}
-                </h3>
-                <p className="text-[14px] leading-[1.6] text-[var(--color-muted)]">
-                  {item.description}
-                </p>
-              </article>
+                <span>{genre}</span>
+                <span aria-hidden="true" className="text-[var(--color-muted)]">
+                  →
+                </span>
+              </Link>
             ))}
           </div>
         </div>
@@ -89,36 +85,30 @@ const HomePage = () => {
 
       <section
         aria-labelledby="borrowing-steps-heading"
-        className="w-full border-t border-[var(--color-border)] bg-[var(--color-surface)]"
+        className="w-full border-y border-[var(--color-border)] bg-[var(--color-tint)]"
       >
-        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[24px] px-[24px] py-[44px] md:gap-[28px] md:px-[40px] md:py-[60px] lg:px-[64px] xl:px-[96px]">
-          <div className="flex flex-col gap-[8px]">
-            <p className="text-[12px] leading-[1.4] font-semibold tracking-[0.08em] text-[var(--color-accent)] uppercase">
-              How it works
-            </p>
-            <h2
-              id="borrowing-steps-heading"
-              className="font-serif text-[28px] leading-[1.2] font-normal text-[var(--color-text)] md:text-[36px]"
-            >
-              Three quiet steps from shelf to reading chair.
-            </h2>
-          </div>
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[24px] px-[24px] py-[44px] md:px-[40px] md:py-[52px] lg:px-[64px] xl:px-[96px]">
+          <h2
+            id="borrowing-steps-heading"
+            className="font-serif text-[28px] leading-[1.2] font-normal text-[var(--color-text)] md:text-[34px]"
+          >
+            How borrowing works
+          </h2>
 
-          <ol className="grid grid-cols-1 gap-[20px] md:grid-cols-3 md:gap-[24px]">
+          <ol className="grid grid-cols-1 gap-[24px] md:grid-cols-3 lg:gap-[36px]">
             {BORROWING_STEPS.map((item) => (
-              <li
-                key={item.step}
-                className="flex flex-col gap-[10px] rounded-[12px] border border-[var(--color-border)] bg-[var(--color-background)] p-[24px]"
-              >
-                <span className="font-serif text-[24px] leading-[1.2] font-normal text-[var(--color-accent)]">
+              <li key={item.title} className="flex items-start gap-[12px]">
+                <span className="shrink-0 font-serif text-[22px] leading-[1.3] font-normal text-[var(--color-accent)]">
                   {item.step}
                 </span>
-                <h3 className="font-serif text-[20px] leading-[1.35] font-medium text-[var(--color-text)]">
-                  {item.title}
-                </h3>
-                <p className="text-[14px] leading-[1.6] text-[var(--color-muted)]">
-                  {item.description}
-                </p>
+                <div className="flex flex-col gap-[6px]">
+                  <h3 className="text-[18px] leading-[1.35] font-medium text-[var(--color-text)]">
+                    {item.title}
+                  </h3>
+                  <p className="text-[14px] leading-[1.55] text-[var(--color-muted)]">
+                    {item.description}
+                  </p>
+                </div>
               </li>
             ))}
           </ol>
@@ -126,56 +116,31 @@ const HomePage = () => {
       </section>
 
       <section
-        aria-labelledby="community-cta-heading"
-        className="w-full border-t border-[var(--color-border)] bg-[var(--color-tint)]"
+        aria-labelledby="membership-cta-heading"
+        className="w-full bg-[var(--color-accent)] text-[var(--color-on-accent)]"
       >
-        <div className="mx-auto flex w-full max-w-[1440px] flex-col items-start justify-between gap-[24px] px-[24px] py-[44px] md:px-[40px] md:py-[60px] lg:flex-row lg:items-center lg:px-[64px] xl:px-[96px]">
-          <div className="flex max-w-[620px] flex-col gap-[10px]">
-            <p className="text-[12px] leading-[1.4] font-semibold tracking-[0.08em] text-[var(--color-accent)] uppercase">
-              {isAuthenticated ? 'Your reading trail' : 'Join the community'}
-            </p>
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col items-start justify-between gap-[24px] px-[24px] py-[44px] md:px-[40px] md:py-[52px] lg:flex-row lg:items-center lg:px-[64px] xl:px-[96px]">
+          <div className="flex max-w-[640px] flex-col gap-[8px]">
             <h2
-              id="community-cta-heading"
-              className="font-serif text-[28px] leading-[1.2] font-normal text-[var(--color-text)] md:text-[36px]"
+              id="membership-cta-heading"
+              className="font-serif text-[28px] leading-[1.2] font-normal text-[var(--color-on-accent)] md:text-[38px]"
             >
-              {isAuthenticated && user
-                ? `Your shelf is ready, ${user.name}.`
-                : 'Ready to start your next chapter?'}
+              {isAuthenticated ? 'Pick up where you left off.' : 'Start your reading trail.'}
             </h2>
-            <p className="text-[15px] leading-[1.6] text-[var(--color-muted)] md:text-[16px]">
+            <p className="text-[15px] leading-[1.55] text-[var(--color-on-accent)]/90 md:text-[16px]">
               {isAuthenticated
-                ? 'Review your active loans, return finished titles, or explore fresh arrivals in the catalog.'
-                : 'Create a free member account to borrow books, keep track of due dates, and share stories.'}
+                ? 'Check your active loans, due dates, and borrowing history.'
+                : `Create a free member account to borrow up to ${MAX_ACTIVE_LOANS} books at a time.`}
             </p>
           </div>
 
-          <div className="flex w-full flex-col gap-[12px] sm:w-auto sm:flex-row sm:items-center">
-            {isAuthenticated ? (
-              <>
-                <Button onClick={() => navigate('/loans')} className="w-full sm:w-auto">
-                  View my loans
-                </Button>
-                <Link
-                  to="/books"
-                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[22px] py-[13px] text-[14px] leading-[1.45] font-semibold text-[var(--color-accent)] transition hover:bg-[var(--color-surface)]/80 sm:w-auto"
-                >
-                  Explore books
-                </Link>
-              </>
-            ) : (
-              <>
-                <Button onClick={() => navigate('/register')} className="w-full sm:w-auto">
-                  Join the library
-                </Button>
-                <Link
-                  to="/login"
-                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[22px] py-[13px] text-[14px] leading-[1.45] font-semibold text-[var(--color-accent)] transition hover:bg-[var(--color-surface)]/80 sm:w-auto"
-                >
-                  Member log in
-                </Link>
-              </>
-            )}
-          </div>
+          <Button
+            variant="secondary"
+            onClick={() => navigate(isAuthenticated ? '/loans' : '/register')}
+            className="w-full shrink-0 sm:w-auto"
+          >
+            {isAuthenticated ? 'View my loans' : 'Become a member'}
+          </Button>
         </div>
       </section>
     </div>

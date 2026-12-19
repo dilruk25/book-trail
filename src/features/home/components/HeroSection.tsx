@@ -1,16 +1,24 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import carouselImage1 from '../../../assets/carousel-image-1.svg'
-import Button from '../../../components/ui/Button.tsx'
-import { useAuthState } from '../../../stores/useAuthStore.ts'
+import SearchBox from '../../../components/ui/SearchBox.tsx'
+import { LOAN_PERIOD_DAYS, MAX_ACTIVE_LOANS } from '../../../services/loanService.ts'
 import { useBookStore } from '../../../stores/useBookStore.ts'
 
-const POPULAR_GENRES = ['Fiction', 'Self-help', 'Mystery', 'Fantasy'] as const
+const POPULAR_GENRES = ['Fiction', 'Self-help', 'Mystery'] as const
 
 const HeroSection = () => {
   const navigate = useNavigate()
-  const { isAuthenticated } = useAuthState()
+  const [searchDraft, setSearchDraft] = useState('')
+  const setSearchQuery = useBookStore((state) => state.setSearchQuery)
   const setSelectedGenre = useBookStore((state) => state.setSelectedGenre)
   const resetFilters = useBookStore((state) => state.resetFilters)
+
+  const handleHeroSearchSubmit = () => {
+    resetFilters()
+    setSearchQuery(searchDraft)
+    navigate('/books')
+  }
 
   const handleGenreSelect = (genre: string) => {
     resetFilters()
@@ -19,60 +27,45 @@ const HeroSection = () => {
 
   return (
     <section aria-labelledby="hero-heading" className="w-full bg-[var(--color-background)]">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col items-center gap-[36px] px-[24px] py-[40px] md:px-[40px] md:py-[56px] lg:flex-row lg:justify-between lg:gap-[48px] lg:px-[64px] xl:px-[96px] xl:py-[72px]">
-        <div className="flex w-full min-w-0 flex-col items-start gap-[20px] lg:flex-1">
-          <p className="text-[12px] leading-[1.55] font-semibold tracking-[0.08em] text-[var(--color-accent)] uppercase">
-            Your next chapter starts here
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col items-center gap-[36px] px-[24px] py-[40px] md:px-[40px] md:py-[52px] lg:flex-row lg:justify-between lg:gap-[48px] lg:px-[64px] xl:px-[96px] xl:py-[64px]">
+        <div className="flex w-full min-w-0 flex-col items-start gap-[18px] lg:flex-1">
+          <p className="text-[13px] leading-[1.45] font-medium text-[var(--color-accent)]">
+            Community book lending
           </p>
 
           <h1
             id="hero-heading"
-            className="font-serif text-[36px] leading-[1.15] font-normal text-[var(--color-text)] md:text-[48px] lg:text-[56px]"
+            className="font-serif text-[38px] leading-[1.14] font-normal text-[var(--color-text)] md:text-[52px] xl:text-[60px]"
           >
             Good books.
             <br />
             Great company.
           </h1>
 
-          <p className="max-w-[540px] text-[16px] leading-[1.6] text-[var(--color-muted)] md:text-[18px]">
-            Discover stories you’ll love, borrow at your own pace, and make room for a little
-            wonder.
+          <p className="max-w-[520px] text-[16px] leading-[1.6] text-[var(--color-muted)] md:text-[18px]">
+            Borrow a book, follow your curiosity, and read at your own pace.
           </p>
 
-          <div className="flex w-full flex-col gap-[12px] pt-[4px] sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
-            <Button onClick={() => navigate('/books')} className="w-full sm:w-auto">
-              Explore books →
-            </Button>
-
-            {isAuthenticated ? (
-              <Button
-                variant="secondary"
-                onClick={() => navigate('/loans')}
-                className="w-full sm:w-auto"
-              >
-                View my loans
-              </Button>
-            ) : (
-              <Button
-                variant="secondary"
-                onClick={() => navigate('/register')}
-                className="w-full sm:w-auto"
-              >
-                Join the library
-              </Button>
-            )}
+          <div className="w-full max-w-[607px] pt-[6px]">
+            <SearchBox
+              id="hero-book-search-input"
+              value={searchDraft}
+              onChange={setSearchDraft}
+              onSubmit={handleHeroSearchSubmit}
+              placeholder="Search title, author, or ISBN"
+              ariaLabel="Search books by title, author, or ISBN"
+              submitLabel="Find a book"
+            />
           </div>
 
-          <div className="flex flex-wrap items-center gap-[8px] pt-[4px]">
-            <span className="text-[13px] leading-[1.45] font-medium text-[var(--color-muted)]">
-              Popular genres:
-            </span>
+          <div className="flex flex-wrap items-center gap-x-[14px] gap-y-[4px]">
+            <span className="text-[13px] leading-[1.45] text-[var(--color-muted)]">Popular:</span>
             {POPULAR_GENRES.map((genre) => (
               <Link
                 key={genre}
                 to="/books"
                 onClick={() => handleGenreSelect(genre)}
-                className="inline-flex min-h-[44px] items-center rounded-[40px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[16px] py-[8px] text-[13px] leading-[1.4] font-medium text-[var(--color-text)] transition hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+                className="inline-flex min-h-[44px] items-center px-[4px] text-[13px] leading-[1.45] font-medium text-[var(--color-accent)] hover:underline"
               >
                 {genre}
               </Link>
@@ -82,17 +75,17 @@ const HeroSection = () => {
           <p className="flex flex-wrap items-center gap-x-[12px] gap-y-[4px] text-[13px] leading-[1.5] text-[var(--color-muted)]">
             <span>Free membership</span>
             <span aria-hidden="true">·</span>
-            <span>No late fees</span>
+            <span>Up to {MAX_ACTIVE_LOANS} active loans</span>
             <span aria-hidden="true">·</span>
-            <span>Everyone welcome</span>
+            <span>{LOAN_PERIOD_DAYS}-day borrowing window</span>
           </p>
         </div>
 
         <div className="flex w-full justify-center lg:flex-1 lg:justify-end">
           <img
             src={carouselImage1}
-            alt="Readers browsing books in the BookTrail community library"
-            className="h-auto w-full max-w-[440px] object-contain lg:max-w-[520px]"
+            alt="Three featured books with a librarian note reading: A good book changes everything."
+            className="h-auto w-full max-w-[460px] object-contain lg:max-w-[560px]"
           />
         </div>
       </div>
