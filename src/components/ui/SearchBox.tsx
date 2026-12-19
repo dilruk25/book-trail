@@ -8,6 +8,7 @@ export interface SearchBoxProps {
   onSubmit?: () => void
   placeholder?: string
   ariaLabel?: string
+  submitLabel?: string
   id?: string
   inputRef?: RefObject<HTMLInputElement | null>
 }
@@ -18,6 +19,7 @@ const SearchBox = ({
   onSubmit,
   placeholder = 'Search by title, author, or ISBN',
   ariaLabel = 'Search books by title or author',
+  submitLabel = 'Search',
   id = 'book-search-input',
   inputRef,
 }: SearchBoxProps) => {
@@ -51,7 +53,7 @@ const SearchBox = ({
       </div>
 
       <Button type="submit" variant="primary" className="w-full shrink-0 md:w-auto">
-        Search
+        {submitLabel}
       </Button>
     </form>
   )

@@ -101,7 +101,7 @@ describe('HomePage', () => {
     useThemeStore.getState().setTheme('light')
   })
 
-  it('renders all five homepage sections and featured books from catalog data', async () => {
+  it('renders all 5 homepage sections and 3 featured books from catalog data', async () => {
     vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(mockBooks)
 
     renderHomePage()
@@ -109,18 +109,12 @@ describe('HomePage', () => {
     expect(
       screen.getByRole('heading', { name: /good books\.\s*great company\./i }),
     ).toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', { name: 'A calmer way to borrow and share.' }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Featured books' })).toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', { name: 'Three quiet steps from shelf to reading chair.' }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', { name: 'Ready to start your next chapter?' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Browse by genre' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'On the shelf' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'How borrowing works' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Start your reading trail.' })).toBeInTheDocument()
 
-    const featuredSection = screen.getByRole('region', { name: 'Featured books' })
+    const featuredSection = screen.getByRole('region', { name: 'On the shelf' })
     expect(
       await within(featuredSection).findByRole('heading', {
         name: "Harry Potter and the Philosopher's Stone",
@@ -157,51 +151,70 @@ describe('HomePage', () => {
     expect(await screen.findByRole('heading', { name: 'Atomic Habits' })).toBeInTheDocument()
   })
 
-  it('navigates from the Hero primary CTA button to /books', async () => {
+  it('submits Hero SearchBox query into useBookStore and navigates to /books', async () => {
     vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(mockBooks)
-    const user = userEvent.setup()
-
-    renderHomePage()
-
-    await user.click(screen.getByRole('button', { name: 'Explore books →' }))
-
-    expect(screen.getByRole('heading', { name: 'Explore destination' })).toBeInTheDocument()
-  })
-
-  it('updates BookListPage genre filter state and resets stale filters when clicking a Hero genre link', async () => {
-    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(mockBooks)
-    useBookStore.getState().setSearchQuery('stale query')
+    useBookStore.getState().setSelectedGenre('Fantasy')
     useBookStore.getState().setCurrentPage(3)
     const user = userEvent.setup()
 
     renderHomePage()
 
-    await user.click(screen.getByRole('link', { name: 'Self-help' }))
+    await user.type(screen.getByLabelText('Search books by title, author, or ISBN'), 'James Clear')
+    await user.click(screen.getByRole('button', { name: 'Find a book' }))
+
+    expect(screen.getByRole('heading', { name: 'Explore destination' })).toBeInTheDocument()
+    expect(useBookStore.getState().searchQuery).toBe('James Clear')
+    expect(useBookStore.getState().selectedGenre).toBe('All')
+    expect(useBookStore.getState().currentPage).toBe(1)
+  })
+
+  it('updates BookListPage genre filter state from Hero genre links and Browse by genre cards', async () => {
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(mockBooks)
+    useBookStore.getState().setSearchQuery('stale query')
+    useBookStore.getState().setCurrentPage(2)
+    const user = userEvent.setup()
+
+    const firstRender = renderHomePage()
+
+    const hero = screen.getByRole('region', {
+      name: /good books\.\s*great company\./i,
+    })
+    await user.click(within(hero).getByRole('link', { name: 'Self-help' }))
 
     expect(screen.getByRole('heading', { name: 'Explore destination' })).toBeInTheDocument()
     expect(useBookStore.getState().selectedGenre).toBe('Self-help')
     expect(useBookStore.getState().searchQuery).toBe('')
     expect(useBookStore.getState().currentPage).toBe(1)
+    firstRender.unmount()
+
+    renderHomePage()
+    const browseSection = screen.getByRole('region', { name: 'Browse by genre' })
+    await user.click(within(browseSection).getByRole('link', { name: /History/i }))
+
+    expect(screen.getByRole('heading', { name: 'Explore destination' })).toBeInTheDocument()
+    expect(useBookStore.getState().selectedGenre).toBe('History')
   })
 
-  it('adapts Hero and Community CTA for authenticated members and dark theme', async () => {
+  it('adapts Membership CTA for guests vs authenticated members and dark theme', async () => {
     vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(mockBooks)
+    const user = userEvent.setup()
+
+    const guestRender = renderHomePage()
+    await user.click(screen.getByRole('button', { name: 'Become a member' }))
+    expect(screen.getByRole('heading', { name: 'Register destination' })).toBeInTheDocument()
+    guestRender.unmount()
+
     useThemeStore.getState().setTheme('dark')
     useAuthStore.getState().setSession({
       user: { id: 'USR-1', name: 'Alex Rivera', email: 'alex@booktrail.org', role: 'member' },
       token: 'bt-sim-member-test',
     })
-    const user = userEvent.setup()
 
     renderHomePage()
 
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
-    expect(screen.getByRole('heading', { name: 'Your shelf is ready, Alex Rivera.' })).toBeVisible()
-
-    const loansButtons = screen.getAllByRole('button', { name: 'View my loans' })
-    expect(loansButtons).toHaveLength(2)
-
-    await user.click(loansButtons[0])
+    expect(screen.getByRole('heading', { name: 'Pick up where you left off.' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'View my loans' }))
     expect(screen.getByRole('heading', { name: 'My loans destination' })).toBeInTheDocument()
   })
 })
