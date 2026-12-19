@@ -59,7 +59,15 @@ Vite will provide a local URL, usually `http://localhost:5173/`, where the appli
 
 **Currently in development.**
 
-The initial project structure and development environment have been established. Application features, user interface components, and supporting functionality will be added incrementally.
+The catalog browsing, book details, client-side borrowing/returning, simulated authentication, and role-based route protection workflows are implemented. Admin CRUD features will follow in the next milestone.
+
+## Simulated Authentication & Security Limitations
+
+BookTrail uses **simulated client-side authentication** (`src/services/authService.ts` and `src/stores/useAuthStore.ts`) for coursework demonstration:
+
+- **Demo accounts**: Member (`alex@booktrail.org` / `Reader123!`) and Admin (`librarian@booktrail.org` / `Admin123!`), plus in-memory member registration.
+- **Token storage decision**: The active `AuthSession` (`user` and simulated `bt-sim-*` token) is kept strictly in Zustand memory rather than `localStorage` or `sessionStorage`, and passwords are never persisted in browser storage.
+- **Client-side / XSS limitations**: Because there is no backend server, credential validation, simulated tokens, and client-side role checks (`member` vs `admin`) run in the browser and can be inspected or bypassed in DevTools, and would be exposed to XSS if real secrets existed. Production systems must issue `HttpOnly`, `Secure`, `SameSite` session cookies and enforce authentication and authorization on the server.
 
 ## Academic Context
 

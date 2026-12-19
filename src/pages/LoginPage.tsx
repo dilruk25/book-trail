@@ -1,9 +1,7 @@
+import LoginForm from '../features/auth/components/LoginForm.tsx'
+
 const LoginPage = () => {
-  return (
-    <section>
-      <p>Login Page</p>
-    </section>
-  )
+  return <LoginForm />
 }
 
 export default LoginPage
