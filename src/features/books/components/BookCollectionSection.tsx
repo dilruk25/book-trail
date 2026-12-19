@@ -60,13 +60,12 @@ const BookCollectionSection = ({
           </div>
         ) : (
           <>
-            <div className="flex flex-col gap-[20px] text-[14px] leading-[1.55] text-[var(--color-muted)] md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-[24px]">
+            <div className="text-[14px] leading-[1.55] text-[var(--color-muted)]">
               <p>
                 {totalFilteredCount > 0
                   ? `Showing ${startIndex}–${endIndex} of ${totalFilteredCount.toLocaleString()} books`
                   : `Showing 0 of ${totalCatalogCount.toLocaleString()} books`}
               </p>
-              <p>A whole world on every shelf.</p>
             </div>
 
             {isEmpty ? (

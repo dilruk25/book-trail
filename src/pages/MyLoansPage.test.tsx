@@ -36,7 +36,7 @@ describe('MyLoansPage', () => {
 
     expect(screen.getByRole('heading', { name: 'My loans' })).toBeInTheDocument()
     expect(screen.getByText('Alex Rivera · 0 of 3 active loans')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Your reading shelf is open.' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'No active loans' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Explore books →' })).toHaveAttribute('href', '/books')
   })
 
@@ -68,7 +68,7 @@ describe('MyLoansPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Return Atomic Habits' }))
 
-    expect(await screen.findByText('Book returned to the shelf.')).toBeInTheDocument()
+    expect(await screen.findByText('Book returned')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Borrowing history' })).toBeInTheDocument()
     expect(useLoanStore.getState().loans[0].status).toBe('returned')
   })

@@ -11,20 +11,16 @@ const AboutPage = () => {
       className="mx-auto flex w-full max-w-[840px] flex-col gap-[24px] py-[16px] md:py-[24px]"
     >
       <div className="flex flex-col gap-[16px] rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-[28px] shadow-xs md:p-[40px]">
-        <p className="text-[12px] leading-[1.4] font-semibold tracking-[0.08em] text-[var(--color-accent)] uppercase">
-          About BookTrail
-        </p>
-
         <h1
           id="about-heading"
           className="font-serif text-[32px] leading-[1.2] font-normal text-[var(--color-text)] md:text-[42px]"
         >
-          Stories worth sharing. A community worth joining.
+          About BookTrail
         </h1>
 
         <p className="text-[16px] leading-[1.6] text-[var(--color-muted)]">
-          BookTrail is a community book-lending library designed to keep great reads circulating
-          without late fees or unnecessary complexity.
+          BookTrail is a community book-lending app for browsing books, checking copy availability,
+          and tracking active loans.
         </p>
 
         <dl className="grid grid-cols-1 gap-[16px] border-y border-[var(--color-border)] py-[20px] sm:grid-cols-3">

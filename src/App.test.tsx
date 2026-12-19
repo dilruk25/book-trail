@@ -76,6 +76,12 @@ describe('App routing', () => {
     expect(
       within(footer).getByText('Stories worth sharing. A community worth joining.'),
     ).toBeInTheDocument()
+    expect(within(footer).getByRole('link', { name: 'hello@booktrail.org' })).toHaveAttribute(
+      'href',
+      'mailto:hello@booktrail.org',
+    )
+    expect(within(footer).getByText('© 2026 BookTrail')).toBeInTheDocument()
+    expect(within(footer).queryByText('Privacy policy')).not.toBeInTheDocument()
   })
 
   it('should render NotFoundPage when navigating to an unknown route', () => {
@@ -396,7 +402,7 @@ describe('App routing', () => {
 
     expect(
       await screen.findByRole('heading', {
-        name: 'Stories worth sharing. A community worth joining.',
+        name: 'About BookTrail',
       }),
     ).toBeInTheDocument()
 
@@ -406,7 +412,7 @@ describe('App routing', () => {
 
     expect(
       await screen.findByRole('heading', {
-        name: 'Stories worth sharing. A community worth joining.',
+        name: 'About BookTrail',
       }),
     ).toBeInTheDocument()
   })

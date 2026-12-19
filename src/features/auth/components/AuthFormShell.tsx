@@ -56,8 +56,7 @@ const AuthFormShell = ({
       </div>
 
       <p className="text-center text-[12px] leading-[1.55] text-[var(--color-muted)]">
-        Simulated client-side authentication for coursework demonstration. Sessions exist in memory
-        only and do not connect to a backend server.
+        Browser-only demo: your session stays in memory and resets if you refresh the page.
       </p>
     </section>
   )

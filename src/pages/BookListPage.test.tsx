@@ -123,7 +123,7 @@ describe('BookListPage', () => {
     expect(screen.getByText('THE BOOKTRAIL COLLECTION')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Find your next great read.' })).toBeInTheDocument()
     expect(await screen.findByText('Showing 1–3 of 3 books')).toBeInTheDocument()
-    expect(screen.getByText('A whole world on every shelf.')).toBeInTheDocument()
+    expect(screen.queryByText('A whole world on every shelf.')).not.toBeInTheDocument()
 
     expect(screen.getByRole('heading', { name: 'Atomic Habits' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'The Alchemist' })).toBeInTheDocument()
