@@ -1,9 +1,7 @@
+import RegisterForm from '../features/auth/components/RegisterForm.tsx'
+
 const RegisterPage = () => {
-  return (
-    <section>
-      <p>Register Page</p>
-    </section>
-  )
+  return <RegisterForm />
 }
 
 export default RegisterPage

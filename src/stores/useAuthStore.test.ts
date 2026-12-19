@@ -1,0 +1,94 @@
+import { act, renderHook } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { resetSimulatedAuthAccounts } from '../services/authService.ts'
+import { useAuthState, useAuthStore } from './useAuthStore.ts'
+import { useBookStore } from './useBookStore.ts'
+import { useThemeStore } from './useThemeStore.ts'
+
+describe('useAuthStore', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    resetSimulatedAuthAccounts()
+    useAuthStore.getState().clearSession()
+    useBookStore.getState().resetFilters()
+    useThemeStore.getState().setTheme('light')
+  })
+
+  afterEach(() => {
+    localStorage.clear()
+    resetSimulatedAuthAccounts()
+    useAuthStore.getState().clearSession()
+    useBookStore.getState().resetFilters()
+    useThemeStore.getState().setTheme('light')
+  })
+
+  it('starts unauthenticated and supports setSession and clearSession', () => {
+    expect(useAuthStore.getState().user).toBeNull()
+    expect(useAuthStore.getState().token).toBeNull()
+
+    useAuthStore.getState().setSession({
+      user: { id: 'USR-1', name: 'Alex Rivera', email: 'alex@booktrail.org', role: 'member' },
+      token: 'bt-sim-member-test',
+    })
+
+    expect(useAuthStore.getState().user?.email).toBe('alex@booktrail.org')
+    expect(useAuthStore.getState().token).toBe('bt-sim-member-test')
+
+    useAuthStore.getState().clearSession()
+
+    expect(useAuthStore.getState().user).toBeNull()
+    expect(useAuthStore.getState().token).toBeNull()
+  })
+
+  it('authenticates via login, stores error on failure, and exposes shallow state via useAuthState', async () => {
+    const { result } = renderHook(() => useAuthState())
+
+    expect(result.current.isAuthenticated).toBe(false)
+
+    await act(async () => {
+      await result.current.login({
+        email: 'alex@booktrail.org',
+        password: 'Reader123!',
+      })
+    })
+
+    expect(result.current.isAuthenticated).toBe(true)
+    expect(result.current.user?.role).toBe('member')
+    expect(result.current.authError).toBeNull()
+
+    await act(async () => {
+      await expect(
+        result.current.login({
+          email: 'alex@booktrail.org',
+          password: 'WrongPassword!',
+        }),
+      ).rejects.toThrow('Invalid email or password')
+    })
+
+    expect(useAuthStore.getState().authError).toContain('Invalid email or password')
+  })
+
+  it('registers a new member and clears only auth state on clearSession without resetting theme or filters', async () => {
+    useThemeStore.getState().setTheme('dark')
+    useBookStore.getState().setSearchQuery('Habits')
+
+    await useAuthStore.getState().register({
+      name: 'Samira Chen',
+      email: 'samira@booktrail.org',
+      password: 'Password123!',
+      confirmPassword: 'Password123!',
+    })
+
+    expect(useAuthStore.getState().user?.name).toBe('Samira Chen')
+    expect(useAuthStore.getState().user?.role).toBe('member')
+    expect(useAuthStore.getState().token).toBeTruthy()
+
+    useAuthStore.getState().clearSession()
+
+    expect(useAuthStore.getState().user).toBeNull()
+    expect(useAuthStore.getState().token).toBeNull()
+    expect(useAuthStore.getState().authError).toBeNull()
+    expect(useThemeStore.getState().theme).toBe('dark')
+    expect(useBookStore.getState().searchQuery).toBe('Habits')
+  })
+})

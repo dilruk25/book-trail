@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import checkGlyph from '../../../assets/icons/check-glyph.svg'
 import Badge from '../../../components/ui/Badge.tsx'
 import Button from '../../../components/ui/Button.tsx'
@@ -64,6 +64,7 @@ const BookDetailsSection = ({
   onOpenBorrowDialog,
   onOpenReturnDialog,
 }: BookDetailsSectionProps) => {
+  const location = useLocation()
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const hasCoverImage = Boolean(book?.coverImage && failedSrc !== book.coverImage)
 
@@ -312,11 +313,12 @@ const BookDetailsSection = ({
                   {LOAN_PERIOD_DAYS} days.
                 </p>
                 <div className="flex flex-wrap items-center gap-[12px]">
-                  <Link to="/login" className={PRIMARY_LINK_CLASS_NAME}>
+                  <Link to="/login" state={{ from: location }} className={PRIMARY_LINK_CLASS_NAME}>
                     Log in to borrow
                   </Link>
                   <Link
                     to="/register"
+                    state={{ from: location }}
                     className="inline-flex min-h-[48px] items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[22px] py-[13px] text-[14px] leading-[1.45] font-semibold text-[var(--color-accent)] transition hover:bg-[var(--color-tint)]/50"
                   >
                     Join the library
