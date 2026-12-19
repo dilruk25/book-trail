@@ -1,11 +1,14 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.tsx'
+import { resetSimulatedAuthAccounts } from './services/authService.ts'
 import * as bookService from './services/bookService.ts'
+import { useAuthStore } from './stores/useAuthStore.ts'
 import { useBookStore } from './stores/useBookStore.ts'
+import { useLoanStore } from './stores/useLoanStore.ts'
 import { useThemeStore } from './stores/useThemeStore.ts'
 
 const renderAtRoute = (initialPath: string) => {
@@ -29,6 +32,9 @@ const renderAtRoute = (initialPath: string) => {
 describe('App routing', () => {
   beforeEach(() => {
     localStorage.clear()
+    resetSimulatedAuthAccounts()
+    useAuthStore.getState().clearSession()
+    useLoanStore.getState().resetLoans()
     useBookStore.getState().resetFilters()
     useThemeStore.getState().setTheme('light')
   })
@@ -36,6 +42,9 @@ describe('App routing', () => {
   afterEach(() => {
     vi.restoreAllMocks()
     localStorage.clear()
+    resetSimulatedAuthAccounts()
+    useAuthStore.getState().clearSession()
+    useLoanStore.getState().resetLoans()
     useBookStore.getState().resetFilters()
     useThemeStore.getState().setTheme('light')
   })
@@ -121,5 +130,183 @@ describe('App routing', () => {
     await user.click(within(mobileNav).getByRole('link', { name: 'Explore books' }))
     expect(menuButton).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByRole('navigation', { name: 'Mobile navigation' })).not.toBeInTheDocument()
+  })
+
+  it('redirects unauthenticated users from /admin/dashboard to /login and preserves destination for admin login', async () => {
+    const user = userEvent.setup()
+
+    renderAtRoute('/admin/dashboard')
+
+    expect(await screen.findByRole('heading', { name: 'Welcome back.' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Admin Dashboard' })).not.toBeInTheDocument()
+
+    await user.type(screen.getByLabelText(/email address/i), 'librarian@booktrail.org')
+    await user.type(screen.getByLabelText(/^password/i), 'Admin123!')
+    await user.click(screen.getByRole('button', { name: 'Log in' }))
+
+    expect(await screen.findByRole('heading', { name: 'Admin Dashboard' })).toBeInTheDocument()
+    expect(within(screen.getByRole('main')).getByText(/Jordan Patel/)).toBeInTheDocument()
+  })
+
+  it('blocks non-admin members from accessing /admin/dashboard', async () => {
+    useAuthStore.getState().setSession({
+      user: { id: 'USR-1', name: 'Alex Rivera', email: 'alex@booktrail.org', role: 'member' },
+      token: 'bt-sim-member-test',
+    })
+
+    renderAtRoute('/admin/dashboard')
+
+    expect(
+      await screen.findByRole('heading', { name: /good books\.\s*great company\./i }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Admin Dashboard' })).not.toBeInTheDocument()
+  })
+
+  it('redirects already-authenticated users away from /login and /register', async () => {
+    useAuthStore.getState().setSession({
+      user: { id: 'USR-1', name: 'Alex Rivera', email: 'alex@booktrail.org', role: 'member' },
+      token: 'bt-sim-member-test',
+    })
+
+    renderAtRoute('/login')
+    expect(
+      await screen.findByRole('heading', { name: /good books\.\s*great company\./i }),
+    ).toBeInTheDocument()
+
+    renderAtRoute('/register')
+    expect(
+      (await screen.findAllByRole('heading', { name: /good books\.\s*great company\./i })).length,
+    ).toBeGreaterThan(0)
+  })
+
+  it('redirects away when navigating from /login to /register after session becomes active', async () => {
+    const user = userEvent.setup()
+
+    renderAtRoute('/login')
+    expect(await screen.findByRole('heading', { name: 'Welcome back.' })).toBeInTheDocument()
+
+    act(() => {
+      useAuthStore.getState().setSession({
+        user: { id: 'USR-1', name: 'Alex Rivera', email: 'alex@booktrail.org', role: 'member' },
+        token: 'bt-sim-member-test',
+      })
+    })
+
+    await user.click(
+      within(screen.getByRole('main')).getByRole('link', { name: 'Join the library' }),
+    )
+
+    expect(
+      await screen.findByRole('heading', { name: /good books\.\s*great company\./i }),
+    ).toBeInTheDocument()
+  })
+
+  it('renders Guest vs Member/Admin Navbar variations including mobile drawer, dark mode, and logout', async () => {
+    const user = userEvent.setup()
+
+    renderAtRoute('/')
+
+    expect(screen.getByRole('link', { name: 'Log in' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Join the library' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Toggle dark mode' }))
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
+
+    await user.click(screen.getByRole('link', { name: 'Log in' }))
+    await user.type(screen.getByLabelText(/email address/i), 'alex@booktrail.org')
+    await user.type(screen.getByLabelText(/^password/i), 'Reader123!')
+    await user.click(screen.getByRole('button', { name: 'Log in' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument()
+    })
+
+    expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
+    expect(screen.getByText('Alex Rivera')).toBeInTheDocument()
+    const mainNav = screen.getByRole('navigation', { name: 'Main navigation' })
+    expect(within(mainNav).queryByRole('link', { name: 'Admin dashboard' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Toggle navigation menu' }))
+    const mobileMenu = document.getElementById('mobile-nav-menu')
+    expect(mobileMenu).not.toBeNull()
+    expect(within(mobileMenu!).getByText('alex@booktrail.org')).toBeInTheDocument()
+    expect(within(mobileMenu!).getByRole('button', { name: 'Log out' })).toBeInTheDocument()
+
+    await user.click(within(mobileMenu!).getByRole('button', { name: 'Log out' }))
+
+    expect(useAuthStore.getState().user).toBeNull()
+    expect(useAuthStore.getState().token).toBeNull()
+    expect(useThemeStore.getState().theme).toBe('dark')
+    expect(screen.getByRole('link', { name: 'Log in' })).toBeInTheDocument()
+  })
+
+  it('returns a guest who clicks Log in to borrow back to the BookDetailsPage after login', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(bookService, 'getBookById').mockResolvedValue({
+      id: 'BK-001',
+      title: 'Atomic Habits',
+      author: 'James Clear',
+      genre: 'Self-help',
+      description: 'A practical guide to building good habits.',
+      publishedYear: 2018,
+      totalCopies: 5,
+      availableCopies: 3,
+      rating: 4.8,
+    })
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue([])
+
+    renderAtRoute('/books/BK-001')
+
+    expect(await screen.findByRole('heading', { name: 'Atomic Habits' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Borrow this book →' }))
+
+    const notice = screen.getByRole('status', { name: 'Member sign-in required' })
+    await user.click(within(notice).getByRole('link', { name: 'Log in to borrow' }))
+
+    expect(await screen.findByRole('heading', { name: 'Welcome back.' })).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText(/email address/i), 'alex@booktrail.org')
+    await user.type(screen.getByLabelText(/^password/i), 'Reader123!')
+    await user.click(screen.getByRole('button', { name: 'Log in' }))
+
+    expect(await screen.findByRole('heading', { name: 'Atomic Habits' })).toBeInTheDocument()
+    expect(
+      screen.getByText('You can borrow 3 more books. Your next chapter is ready.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Borrow this book →' })).toBeEnabled()
+  })
+
+  it('shows Admin dashboard link for admins and redirects away from /admin/dashboard on logout', async () => {
+    const user = userEvent.setup()
+    useAuthStore.getState().setSession({
+      user: { id: 'ADM-1', name: 'Jordan Patel', email: 'librarian@booktrail.org', role: 'admin' },
+      token: 'bt-sim-admin-test',
+    })
+
+    renderAtRoute('/admin/dashboard')
+
+    expect(await screen.findByRole('heading', { name: 'Admin Dashboard' })).toBeInTheDocument()
+    const mainNav = screen.getByRole('navigation', { name: 'Main navigation' })
+    expect(within(mainNav).getByRole('link', { name: 'Admin dashboard' })).toHaveAttribute(
+      'href',
+      '/admin/dashboard',
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Toggle navigation menu' }))
+    const mobileMenu = document.getElementById('mobile-nav-menu')
+    expect(mobileMenu).not.toBeNull()
+    expect(within(mobileMenu!).getByRole('link', { name: 'Admin dashboard' })).toHaveAttribute(
+      'href',
+      '/admin/dashboard',
+    )
+    expect(within(mobileMenu!).getByText('Admin')).toBeInTheDocument()
+
+    await user.click(within(mobileMenu!).getByRole('button', { name: 'Log out' }))
+
+    expect(useAuthStore.getState().user).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Admin Dashboard' })).not.toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Welcome back.' })).toBeInTheDocument()
+    expect(within(mainNav).queryByRole('link', { name: 'Admin dashboard' })).not.toBeInTheDocument()
   })
 })
