@@ -112,7 +112,7 @@ describe('HomePage', () => {
     expect(screen.getByRole('heading', { name: 'Browse by genre' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'On the shelf' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'How borrowing works' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Start your reading trail.' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Join the library.' })).toBeInTheDocument()
 
     const featuredSection = screen.getByRole('region', { name: 'On the shelf' })
     expect(

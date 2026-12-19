@@ -71,7 +71,7 @@ const MyLoansPage = () => {
       {returnedTitle && (
         <Feedback
           variant="success"
-          title="Book returned to the shelf."
+          title="Book returned"
           message={`${returnedTitle} is now available for other readers.`}
           compact
         />
@@ -85,7 +85,7 @@ const MyLoansPage = () => {
         {activeLoans.length === 0 ? (
           <Feedback
             variant="empty"
-            title="Your reading shelf is open."
+            title="No active loans"
             message="You have no active loans right now. Explore the catalog to borrow your next read."
             action={
               <Link

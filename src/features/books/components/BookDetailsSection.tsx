@@ -85,7 +85,7 @@ const BookDetailsSection = ({
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[24px] px-[24px] py-[36px] md:px-[40px] lg:px-[64px] xl:px-[96px]">
         <Feedback
           variant="error"
-          title="We lost our place."
+          title="Could not load book details"
           message={errorMessage}
           action={
             <Button variant="secondary" onClick={onRetry}>
@@ -206,9 +206,6 @@ const BookDetailsSection = ({
                 </div>
               )}
             </div>
-            <p className="w-full text-[13px] leading-[1.55] text-[var(--color-muted)]">
-              A little possibility between every page.
-            </p>
           </div>
 
           <div className="flex flex-1 flex-col items-start gap-[16px]">

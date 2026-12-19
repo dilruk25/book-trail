@@ -125,7 +125,7 @@ const HomePage = () => {
               id="membership-cta-heading"
               className="font-serif text-[28px] leading-[1.2] font-normal text-[var(--color-on-accent)] md:text-[38px]"
             >
-              {isAuthenticated ? 'Pick up where you left off.' : 'Start your reading trail.'}
+              {isAuthenticated ? 'Pick up where you left off.' : 'Join the library.'}
             </h2>
             <p className="text-[15px] leading-[1.55] text-[var(--color-on-accent)]/90 md:text-[16px]">
               {isAuthenticated
