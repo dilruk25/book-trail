@@ -1,6 +1,10 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Book } from '../types/book.ts'
+import type { LoanRecord } from '../types/loan.ts'
 import {
+  bookToFormValues,
+  createBook,
+  deleteBook,
   fetchBooks,
   filterBooks,
   getBookById,
@@ -9,7 +13,10 @@ import {
   getPaginationTokens,
   getRelatedBooks,
   paginateBooks,
+  resetSimulatedBookMutations,
   sortBooks,
+  updateBook,
+  validateBookForm,
 } from './bookService.ts'
 
 const sampleBooks: Book[] = [
@@ -65,9 +72,14 @@ const buildManyBooks = (count: number): Book[] =>
   }))
 
 describe('bookService', () => {
+  beforeEach(() => {
+    resetSimulatedBookMutations()
+  })
+
   afterEach(() => {
     vi.unstubAllEnvs()
     vi.restoreAllMocks()
+    resetSimulatedBookMutations()
   })
 
   describe('fetchBooks', () => {
@@ -429,6 +441,192 @@ describe('bookService', () => {
 
     it('getRelatedBooks_whenNoOtherBooksExist_returnsEmptyArray', () => {
       expect(getRelatedBooks([sampleBooks[0]], sampleBooks[0], 3)).toEqual([])
+    })
+  })
+
+  describe('validateBookForm', () => {
+    it('accepts valid required and optional fields and normalizes parsedInput', () => {
+      const result = validateBookForm({
+        title: '  Dune  ',
+        author: '  Frank Herbert  ',
+        genre: '  Science Fiction  ',
+        description: '  A desert epic.  ',
+        publishedYear: '1965',
+        totalCopies: '5',
+        availableCopies: '3',
+        rating: '4.8',
+        isbn: '978-0441172719',
+        coverImage: '/covers/dune.jpg',
+      })
+
+      expect(result.isValid).toBe(true)
+      expect(result.errors).toEqual({})
+      expect(result.parsedInput).toEqual({
+        title: 'Dune',
+        author: 'Frank Herbert',
+        genre: 'Science Fiction',
+        description: 'A desert epic.',
+        publishedYear: 1965,
+        totalCopies: 5,
+        availableCopies: 3,
+        rating: 4.8,
+        isbn: '978-0441172719',
+        coverImage: '/covers/dune.jpg',
+      })
+    })
+
+    it('reports field-level errors for missing, out-of-range, and inconsistent inputs', () => {
+      const nextYear = new Date().getFullYear() + 1
+      const result = validateBookForm(
+        {
+          title: '   ',
+          author: '',
+          genre: '',
+          description: '',
+          publishedYear: String(nextYear),
+          totalCopies: '1',
+          availableCopies: '3',
+          rating: '5.5',
+          isbn: 'not-an-isbn',
+          coverImage: 'ftp://invalid.example/cover.png',
+        },
+        { minTotalCopies: 2 },
+      )
+
+      expect(result.isValid).toBe(false)
+      expect(result.errors.title).toBe('Book title is required.')
+      expect(result.errors.author).toBe('Author name is required.')
+      expect(result.errors.genre).toBe('Genre is required.')
+      expect(result.errors.description).toBe('Description is required.')
+      expect(result.errors.publishedYear).toContain('Published year must be between 1450')
+      expect(result.errors.totalCopies).toBe('Total copies cannot be less than 2 active loans.')
+      expect(result.errors.availableCopies).toBe('Available copies cannot exceed total copies.')
+      expect(result.errors.rating).toBe('Rating must be between 0 and 5.')
+      expect(result.errors.isbn).toBe('Enter a valid 10- or 13-digit ISBN.')
+      expect(result.errors.coverImage).toBe('Enter a valid image URL (https://...) or / path.')
+    })
+
+    it('maps a Book to controlled form values via bookToFormValues', () => {
+      expect(bookToFormValues(sampleBooks[0])).toEqual({
+        title: 'Atomic Habits',
+        author: 'James Clear',
+        genre: 'Self-help',
+        description: 'A practical guide to building good habits.',
+        publishedYear: '2018',
+        totalCopies: '5',
+        availableCopies: '3',
+        rating: '4.8',
+        isbn: '978-0735211292',
+        coverImage: '',
+      })
+    })
+  })
+
+  describe('simulated CRUD overlay', () => {
+    const activeLoan: LoanRecord = {
+      id: 'LN-1',
+      bookId: 'BK-001',
+      userId: 'USR-1',
+      bookTitle: 'Atomic Habits',
+      bookAuthor: 'James Clear',
+      bookGenre: 'Self-help',
+      borrowedAt: '2026-11-10T12:00:00.000Z',
+      dueDate: '2026-11-24T12:00:00.000Z',
+      status: 'active',
+    }
+
+    it('creates, updates, and deletes books in memory without mutating source JSON', async () => {
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+        ok: true,
+        json: async () => sampleBooks,
+      } as Response)
+
+      const initial = await fetchBooks()
+      expect(initial).toHaveLength(3)
+
+      const created = await createBook({
+        title: 'Project Hail Mary',
+        author: 'Andy Weir',
+        genre: 'Science Fiction',
+        description: 'An astronaut wakes up alone on a spaceship.',
+        publishedYear: 2021,
+        totalCopies: 4,
+        availableCopies: 4,
+        rating: 4.9,
+        isbn: '978-0593135204',
+      })
+      expect(created.id).toBe('BK-004')
+
+      const afterCreate = await fetchBooks()
+      expect(afterCreate[0].id).toBe('BK-004')
+      expect(afterCreate).toHaveLength(4)
+
+      const updated = await updateBook('BK-004', {
+        title: 'Project Hail Mary (Revised)',
+        author: 'Andy Weir',
+        genre: 'Science Fiction',
+        description: 'Updated edition summary.',
+        publishedYear: 2021,
+        totalCopies: 6,
+        availableCopies: 5,
+        rating: 4.9,
+      })
+      expect(updated.id).toBe('BK-004')
+      expect((await getBookById('BK-004'))?.title).toBe('Project Hail Mary (Revised)')
+
+      await deleteBook('BK-002')
+      const afterDelete = await fetchBooks()
+      expect(afterDelete.some((book) => book.id === 'BK-002')).toBe(false)
+      expect(await getBookById('BK-002')).toBeNull()
+
+      resetSimulatedBookMutations()
+      expect(await fetchBooks()).toHaveLength(3)
+    })
+
+    it('blocks deleting or under-allocating books with active loans', async () => {
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+        ok: true,
+        json: async () => sampleBooks,
+      } as Response)
+      await fetchBooks()
+
+      await expect(deleteBook('BK-001', [activeLoan])).rejects.toThrow(
+        'Cannot delete this book while it has active loans.',
+      )
+
+      await expect(
+        updateBook(
+          'BK-001',
+          {
+            title: 'Atomic Habits',
+            author: 'James Clear',
+            genre: 'Self-help',
+            description: 'A practical guide.',
+            publishedYear: 2018,
+            totalCopies: 0,
+            availableCopies: 0,
+            rating: 4.8,
+          },
+          [activeLoan],
+        ),
+      ).rejects.toThrow()
+
+      await expect(
+        updateBook(
+          'BK-001',
+          {
+            title: 'Atomic Habits',
+            author: 'James Clear',
+            genre: 'Self-help',
+            description: 'A practical guide.',
+            publishedYear: 2018,
+            totalCopies: 1,
+            availableCopies: 1,
+            rating: 4.8,
+          },
+          [activeLoan, { ...activeLoan, id: 'LN-2', userId: 'USR-2' }],
+        ),
+      ).rejects.toThrow('Total copies cannot be less than 2 active loans.')
     })
   })
 })

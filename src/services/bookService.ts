@@ -2,13 +2,249 @@ import type {
   Book,
   BookCatalogView,
   BookFilterCriteria,
+  BookFormFieldErrors,
+  BookFormValues,
+  BookInput,
   BookSortOption,
+  BookValidationResult,
   PaginationToken,
 } from '../types/book.ts'
+import type { LoanRecord } from '../types/loan.ts'
 
 export type { BookFilterCriteria }
 
 const DEFAULT_PAGE_SIZE = 6
+const MIN_PUBLISHED_YEAR = 1450
+const SIMULATED_CRUD_DELAY_MS = 80
+const ISBN_PATTERN = /^(?:\d{9}[\dX]|\d{13})$/i
+
+let createdBooks: Book[] = []
+let updatedBooksById = new Map<string, Book>()
+let deletedBookIds = new Set<string>()
+let knownBaseBookIds: Set<string> | null = null
+let bookSequence = 0
+
+export const EMPTY_BOOK_FORM_VALUES: BookFormValues = {
+  title: '',
+  author: '',
+  genre: '',
+  description: '',
+  publishedYear: '',
+  totalCopies: '1',
+  availableCopies: '1',
+  rating: '4.5',
+  isbn: '',
+  coverImage: '',
+}
+
+const wait = (ms: number): Promise<void> =>
+  new Promise((resolve) => {
+    setTimeout(resolve, ms)
+  })
+
+/** Resets client-side simulated book CRUD mutations (intended for test isolation). */
+export const resetSimulatedBookMutations = (): void => {
+  createdBooks = []
+  updatedBooksById = new Map()
+  deletedBookIds = new Set()
+  knownBaseBookIds = null
+  bookSequence = 0
+}
+
+/** Converts a Book record into controlled string form values for pre-populated edit forms. */
+export const bookToFormValues = (book: Book): BookFormValues => ({
+  title: book.title,
+  author: book.author,
+  genre: book.genre,
+  description: book.description,
+  publishedYear: String(book.publishedYear),
+  totalCopies: String(book.totalCopies),
+  availableCopies: String(book.availableCopies),
+  rating: String(book.rating),
+  isbn: book.isbn ?? '',
+  coverImage: book.coverImage ?? '',
+})
+
+const isValidCoverImage = (value: string): boolean => {
+  if (value.startsWith('/')) {
+    return value.length > 1
+  }
+  try {
+    const parsed = new URL(value)
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+/** Validates controlled book form inputs and produces either field errors or a typed BookInput. */
+export const validateBookForm = (
+  values: BookFormValues,
+  options: { minTotalCopies?: number } = {},
+): BookValidationResult => {
+  const errors: BookFormFieldErrors = {}
+  const maxYear = new Date().getFullYear()
+  const minTotalCopies = options.minTotalCopies ?? 0
+
+  const title = values.title.trim()
+  if (title.length === 0) {
+    errors.title = 'Book title is required.'
+  }
+
+  const author = values.author.trim()
+  if (author.length === 0) {
+    errors.author = 'Author name is required.'
+  }
+
+  const genre = values.genre.trim()
+  if (genre.length === 0) {
+    errors.genre = 'Genre is required.'
+  }
+
+  const description = values.description.trim()
+  if (description.length === 0) {
+    errors.description = 'Description is required.'
+  }
+
+  const yearRaw = values.publishedYear.trim()
+  const publishedYear = Number(yearRaw)
+  if (yearRaw.length === 0) {
+    errors.publishedYear = 'Published year is required.'
+  } else if (!Number.isInteger(publishedYear)) {
+    errors.publishedYear = 'Published year must be a whole number.'
+  } else if (publishedYear < MIN_PUBLISHED_YEAR || publishedYear > maxYear) {
+    errors.publishedYear = `Published year must be between ${MIN_PUBLISHED_YEAR} and ${maxYear}.`
+  }
+
+  const totalRaw = values.totalCopies.trim()
+  const totalCopies = Number(totalRaw)
+  const hasValidTotal = Number.isInteger(totalCopies) && totalCopies >= 1
+  if (totalRaw.length === 0) {
+    errors.totalCopies = 'Total copies is required.'
+  } else if (!hasValidTotal) {
+    errors.totalCopies = 'Total copies must be a whole number of at least 1.'
+  } else if (minTotalCopies > 0 && totalCopies < minTotalCopies) {
+    errors.totalCopies = `Total copies cannot be less than ${minTotalCopies} active ${minTotalCopies === 1 ? 'loan' : 'loans'}.`
+  }
+
+  const availableRaw = values.availableCopies.trim()
+  const availableCopies = Number(availableRaw)
+  if (availableRaw.length === 0) {
+    errors.availableCopies = 'Available copies is required.'
+  } else if (!Number.isInteger(availableCopies) || availableCopies < 0) {
+    errors.availableCopies = 'Available copies must be a whole number of 0 or greater.'
+  } else if (hasValidTotal && availableCopies > totalCopies) {
+    errors.availableCopies = 'Available copies cannot exceed total copies.'
+  }
+
+  const ratingRaw = values.rating.trim()
+  const rating = Number(ratingRaw)
+  if (ratingRaw.length === 0) {
+    errors.rating = 'Rating is required.'
+  } else if (!Number.isFinite(rating) || rating < 0 || rating > 5) {
+    errors.rating = 'Rating must be between 0 and 5.'
+  }
+
+  const isbnTrimmed = values.isbn.trim()
+  if (isbnTrimmed.length > 0 && !ISBN_PATTERN.test(isbnTrimmed.replace(/[-\s]/g, ''))) {
+    errors.isbn = 'Enter a valid 10- or 13-digit ISBN.'
+  }
+
+  const coverTrimmed = values.coverImage.trim()
+  if (coverTrimmed.length > 0 && !isValidCoverImage(coverTrimmed)) {
+    errors.coverImage = 'Enter a valid image URL (https://...) or / path.'
+  }
+
+  if (Object.keys(errors).length > 0) {
+    return { isValid: false, errors }
+  }
+
+  return {
+    isValid: true,
+    errors,
+    parsedInput: {
+      title,
+      author,
+      genre,
+      description,
+      publishedYear,
+      totalCopies,
+      availableCopies,
+      rating,
+      ...(isbnTrimmed.length > 0 ? { isbn: isbnTrimmed } : {}),
+      ...(coverTrimmed.length > 0 ? { coverImage: coverTrimmed } : {}),
+    },
+  }
+}
+
+const validateBookInputOrThrow = (input: BookInput): BookInput => {
+  const result = validateBookForm({
+    title: input.title,
+    author: input.author,
+    genre: input.genre,
+    description: input.description,
+    publishedYear: String(input.publishedYear),
+    totalCopies: String(input.totalCopies),
+    availableCopies: String(input.availableCopies),
+    rating: String(input.rating),
+    isbn: input.isbn ?? '',
+    coverImage: input.coverImage ?? '',
+  })
+
+  if (!result.isValid || !result.parsedInput) {
+    const firstError = Object.values(result.errors)[0] ?? 'Book details are invalid.'
+    throw new Error(firstError)
+  }
+
+  return result.parsedInput
+}
+
+const applyBookMutations = (baseBooks: Book[]): Book[] => {
+  const activeCreated = createdBooks.filter((book) => !deletedBookIds.has(book.id))
+  const mutatedBase = baseBooks
+    .filter((book) => !deletedBookIds.has(book.id))
+    .map((book) => updatedBooksById.get(book.id) ?? book)
+
+  return [...activeCreated, ...mutatedBase]
+}
+
+const generateNextBookId = (): string => {
+  let maxNumber = 0
+  const inspectId = (id: string) => {
+    const match = /^BK-(\d+)$/.exec(id)
+    if (match) {
+      maxNumber = Math.max(maxNumber, Number(match[1]))
+    }
+  }
+
+  knownBaseBookIds?.forEach(inspectId)
+  createdBooks.forEach((book) => inspectId(book.id))
+  deletedBookIds.forEach(inspectId)
+
+  bookSequence += 1
+  let candidateNum = Math.max(maxNumber + 1, bookSequence)
+  let candidateId = `BK-${String(candidateNum).padStart(3, '0')}`
+  while (
+    knownBaseBookIds?.has(candidateId) ||
+    createdBooks.some((book) => book.id === candidateId) ||
+    deletedBookIds.has(candidateId)
+  ) {
+    candidateNum += 1
+    candidateId = `BK-${String(candidateNum).padStart(3, '0')}`
+  }
+
+  return candidateId
+}
+
+const bookExistsInOverlay = (id: string): boolean => {
+  if (deletedBookIds.has(id)) {
+    return false
+  }
+  if (createdBooks.some((book) => book.id === id) || updatedBooksById.has(id)) {
+    return true
+  }
+  return knownBaseBookIds === null || knownBaseBookIds.has(id)
+}
 
 const getBooksDataUrl = (): string => {
   const baseUrl = import.meta.env.BASE_URL || '/'
@@ -45,7 +281,7 @@ const isBookRecord = (value: unknown): value is Book => {
   )
 }
 
-/** Fetches the book catalog from the static JSON dataset in public/data/books.json. */
+/** Fetches the book catalog from the static JSON dataset in public/data/books.json with client-side CRUD mutations applied. */
 export const fetchBooks = async (signal?: AbortSignal): Promise<Book[]> => {
   const response = await fetch(getBooksDataUrl(), { signal })
   if (!response.ok) {
@@ -57,7 +293,80 @@ export const fetchBooks = async (signal?: AbortSignal): Promise<Book[]> => {
     throw new Error('Invalid books data format')
   }
 
-  return data
+  knownBaseBookIds = new Set(data.map((book) => book.id))
+  return applyBookMutations(data)
+}
+
+/** Creates a new book in client-side session memory after validating its fields. */
+export const createBook = async (input: BookInput): Promise<Book> => {
+  await wait(SIMULATED_CRUD_DELAY_MS)
+
+  const validated = validateBookInputOrThrow(input)
+  const createdBook: Book = {
+    id: generateNextBookId(),
+    ...validated,
+  }
+
+  createdBooks = [createdBook, ...createdBooks]
+  return createdBook
+}
+
+/** Updates an existing book in client-side session memory while preserving its ID. */
+export const updateBook = async (
+  id: string,
+  input: BookInput,
+  activeLoans: LoanRecord[] = [],
+): Promise<Book> => {
+  await wait(SIMULATED_CRUD_DELAY_MS)
+
+  const normalizedId = id.trim()
+  if (normalizedId === '' || !bookExistsInOverlay(normalizedId)) {
+    throw new Error('Book could not be found.')
+  }
+
+  const validated = validateBookInputOrThrow(input)
+  const activeCountForBook = activeLoans.filter(
+    (loan) => loan.bookId === normalizedId && loan.status === 'active',
+  ).length
+  if (validated.totalCopies < activeCountForBook) {
+    throw new Error(
+      `Total copies cannot be less than ${activeCountForBook} active ${activeCountForBook === 1 ? 'loan' : 'loans'}.`,
+    )
+  }
+
+  const updatedBook: Book = {
+    id: normalizedId,
+    ...validated,
+  }
+
+  if (createdBooks.some((book) => book.id === normalizedId)) {
+    createdBooks = createdBooks.map((book) => (book.id === normalizedId ? updatedBook : book))
+  } else {
+    updatedBooksById.set(normalizedId, updatedBook)
+  }
+
+  return updatedBook
+}
+
+/** Removes a book from client-side session memory if it has no active loans. */
+export const deleteBook = async (id: string, activeLoans: LoanRecord[] = []): Promise<void> => {
+  await wait(SIMULATED_CRUD_DELAY_MS)
+
+  const normalizedId = id.trim()
+  if (normalizedId === '' || !bookExistsInOverlay(normalizedId)) {
+    throw new Error('Book could not be found.')
+  }
+
+  const hasActiveLoan = activeLoans.some(
+    (loan) => loan.bookId === normalizedId && loan.status === 'active',
+  )
+  if (hasActiveLoan) {
+    throw new Error('Cannot delete this book while it has active loans.')
+  }
+
+  createdBooks = createdBooks.filter((book) => book.id !== normalizedId)
+  updatedBooksById.delete(normalizedId)
+  deletedBookIds.add(normalizedId)
 }
 
 /** Finds a single book by ID from the catalog, or returns null when not found. */
