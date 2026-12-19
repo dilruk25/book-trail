@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as bookService from '../services/bookService.ts'
 import { useBookStore } from '../stores/useBookStore.ts'
+import { useLoanStore } from '../stores/useLoanStore.ts'
 import type { Book } from '../types/book.ts'
 import { useBookCatalog } from './useBookCatalog.ts'
 
@@ -37,10 +38,12 @@ const createWrapper = () => {
 describe('useBookCatalog', () => {
   beforeEach(() => {
     useBookStore.getState().resetFilters()
+    useLoanStore.getState().resetLoans()
   })
 
   afterEach(() => {
     vi.restoreAllMocks()
+    useLoanStore.getState().resetLoans()
   })
 
   it('returns loading state initially and then paginated catalog data', async () => {
@@ -155,5 +158,43 @@ describe('useBookCatalog', () => {
     })
 
     expect(fetchSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it('computes effective available copies from active loans for display and filtering', async () => {
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue([
+      { ...mockBooks[0], id: 'BK-001', totalCopies: 2, availableCopies: 1 },
+      { ...mockBooks[1], id: 'BK-002', totalCopies: 2, availableCopies: 2 },
+    ])
+
+    useLoanStore.setState({
+      loans: [
+        {
+          id: 'LN-1',
+          bookId: 'BK-001',
+          userId: 'USR-1',
+          bookTitle: 'Zebra',
+          bookAuthor: 'Author 1',
+          bookGenre: 'Fiction',
+          borrowedAt: '2026-11-10T12:00:00.000Z',
+          dueDate: '2026-11-24T12:00:00.000Z',
+          status: 'active',
+        },
+      ],
+    })
+
+    const { result } = renderHook(() => useBookCatalog(), {
+      wrapper: createWrapper(),
+    })
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false))
+
+    expect(result.current.items.find((b) => b.id === 'BK-001')?.availableCopies).toBe(0)
+    expect(result.current.items.find((b) => b.id === 'BK-002')?.availableCopies).toBe(2)
+
+    act(() => {
+      result.current.setAvailability('on-loan')
+    })
+
+    expect(result.current.items.map((b) => b.id)).toEqual(['BK-001'])
   })
 })
