@@ -43,7 +43,7 @@ const HeroSection = () => {
           </h1>
 
           <p className="max-w-[520px] text-[16px] leading-[1.6] text-[var(--color-muted)] md:text-[18px]">
-            Borrow a book, follow your curiosity, and read at your own pace.
+            Browse the collection, check availability, and borrow books online.
           </p>
 
           <div className="w-full max-w-[607px] pt-[6px]">

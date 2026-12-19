@@ -1,11 +1,25 @@
 import { Link } from 'react-router'
 
+const OPEN_MINUTES = 9 * 60
+const CLOSE_MINUTES = 18 * 60
+
+const isLibraryDeskOpen = (date: Date = new Date()): boolean => {
+  const day = date.getDay()
+  if (day < 1 || day > 6) {
+    return false
+  }
+  const minutes = date.getHours() * 60 + date.getMinutes()
+  return minutes >= OPEN_MINUTES && minutes < CLOSE_MINUTES
+}
+
 const Footer = () => {
+  const isOpenNow = isLibraryDeskOpen()
+
   return (
     <div className="w-full border-t border-[var(--color-border)] bg-[var(--color-surface)]">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[32px] px-[24px] py-[48px] lg:px-[64px] xl:px-[96px]">
-        <div className="flex flex-col gap-[28px] lg:flex-row lg:items-start lg:gap-[64px]">
-          <div className="flex flex-1 flex-col gap-[12px]">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[32px] px-[24px] py-[48px] md:px-[40px] lg:px-[64px] xl:px-[96px]">
+        <div className="grid grid-cols-1 gap-[28px] sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto] lg:items-start lg:gap-x-[48px] xl:gap-x-[64px]">
+          <div className="flex min-w-0 flex-col gap-[12px]">
             <p className="font-serif text-[28px] leading-[1.45] font-normal text-[var(--color-accent)]">
               BookTrail
             </p>
@@ -50,26 +64,37 @@ const Footer = () => {
             </Link>
           </div>
 
-          <div className="flex shrink-0 flex-col gap-[12px]">
-            <h3 className="text-[14px] leading-[1.45] font-semibold text-[var(--color-text)]">
-              Get in touch
+          <div className="flex shrink-0 flex-col gap-[4px]">
+            <h3 className="pb-[8px] text-[14px] leading-[1.45] font-semibold text-[var(--color-text)]">
+              Contact us
             </h3>
-            <p className="text-[13px] leading-[1.45] text-[var(--color-muted)]">
+            <a
+              href="mailto:hello@booktrail.org"
+              className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline"
+            >
               hello@booktrail.org
-            </p>
-            <p className="text-[13px] leading-[1.45] text-[var(--color-muted)]">
-              Mon–Sat · 9am–6pm
-            </p>
+            </a>
+
+            <div className="flex min-h-[44px] flex-wrap items-center gap-[8px]">
+              <span
+                className={[
+                  'inline-flex items-center rounded-[40px] px-[10px] py-[4px] text-[12px] leading-[1.45] font-medium whitespace-nowrap',
+                  isOpenNow
+                    ? 'bg-[var(--color-tint)] text-[var(--color-accent)]'
+                    : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)]',
+                ].join(' ')}
+              >
+                {isOpenNow ? '● Open now' : '● Closed'}
+              </span>
+              <span className="text-[13px] leading-[1.45] text-[var(--color-muted)]">
+                Open Mon–Sat, 9:00 am – 6:00 pm
+              </span>
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-2 text-[12px] leading-[1.45] text-[var(--color-muted)]">
-          <span>© 2026 BookTrail. Read, return, repeat.</span>
-          <div className="flex items-center gap-4">
-            <span>Privacy policy</span>
-            <span aria-hidden="true">·</span>
-            <span>Terms of borrowing</span>
-          </div>
+        <div className="border-t border-[var(--color-border)] pt-[24px]">
+          <p className="text-[12px] leading-[1.45] text-[var(--color-muted)]">© 2026 BookTrail</p>
         </div>
       </div>
     </div>
