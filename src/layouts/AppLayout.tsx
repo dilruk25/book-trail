@@ -3,9 +3,10 @@ import Footer from '../components/layout/Footer.tsx'
 import Navbar from '../components/layout/Navbar.tsx'
 
 const AppLayout = () => {
+  const isHomeMatch = Boolean(useMatch({ path: '/', end: true }))
   const isCatalogMatch = Boolean(useMatch('/books'))
   const isBookDetailsMatch = Boolean(useMatch('/books/:id'))
-  const isFullBleedRoute = isCatalogMatch || isBookDetailsMatch
+  const isFullBleedRoute = isHomeMatch || isCatalogMatch || isBookDetailsMatch
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--color-background)] text-[var(--color-text)]">
