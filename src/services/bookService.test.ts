@@ -504,6 +504,23 @@ describe('bookService', () => {
       expect(result.errors.rating).toBe('Rating must be between 0 and 5.')
       expect(result.errors.isbn).toBe('Enter a valid 10- or 13-digit ISBN.')
       expect(result.errors.coverImage).toBe('Enter a valid image URL (https://...) or / path.')
+
+      const protocolRelative = validateBookForm({
+        title: 'Dune',
+        author: 'Frank Herbert',
+        genre: 'Science Fiction',
+        description: 'Desert planet.',
+        publishedYear: '1965',
+        totalCopies: '3',
+        availableCopies: '2',
+        rating: '4.7',
+        isbn: '',
+        coverImage: '//evil.example/cover.png',
+      })
+      expect(protocolRelative.isValid).toBe(false)
+      expect(protocolRelative.errors.coverImage).toBe(
+        'Enter a valid image URL (https://...) or / path.',
+      )
     })
 
     it('maps a Book to controlled form values via bookToFormValues', () => {
