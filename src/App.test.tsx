@@ -146,13 +146,13 @@ describe('App routing', () => {
     renderAtRoute('/admin/dashboard')
 
     expect(await screen.findByRole('heading', { name: 'Welcome back.' })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Admin Dashboard' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Dashboard' })).not.toBeInTheDocument()
 
     await user.type(screen.getByLabelText(/email address/i), 'librarian@booktrail.org')
     await user.type(screen.getByLabelText(/^password/i), 'Admin123!')
     await user.click(screen.getByRole('button', { name: 'Log in' }))
 
-    expect(await screen.findByRole('heading', { name: 'Admin Dashboard' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
     expect(within(screen.getByRole('main')).getByText(/Jordan Patel/)).toBeInTheDocument()
   })
 
@@ -167,7 +167,7 @@ describe('App routing', () => {
     expect(
       await screen.findByRole('heading', { name: /good books\.\s*great company\./i }),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Admin Dashboard' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Dashboard' })).not.toBeInTheDocument()
   })
 
   it('redirects already-authenticated users away from /login and /register', async () => {
@@ -233,7 +233,7 @@ describe('App routing', () => {
     expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
     expect(screen.getByText('Alex Rivera')).toBeInTheDocument()
     const mainNav = screen.getByRole('navigation', { name: 'Main navigation' })
-    expect(within(mainNav).queryByRole('link', { name: 'Admin dashboard' })).not.toBeInTheDocument()
+    expect(within(mainNav).queryByRole('link', { name: 'Dashboard' })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Toggle navigation menu' }))
     const mobileMenu = document.getElementById('mobile-nav-menu')
@@ -285,7 +285,7 @@ describe('App routing', () => {
     expect(screen.getByRole('button', { name: 'Borrow this book →' })).toBeEnabled()
   })
 
-  it('shows Admin dashboard link for admins and redirects away from /admin/dashboard on logout', async () => {
+  it('shows Dashboard link second after Home for admins and redirects away from /admin/dashboard on logout', async () => {
     const user = userEvent.setup()
     useAuthStore.getState().setSession({
       user: { id: 'ADM-1', name: 'Jordan Patel', email: 'librarian@booktrail.org', role: 'admin' },
@@ -294,9 +294,14 @@ describe('App routing', () => {
 
     renderAtRoute('/admin/dashboard')
 
-    expect(await screen.findByRole('heading', { name: 'Admin Dashboard' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
     const mainNav = screen.getByRole('navigation', { name: 'Main navigation' })
-    expect(within(mainNav).getByRole('link', { name: 'Admin dashboard' })).toHaveAttribute(
+    expect(
+      within(mainNav)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Home', 'Dashboard', 'Explore books', 'My loans', 'About'])
+    expect(within(mainNav).getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
       'href',
       '/admin/dashboard',
     )
@@ -304,7 +309,7 @@ describe('App routing', () => {
     await user.click(screen.getByRole('button', { name: 'Toggle navigation menu' }))
     const mobileMenu = document.getElementById('mobile-nav-menu')
     expect(mobileMenu).not.toBeNull()
-    expect(within(mobileMenu!).getByRole('link', { name: 'Admin dashboard' })).toHaveAttribute(
+    expect(within(mobileMenu!).getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
       'href',
       '/admin/dashboard',
     )
@@ -313,9 +318,9 @@ describe('App routing', () => {
     await user.click(within(mobileMenu!).getByRole('button', { name: 'Log out' }))
 
     expect(useAuthStore.getState().user).toBeNull()
-    expect(screen.queryByRole('heading', { name: 'Admin Dashboard' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Dashboard' })).not.toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'Welcome back.' })).toBeInTheDocument()
-    expect(within(mainNav).queryByRole('link', { name: 'Admin dashboard' })).not.toBeInTheDocument()
+    expect(within(mainNav).queryByRole('link', { name: 'Dashboard' })).not.toBeInTheDocument()
   })
 
   it('syncs admin book create, edit, and delete immediately across /books and /books/:id', async () => {
@@ -363,9 +368,9 @@ describe('App routing', () => {
     expect(await screen.findByRole('heading', { name: 'Piranesi' })).toBeInTheDocument()
     expect(screen.getByText('A labyrinth of infinite halls.')).toBeInTheDocument()
 
-    // Return to Admin Dashboard, edit Piranesi, verify on /books
+    // Return to Dashboard, edit Piranesi, verify on /books
     const mainNav = screen.getByRole('navigation', { name: 'Main navigation' })
-    await user.click(within(mainNav).getByRole('link', { name: 'Admin dashboard' }))
+    await user.click(within(mainNav).getByRole('link', { name: 'Dashboard' }))
     await user.click(await screen.findByRole('button', { name: 'Edit Piranesi' }))
     const titleInput = screen.getByLabelText(/^title/i)
     await user.clear(titleInput)
@@ -379,7 +384,7 @@ describe('App routing', () => {
     ).toBeInTheDocument()
 
     // Delete it and confirm it is gone from /books
-    await user.click(within(mainNav).getByRole('link', { name: 'Admin dashboard' }))
+    await user.click(within(mainNav).getByRole('link', { name: 'Dashboard' }))
     await user.click(await screen.findByRole('button', { name: 'Delete Piranesi (Illustrated)' }))
     const dialog = screen.getByRole('dialog', { name: 'Remove book from catalog?' })
     await user.click(within(dialog).getByRole('button', { name: 'Delete book' }))
