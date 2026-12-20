@@ -1,5 +1,6 @@
 import BookCard from '../../../components/ui/BookCard.tsx'
 import Button from '../../../components/ui/Button.tsx'
+import Feedback from '../../../components/ui/Feedback.tsx'
 import Pagination from '../../../components/ui/Pagination.tsx'
 import type { Book, PaginationToken } from '../../../types/book.ts'
 
@@ -42,22 +43,22 @@ const BookCollectionSection = ({
     <section className="w-full bg-[var(--color-background)]">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[24px] px-[24px] py-[36px] md:gap-[28px] md:px-[40px] md:py-[40px] lg:px-[64px] xl:px-[96px]">
         {isLoading ? (
-          <div
-            role="status"
-            className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] py-12 text-center"
-          >
-            <p className="text-sm text-[var(--color-muted)]">Loading books...</p>
-          </div>
+          <Feedback
+            variant="loading"
+            title="Loading books..."
+            message="Fetching titles and live copy counts from the catalog."
+          />
         ) : isError ? (
-          <div
-            role="alert"
-            className="space-y-4 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] py-12 text-center"
-          >
-            <p className="text-sm font-medium text-red-600">{errorMessage}</p>
-            <Button variant="secondary" onClick={onRetry}>
-              Try again
-            </Button>
-          </div>
+          <Feedback
+            variant="error"
+            title="Could not load books"
+            message={errorMessage}
+            action={
+              <Button variant="secondary" onClick={onRetry}>
+                Try again
+              </Button>
+            }
+          />
         ) : (
           <>
             <div className="text-[14px] leading-[1.55] text-[var(--color-muted)]">
@@ -69,12 +70,16 @@ const BookCollectionSection = ({
             </div>
 
             {isEmpty ? (
-              <div className="space-y-3 rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] py-12 text-center">
-                <p className="text-sm text-[var(--color-muted)]">No books match your filters.</p>
-                <Button variant="secondary" onClick={onResetFilters}>
-                  Reset filters
-                </Button>
-              </div>
+              <Feedback
+                variant="empty"
+                title="No books match your filters."
+                message="Try clearing a filter or searching with another keyword."
+                action={
+                  <Button variant="secondary" onClick={onResetFilters}>
+                    Reset filters
+                  </Button>
+                }
+              />
             ) : (
               <>
                 <div className="grid grid-cols-1 gap-[20px] sm:grid-cols-2 md:grid-cols-3 md:gap-[24px]">
