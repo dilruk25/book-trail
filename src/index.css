@@ -39,14 +39,14 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --color-background: #121614;
-  --color-surface: #1b211e;
-  --color-border: #2e3832;
-  --color-accent: #4ca982;
-  --color-on-accent: #0f1713;
-  --color-text: #eef2ee;
-  --color-muted: #a4b0a7;
-  --color-tint: #24322b;
+  --color-background: #141413;
+  --color-surface: #1c1c1a;
+  --color-border: #2d2c28;
+  --color-accent: #68a686;
+  --color-on-accent: #101613;
+  --color-text: #edece6;
+  --color-muted: #9e9c94;
+  --color-tint: #232824;
 }
 
 @layer base {
