@@ -55,11 +55,50 @@ npm run dev
 
 Vite will provide a local URL, usually `http://localhost:5173/`, where the application can be accessed through a browser.
 
-## Project Status
+## Implemented Features
 
-**Currently in development.**
+- **Home & Navigation (`/`):** Hero search, genre quick links, featured books, borrowing overview, responsive navbar/mobile drawer, and light/dark theme toggle (`src/stores/useThemeStore.ts`).
+- **Catalog (`/books`):** Search by title, author, or ISBN, filter by genre and availability, sort (`recommended`, `title-asc`, `rating-desc`, `newest`), and paginated grid (`6` per page).
+- **Book Details (`/books/:id`):** Copy availability, 14-day borrowing/returning dialogs (`MAX_ACTIVE_LOANS = 3`), and related books.
+- **Member Loans (`/loans`):** Protected member route displaying active loans, return actions, and borrowing history.
+- **Simulated Auth (`/login`, `/register`):** Controlled forms with inline validation, in-memory `AuthSession` (`useAuthStore`), guest/protected/admin route guards (`ProtectedRoute`), and logout confirmation dialog.
+- **Librarian Dashboard (`/admin/dashboard`):** Protected admin route for creating, editing (pre-populated forms), and deleting books in client-side session memory with active-loan safeguards.
 
-The catalog browsing, book details, client-side borrowing/returning, simulated authentication, and role-based route protection workflows are implemented. Admin CRUD features will follow in the next milestone.
+## Catalog JSON Structure (`public/data/books.json`)
+
+Book records are fetched from `public/data/books.json` (`20` initial entries) via `fetchBooks()` in `src/services/bookService.ts`. Each entry uses:
+
+- `id` (`string`): Catalog identifier (e.g. `"BK-001"`).
+- `title`, `author`, `genre`, `description` (`string`): Core book details.
+- `publishedYear` (`number`): Publication year.
+- `totalCopies`, `availableCopies` (`number`): Inventory counts.
+- `rating` (`number`): Average rating (`0`–`5`).
+- `isbn`, `coverImage` (`string`, optional): Optional ISBN and cover image path/URL.
+
+## Testing
+
+Tests use **Vitest** (`vitest.config.ts` with `jsdom` environment, `src/test/setup.ts`, and React Testing Library):
+
+- `npm test` — run all unit and integration suites.
+- `npm run test:unit` — unit tests (`services/`, `stores/`, `hooks/`, `components/ui/`, `components/layout/`).
+- `npm run test:integration` — page and routing integration tests (`src/App.test.tsx`, `src/pages/**/*.test.tsx`).
+
+## Deployment
+
+- **Live URL:** `<!-- TODO: Add deployed GitHub Pages URL (e.g. https://dilruk25.github.io/book-trail/) -->`
+- **Routing:** `vite.config.ts` sets `base: '/book-trail/'` and `src/main.tsx` configures `<BrowserRouter basename={import.meta.env.BASE_URL}>` with a `public/404.html` redirect fallback for direct sub-route refreshes.
+
+## Screenshots
+
+<!-- TODO: Add screenshots of key pages (Home, Catalog, Book Details, My Loans, Dashboard, mobile & desktop). -->
+
+## Reflection
+
+<!-- TODO: Write your own 250-400 word reflection covering what you built, challenges, learning, future improvements, and token-storage security tradeoffs. -->
+
+## AI Tools Declaration
+
+<!-- TODO: Declare any AI tools used, what they were used for, and roughly how much code they influenced. -->
 
 ## Simulated Authentication & Security Limitations
 
