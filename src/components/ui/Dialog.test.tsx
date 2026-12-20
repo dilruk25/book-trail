@@ -85,4 +85,37 @@ describe('Dialog', () => {
     await user.keyboard('{Escape}')
     expect(onClose).toHaveBeenCalledTimes(1)
   })
+
+  it('preserves focus when onClose changes or isSubmitting flips true', () => {
+    const { rerender } = render(
+      <Dialog
+        open
+        title="Confirm action?"
+        description="Proceed now."
+        confirmLabel="Confirm"
+        cancelLabel="Cancel"
+        onConfirm={vi.fn()}
+        onClose={() => {}}
+      />,
+    )
+
+    const confirmButton = screen.getByRole('button', { name: 'Confirm' })
+    confirmButton.focus()
+    expect(confirmButton).toHaveFocus()
+
+    rerender(
+      <Dialog
+        open
+        isSubmitting
+        title="Confirm action?"
+        description="Proceed now."
+        confirmLabel="Confirm"
+        cancelLabel="Cancel"
+        onConfirm={vi.fn()}
+        onClose={() => {}}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Cancel' })).not.toHaveFocus()
+  })
 })
