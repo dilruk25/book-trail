@@ -17,10 +17,10 @@ interface NavItem {
 
 const NAV_ITEMS: readonly NavItem[] = [
   { to: '/', label: 'Home', end: true },
+  { to: '/admin/dashboard', label: 'Dashboard', adminOnly: true },
   { to: '/books', label: 'Explore books' },
   { to: '/loans', label: 'My loans', authOnly: true },
   { to: '/about', label: 'About' },
-  { to: '/admin/dashboard', label: 'Admin dashboard', adminOnly: true },
 ]
 
 const UserAvatarIcon = () => (
