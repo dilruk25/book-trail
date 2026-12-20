@@ -66,7 +66,7 @@ export const bookToFormValues = (book: Book): BookFormValues => ({
 })
 
 const isValidCoverImage = (value: string): boolean => {
-  if (value.startsWith('/')) {
+  if (value.startsWith('/') && !value.startsWith('//')) {
     return value.length > 1
   }
   try {
