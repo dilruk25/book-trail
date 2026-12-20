@@ -41,4 +41,11 @@ describe('Footer', () => {
     renderFooter()
     expect(screen.getByText('● Closed')).toBeInTheDocument()
   })
+
+  it('centers the copyright notice', () => {
+    renderFooter()
+
+    const copyright = screen.getByText('© 2026 BookTrail')
+    expect(copyright.parentElement).toHaveClass('text-center')
+  })
 })
