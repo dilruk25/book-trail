@@ -242,6 +242,13 @@ describe('App routing', () => {
     expect(within(mobileMenu!).getByRole('button', { name: 'Log out' })).toBeInTheDocument()
 
     await user.click(within(mobileMenu!).getByRole('button', { name: 'Log out' }))
+    const cancelLogoutDialog = screen.getByRole('dialog', { name: 'Log out?' })
+    await user.click(within(cancelLogoutDialog).getByRole('button', { name: 'Cancel' }))
+    expect(useAuthStore.getState().user).not.toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Log out' }))
+    const confirmLogoutDialog = screen.getByRole('dialog', { name: 'Log out?' })
+    await user.click(within(confirmLogoutDialog).getByRole('button', { name: 'Log out' }))
 
     expect(useAuthStore.getState().user).toBeNull()
     expect(useAuthStore.getState().token).toBeNull()
@@ -316,6 +323,9 @@ describe('App routing', () => {
     expect(within(mobileMenu!).getByText('Admin')).toBeInTheDocument()
 
     await user.click(within(mobileMenu!).getByRole('button', { name: 'Log out' }))
+    const logoutDialog = screen.getByRole('dialog', { name: 'Log out?' })
+    expect(useAuthStore.getState().user).not.toBeNull()
+    await user.click(within(logoutDialog).getByRole('button', { name: 'Log out' }))
 
     expect(useAuthStore.getState().user).toBeNull()
     expect(screen.queryByRole('heading', { name: 'Dashboard' })).not.toBeInTheDocument()
