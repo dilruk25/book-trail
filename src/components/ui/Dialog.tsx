@@ -27,6 +27,11 @@ const Dialog = ({
   const titleId = useId()
   const descriptionId = useId()
   const cancelButtonRef = useRef<HTMLButtonElement>(null)
+  const onCloseRef = useRef(onClose)
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
 
   useEffect(() => {
     if (!open) {
@@ -37,18 +42,27 @@ const Dialog = ({
       document.activeElement instanceof HTMLElement ? document.activeElement : null
     cancelButtonRef.current?.focus()
 
+    return () => {
+      previousFocused?.focus()
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (!open) {
+      return
+    }
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !isSubmitting) {
-        onClose()
+        onCloseRef.current()
       }
     }
 
     document.addEventListener('keydown', handleKeyDown)
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
-      previousFocused?.focus()
     }
-  }, [open, isSubmitting, onClose])
+  }, [open, isSubmitting])
 
   if (!open) {
     return null
