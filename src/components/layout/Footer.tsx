@@ -93,7 +93,7 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="border-t border-[var(--color-border)] pt-[24px]">
+        <div className="border-t border-[var(--color-border)] pt-[24px] text-center">
           <p className="text-[12px] leading-[1.45] text-[var(--color-muted)]">© 2026 BookTrail</p>
         </div>
       </div>
