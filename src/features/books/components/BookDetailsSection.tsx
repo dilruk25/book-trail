@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router'
 import checkGlyph from '../../../assets/icons/check-glyph.svg'
 import Badge from '../../../components/ui/Badge.tsx'
 import Button from '../../../components/ui/Button.tsx'
-import Feedback from '../../../components/ui/Feedback.tsx'
+import Feedback, { SearchGlyphIcon } from '../../../components/ui/Feedback.tsx'
 import {
   LOAN_PERIOD_DAYS,
   MAX_ACTIVE_LOANS,
@@ -104,12 +104,7 @@ const BookDetailsSection = ({
           aria-labelledby="book-not-found-heading"
           className="flex flex-col items-start gap-[12px] rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-[28px] md:p-[40px]"
         >
-          <span
-            aria-hidden="true"
-            className="text-[32px] leading-[1.1] font-normal text-[var(--color-accent)] md:text-[40px]"
-          >
-            ⌕
-          </span>
+          <SearchGlyphIcon />
           <h1
             id="book-not-found-heading"
             className="font-serif text-[28px] leading-[1.3] font-normal text-[var(--color-text)] md:text-[36px]"
