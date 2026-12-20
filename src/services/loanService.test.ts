@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { useLoanStore } from '../stores/useLoanStore.ts'
 import {
   LOAN_PERIOD_DAYS,
   MAX_ACTIVE_LOANS,
@@ -147,5 +148,24 @@ describe('loanService', () => {
     await expect(simulateBorrowRequest(sampleBook, fullLoans, 'USR-1')).rejects.toThrow(
       `You can have at most ${MAX_ACTIVE_LOANS} active loans at a time.`,
     )
+  })
+})
+
+describe('useLoanStore concurrent borrow guard', () => {
+  afterEach(() => {
+    useLoanStore.getState().resetLoans()
+  })
+
+  it('prevents concurrent borrowBook calls for the same book from creating duplicate loans', async () => {
+    useLoanStore.getState().resetLoans()
+
+    const results = await Promise.allSettled([
+      useLoanStore.getState().borrowBook(sampleBook, 'USR-1'),
+      useLoanStore.getState().borrowBook(sampleBook, 'USR-1'),
+    ])
+
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1)
+    expect(results.filter((r) => r.status === 'rejected')).toHaveLength(1)
+    expect(useLoanStore.getState().loans).toHaveLength(1)
   })
 })
