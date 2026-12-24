@@ -40,13 +40,15 @@ const SearchBox = ({
           height={24}
           className="icon-adaptive size-6 shrink-0"
         />
+        <label htmlFor={id} className="sr-only">
+          {ariaLabel}
+        </label>
         <input
           ref={inputRef}
           id={id}
           type="search"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          aria-label={ariaLabel}
           placeholder={placeholder}
           className="w-full bg-transparent text-[15px] leading-[1.55] text-[var(--color-text)] placeholder:text-[var(--color-muted)] focus:outline-none"
         />

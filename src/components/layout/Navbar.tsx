@@ -174,6 +174,7 @@ const Navbar = () => {
         {isAuthenticated && user ? (
           <div className="hidden items-center gap-[12px] lg:flex">
             <div
+              role="group"
               aria-label="Signed-in member"
               className="inline-flex min-h-[44px] items-center gap-[8px] rounded-[40px] bg-[var(--color-tint)] px-[14px] py-[8px] text-[13px] leading-[1.4] font-medium text-[var(--color-text)]"
             >
@@ -244,6 +245,7 @@ const Navbar = () => {
             {isAuthenticated && user ? (
               <>
                 <div
+                  role="group"
                   aria-label="Signed-in member"
                   className="flex items-center justify-between gap-[10px] rounded-[10px] bg-[var(--color-tint)] px-[14px] py-[10px]"
                 >
