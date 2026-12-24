@@ -89,7 +89,7 @@ const AdminDashboardSection = ({
             </span>{' '}
             ({user?.email ?? 'admin'}).
           </p>
-          <p className="text-[13px] leading-[1.5] text-[var(--color-muted)]">
+          <p className="rounded-[8px] border border-[var(--color-demo-border)] bg-[var(--color-demo-bg)] px-[12px] py-[8px] text-[13px] leading-[1.5] font-medium text-[var(--color-demo-text)]">
             Changes you make here are temporary and reset when you reload the page.
           </p>
         </div>

@@ -111,25 +111,25 @@ const LoginForm = () => {
         </Button>
       </form>
 
-      <div className="flex flex-col gap-[10px] rounded-[12px] border border-[var(--color-border)] bg-[var(--color-tint)]/50 p-[16px]">
-        <p className="text-[12px] leading-[1.45] font-semibold text-[var(--color-text)]">
+      <div className="flex flex-col gap-[10px] rounded-[12px] border border-[var(--color-demo-border)] bg-[var(--color-demo-bg)] p-[16px]">
+        <p className="text-[12px] leading-[1.45] font-semibold text-[var(--color-demo-text)]">
           Demo accounts (simulated)
         </p>
         <div className="flex flex-col gap-[8px]">
           {DEMO_ACCOUNTS.map((account) => (
             <div
               key={account.email}
-              className="flex flex-wrap items-center justify-between gap-[8px] text-[12px] leading-[1.45] text-[var(--color-muted)]"
+              className="flex flex-wrap items-center justify-between gap-[8px] text-[12px] leading-[1.45] text-[var(--color-demo-text)]"
             >
               <span>
-                <strong className="font-medium text-[var(--color-text)]">{account.label}:</strong>{' '}
-                {account.email} / {account.demoPassword}
+                <strong className="font-semibold">{account.label}:</strong> {account.email} /{' '}
+                {account.demoPassword}
               </span>
               <button
                 type="button"
                 disabled={isFormLocked}
                 onClick={() => handleUseDemoAccount(account.email, account.demoPassword)}
-                className="min-h-[36px] cursor-pointer rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[10px] py-[4px] text-[12px] font-medium text-[var(--color-accent)] transition hover:bg-[var(--color-tint)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-[36px] cursor-pointer rounded-[6px] border border-[var(--color-demo-border)] bg-[var(--color-surface)] px-[10px] py-[4px] text-[12px] font-medium text-[var(--color-demo-text)] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Use {account.role}
               </button>
