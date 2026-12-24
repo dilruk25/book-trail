@@ -68,7 +68,7 @@ const BookDetailsSection = ({
 
   if (isLoading) {
     return (
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[24px] px-[24px] py-[36px] md:px-[40px] lg:px-[64px] xl:px-[96px]">
+      <div className="mx-auto flex min-h-screen w-full max-w-[1440px] flex-col gap-[24px] px-[24px] py-[36px] md:px-[40px] lg:px-[64px] xl:px-[96px]">
         <Feedback
           variant="loading"
           title="Finding your next read…"

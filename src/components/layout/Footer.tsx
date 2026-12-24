@@ -29,9 +29,9 @@ const Footer = () => {
           </div>
 
           <div className="flex shrink-0 flex-col gap-[4px]">
-            <h3 className="pb-[8px] text-[14px] leading-[1.45] font-semibold text-[var(--color-text)]">
+            <h2 className="pb-[8px] text-[14px] leading-[1.45] font-semibold text-[var(--color-text)]">
               Discover
-            </h3>
+            </h2>
             <Link
               to="/books"
               className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline"
@@ -47,9 +47,9 @@ const Footer = () => {
           </div>
 
           <div className="flex shrink-0 flex-col gap-[4px]">
-            <h3 className="pb-[8px] text-[14px] leading-[1.45] font-semibold text-[var(--color-text)]">
+            <h2 className="pb-[8px] text-[14px] leading-[1.45] font-semibold text-[var(--color-text)]">
               Your library
-            </h3>
+            </h2>
             <Link
               to="/loans"
               className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline"
@@ -65,15 +65,15 @@ const Footer = () => {
           </div>
 
           <div className="flex shrink-0 flex-col gap-[4px]">
-            <h3 className="pb-[8px] text-[14px] leading-[1.45] font-semibold text-[var(--color-text)]">
+            <h2 className="pb-[8px] text-[14px] leading-[1.45] font-semibold text-[var(--color-text)]">
               Contact Us
-            </h3>
+            </h2>
 
             <div className="flex flex-col gap-[12px] pt-[8px]">
               <div className="flex flex-col">
-                <h4 className="text-[13px] leading-[1.45] font-semibold text-[var(--color-text)]">
+                <h3 className="text-[13px] leading-[1.45] font-semibold text-[var(--color-text)]">
                   Email Us
-                </h4>
+                </h3>
                 <a
                   href="mailto:hello@booktrail.org"
                   className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline"
@@ -83,9 +83,9 @@ const Footer = () => {
               </div>
 
               <div className="flex flex-col items-start gap-[8px]">
-                <h4 className="text-[13px] leading-[1.45] font-semibold text-[var(--color-text)]">
+                <h3 className="text-[13px] leading-[1.45] font-semibold text-[var(--color-text)]">
                   Opening Hours
-                </h4>
+                </h3>
                 <p className="text-[13px] leading-[1.45] text-[var(--color-muted)]">
                   Monday – Saturday
                 </p>
