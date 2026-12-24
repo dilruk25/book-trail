@@ -28,6 +28,9 @@
   --color-text: #222b26;
   --color-muted: #626d65;
   --color-tint: #eaf0e8;
+  --color-demo-bg: #fef2f2;
+  --color-demo-border: #fecaca;
+  --color-demo-text: #991b1b;
 
   --bg: var(--color-background);
   --surface: var(--color-surface);
@@ -48,6 +51,9 @@
   --color-text: #edece6;
   --color-muted: #9e9c94;
   --color-tint: #232824;
+  --color-demo-bg: #2c1818;
+  --color-demo-border: #6e2b2b;
+  --color-demo-text: #fca5a5;
 }
 
 @layer base {
