@@ -52,7 +52,16 @@ const AboutPage = () => {
 
         <p className="text-[14px] leading-[1.6] text-[var(--color-muted)]">
           BookTrail runs as a client-side coursework demonstration using static JSON catalog seed
-          data and in-memory loan and session state.
+          data and in-memory loan and session state. Book cover images are sourced from{' '}
+          <a
+            href="https://openlibrary.org/dev/docs/api/covers"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[var(--color-accent)] underline hover:opacity-85"
+          >
+            Open Library Covers API
+          </a>
+          .
         </p>
 
         <div className="flex w-full flex-col gap-[12px] pt-[4px] sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">

@@ -1,7 +1,7 @@
-import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import checkGlyph from '../../../assets/icons/check-glyph.svg'
 import Badge from '../../../components/ui/Badge.tsx'
+import BookCover from '../../../components/ui/BookCover.tsx'
 import Button from '../../../components/ui/Button.tsx'
 import Feedback, { SearchGlyphIcon } from '../../../components/ui/Feedback.tsx'
 import {
@@ -65,8 +65,6 @@ const BookDetailsSection = ({
   onOpenReturnDialog,
 }: BookDetailsSectionProps) => {
   const location = useLocation()
-  const [failedSrc, setFailedSrc] = useState<string | null>(null)
-  const hasCoverImage = Boolean(book?.coverImage && failedSrc !== book.coverImage)
 
   if (isLoading) {
     return (
@@ -176,31 +174,13 @@ const BookDetailsSection = ({
       >
         <article className="flex flex-col gap-[20px] md:gap-[32px] lg:flex-row lg:items-start lg:gap-[64px]">
           <div className="flex w-full shrink-0 flex-col items-center gap-[24px] rounded-[20px] bg-[var(--color-tint)] px-[24px] py-[40px] md:px-[40px] lg:w-[420px]">
-            <div className="relative h-[408px] w-[272px] max-w-full shrink-0 overflow-hidden rounded-[16px]">
-              {hasCoverImage && book.coverImage ? (
-                <img
-                  src={book.coverImage}
-                  alt={`${book.title} cover`}
-                  onError={() => setFailedSrc(book.coverImage ?? null)}
-                  className="size-full rounded-[16px] object-cover"
-                />
-              ) : (
-                <div
-                  aria-hidden="true"
-                  className="flex size-full flex-col justify-between rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-[24px] text-left shadow-xs"
-                >
-                  <span className="text-[11px] font-semibold tracking-wider text-[var(--color-accent)] uppercase">
-                    {book.genre}
-                  </span>
-                  <span className="line-clamp-4 font-serif text-[22px] leading-snug font-medium text-[var(--color-text)]">
-                    {book.title}
-                  </span>
-                  <span className="line-clamp-1 text-[14px] text-[var(--color-muted)]">
-                    {book.author}
-                  </span>
-                </div>
-              )}
-            </div>
+            <BookCover
+              title={book.title}
+              author={book.author}
+              genre={book.genre}
+              coverImage={book.coverImage}
+              size="detail"
+            />
           </div>
 
           <div className="flex flex-1 flex-col items-start gap-[16px]">

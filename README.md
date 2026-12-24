@@ -75,6 +75,11 @@ Book records are fetched from `public/data/books.json` (`20` initial entries) vi
 - `rating` (`number`): Average rating (`0`–`5`).
 - `isbn`, `coverImage` (`string`, optional): Optional ISBN and cover image path/URL.
 
+## Image Sources & Acknowledgements
+
+- **Book cover images:** Selected records in `public/data/books.json` load cover artwork by ISBN from the [Open Library Covers API](https://openlibrary.org/dev/docs/api/covers) (`https://covers.openlibrary.org/b/isbn/{ISBN}-L.jpg?default=false`). Missing or unavailable covers fall back automatically to BookTrail's typographic cover component.
+- **Original UI assets:** Icons and hero artwork in `src/assets/` are project SVG assets created for this application.
+
 ## Testing
 
 Tests use **Vitest** (`vitest.config.ts` with `jsdom` environment, `src/test/setup.ts`, and React Testing Library):
