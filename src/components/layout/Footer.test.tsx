@@ -21,8 +21,19 @@ describe('Footer', () => {
 
     renderFooter()
 
-    expect(screen.getByText('● Open now')).toBeInTheDocument()
-    expect(screen.getByText('Open Mon–Sat, 9:00 am – 6:00 pm')).toBeInTheDocument()
+    const days = screen.getByText('Monday – Saturday')
+    const hours = screen.getByText('9:00 AM – 6:00 PM')
+    const status = screen.getByText('● Open now')
+
+    expect(screen.getByRole('heading', { name: 'Contact Us', level: 3 })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Email Us', level: 4 })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Opening Hours', level: 4 })).toBeInTheDocument()
+    expect(days).toBeInTheDocument()
+    expect(hours).toBeInTheDocument()
+    expect(status).toBeInTheDocument()
+    expect(hours.parentElement).toHaveClass('flex-col')
+    expect(days.compareDocumentPosition(hours) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(hours.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(screen.getByRole('link', { name: 'hello@booktrail.org' })).toHaveAttribute(
       'href',
       'mailto:hello@booktrail.org',

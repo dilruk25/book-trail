@@ -66,29 +66,45 @@ const Footer = () => {
 
           <div className="flex shrink-0 flex-col gap-[4px]">
             <h3 className="pb-[8px] text-[14px] leading-[1.45] font-semibold text-[var(--color-text)]">
-              Contact us
+              Contact Us
             </h3>
-            <a
-              href="mailto:hello@booktrail.org"
-              className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline"
-            >
-              hello@booktrail.org
-            </a>
 
-            <div className="flex min-h-[44px] flex-wrap items-center gap-[8px]">
-              <span
-                className={[
-                  'inline-flex items-center rounded-[40px] px-[10px] py-[4px] text-[12px] leading-[1.45] font-medium whitespace-nowrap',
-                  isOpenNow
-                    ? 'bg-[var(--color-tint)] text-[var(--color-accent)]'
-                    : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)]',
-                ].join(' ')}
-              >
-                {isOpenNow ? '● Open now' : '● Closed'}
-              </span>
-              <span className="text-[13px] leading-[1.45] text-[var(--color-muted)]">
-                Open Mon–Sat, 9:00 am – 6:00 pm
-              </span>
+            <div className="flex flex-col gap-[12px] pt-[8px]">
+              <div className="flex flex-col">
+                <h4 className="text-[13px] leading-[1.45] font-semibold text-[var(--color-text)]">
+                  Email Us
+                </h4>
+                <a
+                  href="mailto:hello@booktrail.org"
+                  className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline"
+                >
+                  hello@booktrail.org
+                </a>
+              </div>
+
+              <div className="flex flex-col items-start gap-[8px]">
+                <h4 className="text-[13px] leading-[1.45] font-semibold text-[var(--color-text)]">
+                  Opening Hours
+                </h4>
+                <p className="text-[13px] leading-[1.45] text-[var(--color-muted)]">
+                  Monday – Saturday
+                </p>
+                <div className="flex flex-col items-start gap-[6px]">
+                  <p className="text-[13px] leading-[1.45] text-[var(--color-muted)]">
+                    9:00 AM – 6:00 PM
+                  </p>
+                  <span
+                    className={[
+                      'inline-flex items-center rounded-[40px] px-[10px] py-[4px] text-[12px] leading-[1.45] font-medium whitespace-nowrap',
+                      isOpenNow
+                        ? 'bg-[var(--color-tint)] text-[var(--color-accent)]'
+                        : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)]',
+                    ].join(' ')}
+                  >
+                    {isOpenNow ? '● Open now' : '● Closed'}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
