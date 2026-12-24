@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -311,6 +311,30 @@ describe('BookDetailsPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Book not found' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Browse catalog' })).toHaveAttribute('href', '/books')
+  })
+
+  it('should show typographic cover until book cover image finishes loading', async () => {
+    const bookWithCover: Book = {
+      ...sampleBook,
+      coverImage: 'https://example.com/atomic-habits.jpg',
+    }
+    vi.spyOn(bookService, 'getBookById').mockResolvedValue(bookWithCover)
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
+
+    renderBookDetailsAt('/books/BK-001')
+
+    expect(await screen.findByRole('heading', { name: 'Atomic Habits' })).toBeInTheDocument()
+
+    const coverImg = screen.getByRole('img', { name: 'Atomic Habits cover' })
+    const coverFrame = coverImg.parentElement
+    expect(coverFrame).not.toBeNull()
+    expect(coverImg).toHaveClass('opacity-0')
+    expect(within(coverFrame!).getByText('Self-help')).toBeInTheDocument()
+
+    fireEvent.load(coverImg)
+
+    expect(coverImg).toHaveClass('opacity-100')
+    expect(within(coverFrame!).queryByText('Self-help')).not.toBeInTheDocument()
   })
 
   it('should display not-found state without fetching when route parameter is blank', () => {
