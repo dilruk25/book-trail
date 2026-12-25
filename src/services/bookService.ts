@@ -11,8 +11,6 @@ import type {
 } from '../types/book.ts'
 import type { LoanRecord } from '../types/loan.ts'
 
-export type { BookFilterCriteria }
-
 const DEFAULT_PAGE_SIZE = 6
 const MIN_PUBLISHED_YEAR = 1450
 const SIMULATED_CRUD_DELAY_MS = 80
