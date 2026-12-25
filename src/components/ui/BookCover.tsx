@@ -16,6 +16,8 @@ const SIZE_STYLES = {
     genre: 'text-[10px]',
     title: 'text-[13px]',
     author: 'text-[11px]',
+    width: 144,
+    height: 216,
   },
   detail: {
     frame: 'h-[408px] w-[272px] max-w-full rounded-[16px]',
@@ -24,14 +26,30 @@ const SIZE_STYLES = {
     genre: 'text-[11px]',
     title: 'text-[22px]',
     author: 'text-[14px]',
+    width: 272,
+    height: 408,
   },
 } as const
+
+const resolveCoverSrc = (
+  coverImage: string | undefined,
+  size: 'card' | 'detail',
+): string | undefined => {
+  const trimmed = coverImage?.trim()
+  if (!trimmed) {
+    return undefined
+  }
+  if (size === 'card' && trimmed.startsWith('https://covers.openlibrary.org/b/')) {
+    return trimmed.replace(/-L(\.\w+)(\?|$)/, '-M$1$2')
+  }
+  return trimmed
+}
 
 const BookCover = ({ title, author, genre, coverImage, size = 'card' }: BookCoverProps) => {
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null)
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
 
-  const src = coverImage?.trim() || undefined
+  const src = resolveCoverSrc(coverImage, size)
   const shouldLoadImage = Boolean(src && failedSrc !== src)
   const isImageLoaded = Boolean(shouldLoadImage && loadedSrc === src)
   const styles = SIZE_STYLES[size]
@@ -74,6 +92,11 @@ const BookCover = ({ title, author, genre, coverImage, size = 'card' }: BookCove
           ref={handleImageRef}
           src={src}
           alt={`${title} cover`}
+          width={styles.width}
+          height={styles.height}
+          loading={size === 'card' ? 'lazy' : 'eager'}
+          decoding={size === 'card' ? 'async' : 'sync'}
+          fetchPriority={size === 'detail' ? 'high' : undefined}
           onLoad={() => setLoadedSrc(src)}
           onError={() => setFailedSrc(src)}
           className={`absolute inset-0 size-full object-cover ${styles.radius} ${isImageLoaded ? 'opacity-100' : 'opacity-0'}`}
