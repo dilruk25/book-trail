@@ -23,9 +23,9 @@ const Footer = () => {
 
   return (
     <div className="w-full border-t border-[var(--color-border)] bg-[var(--color-surface)]">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[32px] px-[24px] py-[48px] md:px-[40px] lg:px-[64px] xl:px-[96px]">
-        <div className="grid grid-cols-1 gap-[28px] sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto] lg:items-start lg:gap-x-[48px] xl:gap-x-[64px]">
-          <div className="flex min-w-0 flex-col gap-[12px]">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[28px] px-[24px] pt-[36px] pb-[20px] md:gap-[32px] md:px-[40px] md:pt-[44px] md:pb-[24px] lg:px-[64px] xl:px-[96px]">
+        <div className="grid grid-cols-1 gap-y-[36px] sm:grid-cols-3 sm:gap-x-[24px] sm:gap-y-[28px] md:gap-x-[32px] lg:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))] lg:items-start lg:gap-x-[36px] xl:gap-x-[48px]">
+          <div className="flex min-w-0 flex-col gap-[6px] sm:col-span-3 sm:mb-[12px] lg:col-span-1 lg:mb-0">
             <Link
               to="/"
               onClick={handleBrandClick}
@@ -43,72 +43,76 @@ const Footer = () => {
               </span>
             </Link>
             <p className="text-[14px] leading-[1.45] text-[var(--color-muted)]">
-              Stories worth sharing. A community worth joining.
+              Good books. Great company.
             </p>
           </div>
 
-          <div className="flex shrink-0 flex-col gap-[4px]">
-            <h2 className="pb-[8px] text-[14px] leading-[1.45] font-semibold text-[var(--color-text)]">
+          <div className="flex shrink-0 flex-col">
+            <h2 className="mb-[8px] text-[12px] leading-[1.4] font-semibold tracking-[0.08em] text-[var(--color-accent)] uppercase md:mb-[14px]">
               Discover
             </h2>
-            <Link
-              to="/books"
-              className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline"
-            >
-              Explore books
-            </Link>
-            <Link
-              to="/about"
-              className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline"
-            >
-              About BookTrail
-            </Link>
+            <div className="flex flex-col md:gap-[4px]">
+              <Link
+                to="/books"
+                className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline md:min-h-[32px]"
+              >
+                Explore books
+              </Link>
+              <Link
+                to="/about"
+                className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline md:min-h-[32px]"
+              >
+                About BookTrail
+              </Link>
+            </div>
           </div>
 
-          <div className="flex shrink-0 flex-col gap-[4px]">
-            <h2 className="pb-[8px] text-[14px] leading-[1.45] font-semibold text-[var(--color-text)]">
+          <div className="flex shrink-0 flex-col">
+            <h2 className="mb-[8px] text-[12px] leading-[1.4] font-semibold tracking-[0.08em] text-[var(--color-accent)] uppercase md:mb-[14px]">
               Your library
             </h2>
-            <Link
-              to="/loans"
-              className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline"
-            >
-              My loans
-            </Link>
-            <Link
-              to="/register"
-              className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline"
-            >
-              Become a member
-            </Link>
+            <div className="flex flex-col md:gap-[4px]">
+              <Link
+                to="/loans"
+                className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline md:min-h-[32px]"
+              >
+                My loans
+              </Link>
+              <Link
+                to="/register"
+                className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline md:min-h-[32px]"
+              >
+                Become a member
+              </Link>
+            </div>
           </div>
 
-          <div className="flex shrink-0 flex-col gap-[4px]">
-            <h2 className="pb-[8px] text-[14px] leading-[1.45] font-semibold text-[var(--color-text)]">
+          <div className="flex shrink-0 flex-col">
+            <h2 className="mb-[14px] text-[12px] leading-[1.4] font-semibold tracking-[0.08em] text-[var(--color-accent)] uppercase">
               Contact Us
             </h2>
 
-            <div className="flex flex-col gap-[12px] pt-[8px]">
+            <div className="flex flex-col gap-[12px] md:gap-[16px]">
               <div className="flex flex-col">
                 <h3 className="text-[13px] leading-[1.45] font-semibold text-[var(--color-text)]">
                   Email Us
                 </h3>
                 <a
                   href="mailto:hello@booktrail.org"
-                  className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline"
+                  className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline md:min-h-[32px]"
                 >
                   hello@booktrail.org
                 </a>
               </div>
 
-              <div className="flex flex-col items-start gap-[8px]">
+              <div className="flex flex-col items-start gap-[4px]">
                 <h3 className="text-[13px] leading-[1.45] font-semibold text-[var(--color-text)]">
                   Opening Hours
                 </h3>
                 <p className="text-[13px] leading-[1.45] text-[var(--color-muted)]">
                   Monday – Saturday
                 </p>
-                <div className="flex flex-col items-start gap-[6px]">
+                <div className="flex flex-col items-start gap-[8px]">
                   <p className="text-[13px] leading-[1.45] text-[var(--color-muted)]">
                     9:00 AM – 6:00 PM
                   </p>
@@ -128,7 +132,7 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="border-t border-[var(--color-border)] pt-[24px] text-center">
+        <div className="border-t border-[var(--color-border)] pt-[18px] text-center">
           <p className="text-[12px] leading-[1.45] text-[var(--color-muted)]">© 2026 BookTrail</p>
         </div>
       </div>
