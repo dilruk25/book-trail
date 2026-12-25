@@ -90,6 +90,7 @@ const HeroSection = () => {
             alt="Three featured books with a librarian note reading: A good book changes everything."
             width={602}
             height={520}
+            fetchPriority="high"
             className="h-auto w-full max-w-[460px] object-contain lg:max-w-[560px]"
           />
         </div>
