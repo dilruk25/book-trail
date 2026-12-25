@@ -75,7 +75,7 @@ const BookFiltersBar = ({
               id={genreSelectId}
               value={selectedGenre}
               onChange={(e) => onGenreChange(e.target.value)}
-              className={SELECT_CLASS_NAME}
+              className={`${SELECT_CLASS_NAME} md:min-w-[180px]`}
             >
               {genres.map((genre) => (
                 <option key={genre} value={genre}>
@@ -143,7 +143,7 @@ const BookFiltersBar = ({
         <div
           role="group"
           aria-label="Genre quick filters"
-          className="flex flex-wrap items-center gap-[8px] md:gap-[12px]"
+          className="flex flex-wrap content-start items-start gap-[8px] md:min-h-[100px] md:gap-[12px]"
         >
           {genres.map((genre) => {
             const isActive = selectedGenre === genre

@@ -43,11 +43,13 @@ const BookCollectionSection = ({
     <section className="w-full bg-[var(--color-background)]">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[24px] px-[24px] py-[36px] md:gap-[28px] md:px-[40px] md:py-[40px] lg:px-[64px] xl:px-[96px]">
         {isLoading ? (
-          <Feedback
-            variant="loading"
-            title="Loading books..."
-            message="Fetching titles and live copy counts from the catalog."
-          />
+          <div className="min-h-[60vh]">
+            <Feedback
+              variant="loading"
+              title="Loading books..."
+              message="Fetching titles and live copy counts from the catalog."
+            />
+          </div>
         ) : isError ? (
           <Feedback
             variant="error"
