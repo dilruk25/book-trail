@@ -1,11 +1,12 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import Footer from './Footer.tsx'
 
-const renderFooter = () =>
+const renderFooter = (initialEntry = '/') =>
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[initialEntry]}>
       <Footer />
     </MemoryRouter>,
   )
@@ -13,6 +14,7 @@ const renderFooter = () =>
 describe('Footer', () => {
   afterEach(() => {
     vi.useRealTimers()
+    vi.restoreAllMocks()
   })
 
   it('shows Open now status during Monday–Saturday library hours', () => {
@@ -51,6 +53,29 @@ describe('Footer', () => {
     vi.setSystemTime(new Date(2026, 11, 26, 18, 0))
     renderFooter()
     expect(screen.getByText('● Closed')).toBeInTheDocument()
+  })
+
+  it('links the BookTrail brand mark to the homepage and scrolls to top when already on /', async () => {
+    const user = userEvent.setup()
+    const scrollSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+
+    renderFooter('/')
+
+    const brandLink = screen.getByRole('link', { name: 'BookTrail' })
+    expect(brandLink).toHaveAttribute('href', '/')
+
+    await user.click(brandLink)
+    expect(scrollSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
+  })
+
+  it('scrolls to top when clicking BookTrail from another route', async () => {
+    const user = userEvent.setup()
+    const scrollSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+
+    renderFooter('/about')
+
+    await user.click(screen.getByRole('link', { name: 'BookTrail' }))
+    expect(scrollSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
   })
 
   it('centers the copyright notice', () => {
