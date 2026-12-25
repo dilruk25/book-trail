@@ -78,4 +78,20 @@ describe('BookCard', () => {
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
     expect(screen.getByText('Self-help')).toBeInTheDocument()
   })
+
+  it('should request Open Library -M covers lazily for card thumbnails', () => {
+    renderBookCard({
+      ...baseBook,
+      coverImage: 'https://covers.openlibrary.org/b/isbn/9780735211292-L.jpg?default=false',
+    })
+
+    const coverImg = screen.getByRole('img', { name: 'Atomic Habits cover' })
+    expect(coverImg).toHaveAttribute(
+      'src',
+      'https://covers.openlibrary.org/b/isbn/9780735211292-M.jpg?default=false',
+    )
+    expect(coverImg).toHaveAttribute('loading', 'lazy')
+    expect(coverImg).toHaveAttribute('width', '144')
+    expect(coverImg).toHaveAttribute('height', '216')
+  })
 })
