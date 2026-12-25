@@ -73,9 +73,7 @@ describe('App routing', () => {
 
     const footer = screen.getByRole('contentinfo')
     expect(within(footer).getByText('BookTrail')).toBeInTheDocument()
-    expect(
-      within(footer).getByText('Stories worth sharing. A community worth joining.'),
-    ).toBeInTheDocument()
+    expect(within(footer).getByText('Good books. Great company.')).toBeInTheDocument()
     expect(within(footer).getByRole('link', { name: 'hello@booktrail.org' })).toHaveAttribute(
       'href',
       'mailto:hello@booktrail.org',
