@@ -1,15 +1,18 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import carouselImage1Dark from '../../../assets/carousel-image-1-dark.svg'
 import carouselImage1 from '../../../assets/carousel-image-1.svg'
 import SearchBox from '../../../components/ui/SearchBox.tsx'
 import { LOAN_PERIOD_DAYS, MAX_ACTIVE_LOANS } from '../../../services/loanService.ts'
 import { useBookStore } from '../../../stores/useBookStore.ts'
+import { useThemeStore } from '../../../stores/useThemeStore.ts'
 
 const POPULAR_GENRES = ['Fiction', 'Self-help', 'Mystery'] as const
 
 const HeroSection = () => {
   const navigate = useNavigate()
   const [searchDraft, setSearchDraft] = useState('')
+  const theme = useThemeStore((state) => state.theme)
   const setSearchQuery = useBookStore((state) => state.setSearchQuery)
   const setSelectedGenre = useBookStore((state) => state.setSelectedGenre)
   const resetFilters = useBookStore((state) => state.resetFilters)
@@ -83,8 +86,10 @@ const HeroSection = () => {
 
         <div className="flex w-full justify-center lg:flex-1 lg:justify-end">
           <img
-            src={carouselImage1}
+            src={theme === 'dark' ? carouselImage1Dark : carouselImage1}
             alt="Three featured books with a librarian note reading: A good book changes everything."
+            width={602}
+            height={520}
             className="h-auto w-full max-w-[460px] object-contain lg:max-w-[560px]"
           />
         </div>
