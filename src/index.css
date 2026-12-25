@@ -31,13 +31,6 @@
   --color-demo-bg: #fef2f2;
   --color-demo-border: #fecaca;
   --color-demo-text: #991b1b;
-
-  --bg: var(--color-background);
-  --surface: var(--color-surface);
-  --text: var(--color-text);
-  --text-heading: var(--color-text);
-  --border: var(--color-border);
-  --accent: var(--color-accent);
 }
 
 :root[data-theme='dark'] {
@@ -80,7 +73,7 @@
   h4,
   h5,
   h6 {
-    color: var(--text-heading);
+    color: var(--color-text);
   }
 
   a:focus-visible,
