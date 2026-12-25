@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import bookGlyph from '../../assets/icons/book-glyph.svg'
 
 const OPEN_MINUTES = 9 * 60
 const CLOSE_MINUTES = 18 * 60
@@ -15,14 +16,32 @@ const isLibraryDeskOpen = (date: Date = new Date()): boolean => {
 const Footer = () => {
   const isOpenNow = isLibraryDeskOpen()
 
+  const handleBrandClick = () => {
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' })
+  }
+
   return (
     <div className="w-full border-t border-[var(--color-border)] bg-[var(--color-surface)]">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[32px] px-[24px] py-[48px] md:px-[40px] lg:px-[64px] xl:px-[96px]">
         <div className="grid grid-cols-1 gap-[28px] sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto] lg:items-start lg:gap-x-[48px] xl:gap-x-[64px]">
           <div className="flex min-w-0 flex-col gap-[12px]">
-            <p className="font-serif text-[28px] leading-[1.45] font-normal text-[var(--color-accent)]">
-              BookTrail
-            </p>
+            <Link
+              to="/"
+              onClick={handleBrandClick}
+              className="inline-flex min-h-[44px] items-center gap-[10px] self-start rounded-[4px] transition hover:opacity-85"
+            >
+              <img
+                src={bookGlyph}
+                alt=""
+                width={24}
+                height={24}
+                className="icon-adaptive size-6 shrink-0"
+              />
+              <span className="font-serif text-[28px] leading-[1.45] font-normal text-[var(--color-accent)]">
+                BookTrail
+              </span>
+            </Link>
             <p className="text-[14px] leading-[1.45] text-[var(--color-muted)]">
               Stories worth sharing. A community worth joining.
             </p>
