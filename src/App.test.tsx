@@ -511,4 +511,21 @@ describe('App routing', () => {
       await screen.findByRole('heading', { name: 'Find your next great read.' }),
     ).toBeInTheDocument()
   })
+
+  it('scrolls to top on forward route navigation', async () => {
+    const user = userEvent.setup()
+    const scrollSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue([])
+
+    renderAtRoute('/')
+    scrollSpy.mockClear()
+
+    const mainNav = screen.getByRole('navigation', { name: 'Main navigation' })
+    await user.click(within(mainNav).getByRole('link', { name: 'Explore books' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Find your next great read.' }),
+    ).toBeInTheDocument()
+    expect(scrollSpy).toHaveBeenCalledWith({ top: 0, behavior: 'auto' })
+  })
 })
