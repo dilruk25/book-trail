@@ -1,6 +1,10 @@
 import { create } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
-import { simulateBorrowRequest, simulateReturnRequest } from '../services/loanService.ts'
+import {
+  evaluateBorrowEligibility,
+  simulateBorrowRequest,
+  simulateReturnRequest,
+} from '../services/loanService.ts'
 import type { Book } from '../types/book.ts'
 import type { LoanRecord } from '../types/loan.ts'
 
@@ -16,6 +20,10 @@ export const useLoanStore = create<LoanState>((set, get) => ({
   loans: [],
   borrowBook: async (book, userId) => {
     const createdLoan = await simulateBorrowRequest(book, get().loans, userId)
+    const latestEligibility = evaluateBorrowEligibility(book, get().loans, userId)
+    if (!latestEligibility.canBorrow) {
+      throw new Error('This loan request can no longer be completed.')
+    }
     set((state) => ({
       loans: [createdLoan, ...state.loans],
     }))

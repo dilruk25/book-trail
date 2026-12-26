@@ -80,7 +80,7 @@ const AdminDashboardSection = ({
             id="admin-dashboard-title"
             className="font-serif text-[32px] leading-[1.2] font-normal text-[var(--color-text)] md:text-[40px]"
           >
-            Admin Dashboard
+            Dashboard
           </h1>
           <p className="text-[15px] leading-[1.55] text-[var(--color-muted)]">
             Signed in as{' '}
@@ -89,9 +89,8 @@ const AdminDashboardSection = ({
             </span>{' '}
             ({user?.email ?? 'admin'}).
           </p>
-          <p className="text-[13px] leading-[1.5] text-[var(--color-muted)]">
-            Catalog additions, edits, and deletions are stored in client-side session memory and
-            reset if the page is refreshed.
+          <p className="rounded-[8px] border border-[var(--color-demo-border)] bg-[var(--color-demo-bg)] px-[12px] py-[8px] text-[13px] leading-[1.5] font-medium text-[var(--color-demo-text)]">
+            Changes you make here are temporary and reset when you reload the page.
           </p>
         </div>
 

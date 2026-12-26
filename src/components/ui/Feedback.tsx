@@ -11,12 +11,29 @@ export interface FeedbackProps {
   compact?: boolean
 }
 
-const VARIANT_GLYPHS: Record<FeedbackVariant, string> = {
+const VARIANT_GLYPHS: Record<Exclude<FeedbackVariant, 'empty'>, string> = {
   loading: '◌',
-  empty: '⌕',
   error: '!',
   success: '✓',
 }
+
+export const SearchGlyphIcon = () => (
+  <svg
+    aria-hidden="true"
+    width="36"
+    height="36"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="size-8 text-[var(--color-accent)] md:size-10"
+  >
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-4.05-4.05" />
+  </svg>
+)
 
 const Feedback = ({
   variant,
@@ -44,12 +61,16 @@ const Feedback = ({
         .filter(Boolean)
         .join(' ')}
     >
-      <span
-        aria-hidden="true"
-        className="text-[32px] leading-[1.1] font-normal text-[var(--color-accent)] md:text-[40px]"
-      >
-        {VARIANT_GLYPHS[variant]}
-      </span>
+      {variant === 'empty' ? (
+        <SearchGlyphIcon />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="text-[32px] leading-[1.1] font-normal text-[var(--color-accent)] md:text-[40px]"
+        >
+          {VARIANT_GLYPHS[variant]}
+        </span>
+      )}
       <h2 className="font-serif text-[24px] leading-[1.3] font-normal text-[var(--color-text)] md:text-[28px]">
         {title}
       </h2>

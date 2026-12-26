@@ -55,7 +55,7 @@ const AuthFormShell = ({
         </div>
       </div>
 
-      <p className="text-center text-[12px] leading-[1.55] text-[var(--color-muted)]">
+      <p className="rounded-[10px] border border-[var(--color-demo-border)] bg-[var(--color-demo-bg)] px-[14px] py-[10px] text-center text-[12px] leading-[1.55] font-medium text-[var(--color-demo-text)]">
         Browser-only demo: your session stays in memory and resets if you refresh the page.
       </p>
     </section>

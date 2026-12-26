@@ -4,14 +4,13 @@ import { getEffectiveAvailableCopies } from '../services/loanService.ts'
 import { useBookFilterState } from '../stores/useBookStore.ts'
 import { useLoanState } from '../stores/useLoanStore.ts'
 import type { Book } from '../types/book.ts'
-import { useBookGenresQuery, useBooksQuery } from './useBooksQuery.ts'
+import { useBooksQuery } from './useBooksQuery.ts'
 
 const EMPTY_BOOKS: Book[] = []
 
 /** Combines catalog query data with client-side filter, sort, pagination, and active loan state. */
 export const useBookCatalog = () => {
   const { data: books = EMPTY_BOOKS, isLoading, isError, error, refetch } = useBooksQuery()
-  const genresQuery = useBookGenresQuery()
   const { loans } = useLoanState()
   const {
     searchQuery,
@@ -55,7 +54,6 @@ export const useBookCatalog = () => {
 
   return {
     ...catalogView,
-    genres: genresQuery.data ?? catalogView.genres,
     searchQuery,
     selectedGenre,
     availability,

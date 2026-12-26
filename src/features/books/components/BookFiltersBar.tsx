@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { useLocation } from 'react-router'
 import chevronGlyph from '../../../assets/icons/chevron-glyph.svg'
 import SearchBox from '../../../components/ui/SearchBox.tsx'
@@ -34,6 +34,9 @@ const BookFiltersBar = ({
 }: BookFiltersBarProps) => {
   const location = useLocation()
   const searchInputRef = useRef<HTMLInputElement>(null)
+  const genreSelectId = useId()
+  const availabilitySelectId = useId()
+  const sortSelectId = useId()
 
   useEffect(() => {
     const state = location.state as { focusSearch?: boolean } | null
@@ -65,11 +68,14 @@ const BookFiltersBar = ({
 
         <div className="flex flex-col gap-[20px] md:flex-row md:flex-wrap md:items-center md:gap-[16px]">
           <div className="relative w-full md:w-auto">
+            <label htmlFor={genreSelectId} className="sr-only">
+              Filter by genre
+            </label>
             <select
-              aria-label="Filter by genre"
+              id={genreSelectId}
               value={selectedGenre}
               onChange={(e) => onGenreChange(e.target.value)}
-              className={SELECT_CLASS_NAME}
+              className={`${SELECT_CLASS_NAME} md:min-w-[180px]`}
             >
               {genres.map((genre) => (
                 <option key={genre} value={genre}>
@@ -87,8 +93,11 @@ const BookFiltersBar = ({
           </div>
 
           <div className="relative w-full md:w-auto">
+            <label htmlFor={availabilitySelectId} className="sr-only">
+              Filter by availability
+            </label>
             <select
-              aria-label="Filter by availability"
+              id={availabilitySelectId}
               value={availability}
               onChange={(e) => onAvailabilityChange(e.target.value as AvailabilityFilter)}
               className={SELECT_CLASS_NAME}
@@ -107,8 +116,11 @@ const BookFiltersBar = ({
           </div>
 
           <div className="relative w-full md:w-auto">
+            <label htmlFor={sortSelectId} className="sr-only">
+              Sort books
+            </label>
             <select
-              aria-label="Sort books"
+              id={sortSelectId}
               value={sortBy}
               onChange={(e) => onSortChange(e.target.value as BookSortOption)}
               className={SELECT_CLASS_NAME}
@@ -131,7 +143,7 @@ const BookFiltersBar = ({
         <div
           role="group"
           aria-label="Genre quick filters"
-          className="flex flex-wrap items-center gap-[8px] md:gap-[12px]"
+          className="flex flex-wrap content-start items-start gap-[8px] md:min-h-[100px] md:gap-[12px]"
         >
           {genres.map((genre) => {
             const isActive = selectedGenre === genre

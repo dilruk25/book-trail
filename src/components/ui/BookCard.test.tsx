@@ -29,7 +29,7 @@ describe('BookCard', () => {
     renderBookCard({ ...baseBook, coverImage: 'https://example.com/atomic-habits.jpg' })
 
     expect(screen.getByRole('heading', { name: 'Atomic Habits' })).toBeInTheDocument()
-    expect(screen.getByText('James Clear')).toBeInTheDocument()
+    expect(screen.getByText('James Clear', { selector: 'p' })).toBeInTheDocument()
     expect(screen.getByRole('link')).toHaveAttribute('href', '/books/BK-001')
   })
 
@@ -52,15 +52,46 @@ describe('BookCard', () => {
     expect(screen.getByText('Self-help')).toBeInTheDocument()
   })
 
-  it('should render cover image when coverImage is provided and fall back on error', () => {
+  it('should show typographic cover while coverImage is loading and reveal image on load', () => {
+    renderBookCard({ ...baseBook, coverImage: 'https://example.com/atomic-habits.jpg' })
+
+    const coverImg = screen.getByRole('img', { name: 'Atomic Habits cover' })
+    expect(coverImg).toHaveAttribute('src', 'https://example.com/atomic-habits.jpg')
+    expect(coverImg).toHaveClass('opacity-0')
+    expect(screen.getByText('Self-help')).toBeInTheDocument()
+
+    fireEvent.load(coverImg)
+
+    expect(coverImg).toHaveClass('opacity-100')
+    expect(screen.queryByText('Self-help')).not.toBeInTheDocument()
+  })
+
+  it('should keep typographic cover fallback when coverImage fails to load', () => {
     renderBookCard({ ...baseBook, coverImage: 'https://example.com/broken-cover.jpg' })
 
     const coverImg = screen.getByRole('img', { name: 'Atomic Habits cover' })
     expect(coverImg).toHaveAttribute('src', 'https://example.com/broken-cover.jpg')
+    expect(screen.getByText('Self-help')).toBeInTheDocument()
 
     fireEvent.error(coverImg)
 
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
     expect(screen.getByText('Self-help')).toBeInTheDocument()
+  })
+
+  it('should request Open Library -M covers lazily for card thumbnails', () => {
+    renderBookCard({
+      ...baseBook,
+      coverImage: 'https://covers.openlibrary.org/b/isbn/9780735211292-L.jpg?default=false',
+    })
+
+    const coverImg = screen.getByRole('img', { name: 'Atomic Habits cover' })
+    expect(coverImg).toHaveAttribute(
+      'src',
+      'https://covers.openlibrary.org/b/isbn/9780735211292-M.jpg?default=false',
+    )
+    expect(coverImg).toHaveAttribute('loading', 'lazy')
+    expect(coverImg).toHaveAttribute('width', '144')
+    expect(coverImg).toHaveAttribute('height', '216')
   })
 })

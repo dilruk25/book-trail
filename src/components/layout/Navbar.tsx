@@ -6,6 +6,7 @@ import moonGlyph from '../../assets/icons/moon-glyph.svg'
 import searchGlyph from '../../assets/icons/search-glyph.svg'
 import { useAuthState } from '../../stores/useAuthStore.ts'
 import { useThemeStore } from '../../stores/useThemeStore.ts'
+import Dialog from '../ui/Dialog.tsx'
 
 interface NavItem {
   to: string
@@ -17,10 +18,10 @@ interface NavItem {
 
 const NAV_ITEMS: readonly NavItem[] = [
   { to: '/', label: 'Home', end: true },
+  { to: '/admin/dashboard', label: 'Dashboard', adminOnly: true },
   { to: '/books', label: 'Explore books' },
   { to: '/loans', label: 'My loans', authOnly: true },
   { to: '/about', label: 'About' },
-  { to: '/admin/dashboard', label: 'Admin dashboard', adminOnly: true },
 ]
 
 const UserAvatarIcon = () => (
@@ -47,6 +48,7 @@ const Navbar = () => {
   const toggleTheme = useThemeStore((state) => state.toggleTheme)
   const { user, isAuthenticated, clearSession } = useAuthState()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false)
 
   const closeMenu = () => setIsMenuOpen(false)
 
@@ -64,8 +66,13 @@ const Navbar = () => {
     navigate('/books', { state: { focusSearch: true } })
   }
 
-  const handleLogout = () => {
+  const handleLogoutRequest = () => {
     closeMenu()
+    setIsLogoutDialogOpen(true)
+  }
+
+  const handleConfirmLogout = () => {
+    setIsLogoutDialogOpen(false)
     clearSession()
   }
 
@@ -167,6 +174,7 @@ const Navbar = () => {
         {isAuthenticated && user ? (
           <div className="hidden items-center gap-[12px] lg:flex">
             <div
+              role="group"
               aria-label="Signed-in member"
               className="inline-flex min-h-[44px] items-center gap-[8px] rounded-[40px] bg-[var(--color-tint)] px-[14px] py-[8px] text-[13px] leading-[1.4] font-medium text-[var(--color-text)]"
             >
@@ -181,7 +189,7 @@ const Navbar = () => {
 
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={handleLogoutRequest}
               className="inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[18px] py-[12px] text-[14px] leading-[1.45] font-semibold whitespace-nowrap text-[var(--color-accent)] transition hover:bg-[var(--color-tint)]/50"
             >
               Log out
@@ -237,6 +245,7 @@ const Navbar = () => {
             {isAuthenticated && user ? (
               <>
                 <div
+                  role="group"
                   aria-label="Signed-in member"
                   className="flex items-center justify-between gap-[10px] rounded-[10px] bg-[var(--color-tint)] px-[14px] py-[10px]"
                 >
@@ -258,7 +267,7 @@ const Navbar = () => {
 
                 <button
                   type="button"
-                  onClick={handleLogout}
+                  onClick={handleLogoutRequest}
                   className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[22px] py-[13px] text-[14px] leading-[1.45] font-semibold text-[var(--color-accent)] transition hover:bg-[var(--color-tint)]/50"
                 >
                   Log out
@@ -285,6 +294,16 @@ const Navbar = () => {
           </div>
         </div>
       )}
+
+      <Dialog
+        open={isLogoutDialogOpen}
+        title="Log out?"
+        description="Are you sure you want to log out? You can sign back in anytime."
+        confirmLabel="Log out"
+        cancelLabel="Cancel"
+        onConfirm={handleConfirmLogout}
+        onClose={() => setIsLogoutDialogOpen(false)}
+      />
     </div>
   )
 }

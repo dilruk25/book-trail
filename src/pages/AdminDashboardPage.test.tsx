@@ -129,9 +129,7 @@ describe('AdminDashboardPage', () => {
     const inventory = await screen.findByRole('list', { name: 'Book catalog inventory' })
     expect(within(inventory).getByText('2 / 5')).toBeInTheDocument()
     expect(within(inventory).getByText('0 / 4')).toBeInTheDocument()
-    expect(
-      screen.getByText(/session memory and reset if the page is refreshed/i),
-    ).toBeInTheDocument()
+    expect(screen.getByText(/temporary and reset when you reload the page/i)).toBeInTheDocument()
   })
 
   it('validates create book form fields and creates a new book immediately', async () => {

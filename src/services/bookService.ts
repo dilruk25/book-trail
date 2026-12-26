@@ -11,8 +11,6 @@ import type {
 } from '../types/book.ts'
 import type { LoanRecord } from '../types/loan.ts'
 
-export type { BookFilterCriteria }
-
 const DEFAULT_PAGE_SIZE = 6
 const MIN_PUBLISHED_YEAR = 1450
 const SIMULATED_CRUD_DELAY_MS = 80
@@ -66,7 +64,7 @@ export const bookToFormValues = (book: Book): BookFormValues => ({
 })
 
 const isValidCoverImage = (value: string): boolean => {
-  if (value.startsWith('/')) {
+  if (value.startsWith('/') && !value.startsWith('//')) {
     return value.length > 1
   }
   try {

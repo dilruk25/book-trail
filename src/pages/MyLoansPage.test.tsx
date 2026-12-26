@@ -32,11 +32,13 @@ describe('MyLoansPage', () => {
   })
 
   it('shows empty state when member has no active loans', () => {
-    renderMyLoansPage()
+    const { container } = renderMyLoansPage()
 
     expect(screen.getByRole('heading', { name: 'My loans' })).toBeInTheDocument()
     expect(screen.getByText('Alex Rivera · 0 of 3 active loans')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'No active loans' })).toBeInTheDocument()
+    expect(screen.queryByText('⌕')).not.toBeInTheDocument()
+    expect(container.querySelector('svg[aria-hidden="true"]')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Explore books →' })).toHaveAttribute('href', '/books')
   })
 
