@@ -294,4 +294,20 @@ describe('BookListPage', () => {
     expect(screen.getByRole('heading', { name: 'The Alchemist' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Deep Work' })).toBeInTheDocument()
   })
+
+  it('should scroll to top when changing page and skip scrolling on active page click', async () => {
+    const user = userEvent.setup()
+    const scrollSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(paginatedMockBooks)
+
+    renderBookListPage()
+    await screen.findByText('Showing 1–6 of 8 books')
+
+    await user.click(screen.getByRole('button', { name: 'Next →' }))
+    expect(scrollSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
+
+    scrollSpy.mockClear()
+    await user.click(screen.getByRole('button', { name: '2' }))
+    expect(scrollSpy).not.toHaveBeenCalled()
+  })
 })

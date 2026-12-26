@@ -31,6 +31,14 @@ const BookListPage = () => {
     resetFilters,
   } = useBookCatalog()
 
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page)
+    if (page !== currentPage) {
+      const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' })
+    }
+  }
+
   return (
     <div className="w-full">
       <BookExploreIntro />
@@ -59,7 +67,7 @@ const BookListPage = () => {
         isError={isError}
         isEmpty={isEmpty}
         errorMessage={errorMessage}
-        onPageChange={setCurrentPage}
+        onPageChange={handlePageChange}
         onRetry={() => {
           void refetch()
         }}
