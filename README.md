@@ -66,7 +66,7 @@ Vite will provide a local URL, usually `http://localhost:5173/`, where the appli
 
 ## Catalog JSON Structure (`public/data/books.json`)
 
-Book records are fetched from `public/data/books.json` (`20` initial entries) via `fetchBooks()` in `src/services/bookService.ts`. Each entry uses:
+Book records are fetched from `public/data/books.json` (`30` initial entries, including `10` Sri Lankan English-language titles) via `fetchBooks()` in `src/services/bookService.ts`. Each entry uses:
 
 - `id` (`string`): Catalog identifier (e.g. `"BK-001"`).
 - `title`, `author`, `genre`, `description` (`string`): Core book details.
@@ -78,6 +78,7 @@ Book records are fetched from `public/data/books.json` (`20` initial entries) vi
 ## Image Sources & Acknowledgements
 
 - **Book cover images:** Selected records in `public/data/books.json` load cover artwork by ISBN from the [Open Library Covers API](https://openlibrary.org/dev/docs/api/covers) (`https://covers.openlibrary.org/b/isbn/{ISBN}-L.jpg?default=false`). Missing or unavailable covers fall back automatically to BookTrail's typographic cover component.
+- **Bibliographic metadata:** Sri Lankan catalog entries (`BK-021`–`BK-030`) were cross-checked against Open Library, the National Library of Sri Lanka (`natlib.lk`), and local publisher/bookseller listings with original short descriptions.
 - **Original UI assets:** Icons and hero artwork in `src/assets/` are project SVG assets created for this application.
 
 ## Testing
