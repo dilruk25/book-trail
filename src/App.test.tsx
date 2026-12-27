@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.tsx'
+import ScrollLink from './components/ui/ScrollLink.tsx'
 import { resetSimulatedAuthAccounts } from './services/authService.ts'
 import * as bookService from './services/bookService.ts'
 import { resetSimulatedMemberState } from './services/memberService.ts'
@@ -561,5 +562,38 @@ describe('App routing', () => {
       await screen.findByRole('heading', { name: 'Find your next great read.' }),
     ).toBeInTheDocument()
     expect(scrollSpy).toHaveBeenCalledWith({ top: 0, behavior: 'auto' })
+  })
+
+  it('scrolls to hash target on forward route navigation', async () => {
+    const user = userEvent.setup()
+    const section = document.createElement('section')
+    section.id = 'custom-target'
+    const scrollIntoView = vi.fn()
+    section.scrollIntoView = scrollIntoView
+    document.body.appendChild(section)
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/']}>
+          <ScrollLink to="/about#custom-target">Jump to target</ScrollLink>
+          <App />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    await user.click(screen.getByRole('link', { name: 'Jump to target' }))
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'About BookTrail',
+      }),
+    ).toBeInTheDocument()
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' })
+
+    section.remove()
   })
 })

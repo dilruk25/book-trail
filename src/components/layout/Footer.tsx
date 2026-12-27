@@ -1,6 +1,7 @@
-import { Link } from 'react-router'
 import bookGlyph from '../../assets/icons/book-glyph.svg'
 import { useAuthState } from '../../stores/useAuthStore.ts'
+import { useBookStore } from '../../stores/useBookStore.ts'
+import ScrollLink from '../ui/ScrollLink.tsx'
 
 const OPEN_MINUTES = 9 * 60
 const CLOSE_MINUTES = 18 * 60
@@ -21,22 +22,17 @@ const LINK_CLASS_NAME =
 
 const Footer = () => {
   const { user, isAuthenticated } = useAuthState()
+  const resetFilters = useBookStore((state) => state.resetFilters)
   const isAdmin = isAuthenticated && user?.role === 'admin'
   const isOpenNow = isLibraryDeskOpen()
-
-  const handleBrandClick = () => {
-    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' })
-  }
 
   return (
     <div className="w-full border-t border-[var(--color-border)] bg-[var(--color-surface)]">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[28px] px-[24px] pt-[36px] pb-[20px] md:gap-[32px] md:px-[40px] md:pt-[44px] md:pb-[24px] lg:px-[64px] xl:px-[96px]">
         <div className="grid grid-cols-2 gap-x-[24px] gap-y-[28px] sm:grid-cols-3 sm:gap-x-[32px] lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))] lg:items-start lg:gap-x-[36px] xl:gap-x-[48px]">
           <div className="col-span-2 flex min-w-0 flex-col gap-[6px] sm:col-span-3 lg:col-span-1">
-            <Link
+            <ScrollLink
               to="/"
-              onClick={handleBrandClick}
               className="inline-flex min-h-[44px] items-center gap-[10px] self-start rounded-[4px] transition hover:opacity-85"
             >
               <img
@@ -49,7 +45,7 @@ const Footer = () => {
               <span className="font-serif text-[28px] leading-[1.45] font-normal text-[var(--color-accent)]">
                 BookTrail
               </span>
-            </Link>
+            </ScrollLink>
             <p className="text-[14px] leading-[1.45] text-[var(--color-muted)]">
               Good books. Great company.
             </p>
@@ -60,18 +56,12 @@ const Footer = () => {
               Discover
             </h2>
             <div className="flex flex-col md:gap-[4px]">
-              <Link
-                to="/books"
-                className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline md:min-h-[32px]"
-              >
+              <ScrollLink to="/books" onClick={resetFilters} className={LINK_CLASS_NAME}>
                 Explore books
-              </Link>
-              <Link
-                to="/about"
-                className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline md:min-h-[32px]"
-              >
+              </ScrollLink>
+              <ScrollLink to="/about" className={LINK_CLASS_NAME}>
                 About BookTrail
-              </Link>
+              </ScrollLink>
             </div>
           </div>
 
@@ -82,25 +72,25 @@ const Footer = () => {
             <div className="flex flex-col md:gap-[4px]">
               {isAdmin ? (
                 <>
-                  <Link to="/admin/dashboard" className={LINK_CLASS_NAME}>
+                  <ScrollLink to="/admin/dashboard" className={LINK_CLASS_NAME}>
                     Overview
-                  </Link>
-                  <Link to="/admin/dashboard?tab=catalog" className={LINK_CLASS_NAME}>
+                  </ScrollLink>
+                  <ScrollLink to="/admin/dashboard?tab=catalog" className={LINK_CLASS_NAME}>
                     Catalog
-                  </Link>
-                  <Link to="/admin/dashboard?tab=members" className={LINK_CLASS_NAME}>
+                  </ScrollLink>
+                  <ScrollLink to="/admin/dashboard?tab=members" className={LINK_CLASS_NAME}>
                     Members
-                  </Link>
+                  </ScrollLink>
                 </>
               ) : (
                 <>
-                  <Link to="/loans" className={LINK_CLASS_NAME}>
+                  <ScrollLink to="/loans" className={LINK_CLASS_NAME}>
                     My loans
-                  </Link>
+                  </ScrollLink>
                   {!isAuthenticated && (
-                    <Link to="/register" className={LINK_CLASS_NAME}>
+                    <ScrollLink to="/register" className={LINK_CLASS_NAME}>
                       Become a member
-                    </Link>
+                    </ScrollLink>
                   )}
                 </>
               )}
