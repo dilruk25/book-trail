@@ -295,19 +295,23 @@ describe('BookListPage', () => {
     expect(screen.getByRole('heading', { name: 'Deep Work' })).toBeInTheDocument()
   })
 
-  it('should scroll to top when changing page and skip scrolling on active page click', async () => {
+  it('should scroll to top of books section when changing page and skip scrolling on active page click', async () => {
     const user = userEvent.setup()
-    const scrollSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const scrollIntoView = vi.fn()
     vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(paginatedMockBooks)
 
     renderBookListPage()
     await screen.findByText('Showing 1–6 of 8 books')
 
-    await user.click(screen.getByRole('button', { name: 'Next →' }))
-    expect(scrollSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
+    const section = document.getElementById('book-collection-section')
+    expect(section).not.toBeNull()
+    section!.scrollIntoView = scrollIntoView
 
-    scrollSpy.mockClear()
+    await user.click(screen.getByRole('button', { name: 'Next →' }))
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
+
+    scrollIntoView.mockClear()
     await user.click(screen.getByRole('button', { name: '2' }))
-    expect(scrollSpy).not.toHaveBeenCalled()
+    expect(scrollIntoView).not.toHaveBeenCalled()
   })
 })
