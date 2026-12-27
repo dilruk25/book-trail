@@ -499,4 +499,93 @@ describe('AdminDashboardPage', () => {
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('list', { name: 'Library members' })).toBeInTheDocument()
   })
+
+  it('paginates Catalog books 10 per page, resets on filter change, and clamps after deleting last item', async () => {
+    const user = userEvent.setup()
+    const scrollIntoView = vi.fn()
+    const manyBooks: Book[] = Array.from({ length: 11 }, (_, index) => ({
+      id: `BK-${String(index + 1).padStart(3, '0')}`,
+      title: `Catalog Book ${index + 1}`,
+      author: `Author ${index + 1}`,
+      genre: index < 10 ? 'Fiction' : 'History',
+      description: `Summary ${index + 1}`,
+      publishedYear: 2010 + index,
+      totalCopies: 3,
+      availableCopies: 2,
+      rating: 4.3,
+    }))
+    mockFetchByResource(manyBooks)
+
+    renderAdminDashboard('/admin/dashboard?tab=catalog')
+
+    expect(await screen.findByText('Showing 1–10 of 11 books')).toBeInTheDocument()
+    const inventory = screen.getByRole('list', { name: 'Book catalog inventory' })
+    expect(within(inventory).getByRole('link', { name: 'Catalog Book 1' })).toBeInTheDocument()
+    expect(
+      within(inventory).queryByRole('link', { name: 'Catalog Book 11' }),
+    ).not.toBeInTheDocument()
+
+    const panel = document.getElementById('admin-panel-catalog')
+    if (panel) {
+      panel.scrollIntoView = scrollIntoView
+    }
+
+    await user.click(screen.getByRole('button', { name: 'Next →' }))
+    expect(screen.getByText('Showing 11–11 of 11 books')).toBeInTheDocument()
+    expect(within(inventory).getByRole('link', { name: 'Catalog Book 11' })).toBeInTheDocument()
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
+
+    // Filter change resets back to page 1
+    await user.selectOptions(screen.getByLabelText('Filter catalog by genre'), 'Fiction')
+    expect(screen.getByText('Showing 1–10 of 10 books')).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Pagination' })).not.toBeInTheDocument()
+
+    // Clear filter, go to page 2, delete sole item, expect clean clamp back to page 1
+    await user.selectOptions(screen.getByLabelText('Filter catalog by genre'), 'All')
+    await user.click(screen.getByRole('button', { name: 'Next →' }))
+    expect(screen.getByText('Showing 11–11 of 11 books')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Delete Catalog Book 11' }))
+    const dialog = screen.getByRole('dialog', { name: 'Remove book from catalog?' })
+    await user.click(within(dialog).getByRole('button', { name: 'Delete book' }))
+
+    expect(await screen.findByText('Showing 1–10 of 10 books')).toBeInTheDocument()
+    expect(within(inventory).getByRole('link', { name: 'Catalog Book 1' })).toBeInTheDocument()
+  })
+
+  it('paginates Members 10 per page and resets to page 1 when filters change', async () => {
+    const user = userEvent.setup()
+    const scrollIntoView = vi.fn()
+    const manyMembers: Member[] = Array.from({ length: 12 }, (_, index) => ({
+      id: `USR-${String(200 + index)}`,
+      name: `Member Person ${index + 1}`,
+      email: `member${index + 1}@example.com`,
+      role: 'member',
+      joinedAt: '2026-05-01T10:00:00.000Z',
+      status: index === 11 ? 'inactive' : 'active',
+    }))
+    mockFetchByResource(initialBooks, manyMembers)
+
+    renderAdminDashboard('/admin/dashboard?tab=members')
+
+    expect(await screen.findByText('Showing 1–10 of 12 members')).toBeInTheDocument()
+    const memberList = screen.getByRole('list', { name: 'Library members' })
+    expect(within(memberList).getByText('Member Person 1')).toBeInTheDocument()
+    expect(within(memberList).queryByText('Member Person 11')).not.toBeInTheDocument()
+
+    const panel = document.getElementById('admin-panel-members')
+    if (panel) {
+      panel.scrollIntoView = scrollIntoView
+    }
+
+    await user.click(screen.getByRole('button', { name: 'Next →' }))
+    expect(screen.getByText('Showing 11–12 of 12 members')).toBeInTheDocument()
+    expect(within(memberList).getByText('Member Person 11')).toBeInTheDocument()
+    expect(within(memberList).getByText('Member Person 12')).toBeInTheDocument()
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
+
+    await user.selectOptions(screen.getByLabelText('Filter members by status'), 'active')
+    expect(screen.getByText('Showing 1–10 of 11 members')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '1' })).toHaveAttribute('aria-current', 'page')
+  })
 })
