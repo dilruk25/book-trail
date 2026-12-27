@@ -4,9 +4,11 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as bookService from '../services/bookService.ts'
+import * as memberService from '../services/memberService.ts'
 import { useAuthStore } from '../stores/useAuthStore.ts'
 import { useLoanStore } from '../stores/useLoanStore.ts'
 import type { Book } from '../types/book.ts'
+import type { Member } from '../types/member.ts'
 import AdminDashboardPage from './AdminDashboardPage.tsx'
 
 const initialBooks: Book[] = [
@@ -35,6 +37,33 @@ const initialBooks: Book[] = [
   },
 ]
 
+const initialMembers: Member[] = [
+  {
+    id: 'ADM-1',
+    name: 'Jordan Patel',
+    email: 'librarian@booktrail.org',
+    role: 'admin',
+    joinedAt: '2026-01-10T09:00:00.000Z',
+    status: 'active',
+  },
+  {
+    id: 'USR-1',
+    name: 'Alex Rivera',
+    email: 'alex@booktrail.org',
+    role: 'member',
+    joinedAt: '2026-03-14T10:30:00.000Z',
+    status: 'active',
+  },
+  {
+    id: 'USR-104',
+    name: 'Ravindu Bandara',
+    email: 'ravindu.bandara@booktrail.org',
+    role: 'member',
+    joinedAt: '2026-07-03T08:50:00.000Z',
+    status: 'inactive',
+  },
+]
+
 const signInAdmin = () => {
   useAuthStore.getState().setSession({
     user: { id: 'ADM-1', name: 'Jordan Patel', email: 'librarian@booktrail.org', role: 'admin' },
@@ -42,13 +71,22 @@ const signInAdmin = () => {
   })
 }
 
-const mockFetchWithInitialBooks = () =>
-  vi.spyOn(globalThis, 'fetch').mockResolvedValue({
-    ok: true,
-    json: async () => initialBooks,
-  } as Response)
+const mockFetchByResource = (books: Book[] = initialBooks, members: Member[] = initialMembers) =>
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+    if (url.includes('members.json')) {
+      return {
+        ok: true,
+        json: async () => members,
+      } as Response
+    }
+    return {
+      ok: true,
+      json: async () => books,
+    } as Response
+  })
 
-const renderAdminDashboard = () => {
+const renderAdminDashboard = (initialEntry = '/admin/dashboard') => {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
@@ -59,7 +97,7 @@ const renderAdminDashboard = () => {
 
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={['/admin/dashboard']}>
+      <MemoryRouter initialEntries={[initialEntry]}>
         <Routes>
           <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
           <Route path="/books" element={<p>Public Catalog</p>} />
@@ -73,6 +111,7 @@ const renderAdminDashboard = () => {
 describe('AdminDashboardPage', () => {
   beforeEach(() => {
     bookService.resetSimulatedBookMutations()
+    memberService.resetSimulatedMemberState()
     useAuthStore.getState().clearSession()
     useLoanStore.getState().resetLoans()
     signInAdmin()
@@ -81,33 +120,14 @@ describe('AdminDashboardPage', () => {
   afterEach(() => {
     vi.restoreAllMocks()
     bookService.resetSimulatedBookMutations()
+    memberService.resetSimulatedMemberState()
     useAuthStore.getState().clearSession()
     useLoanStore.getState().resetLoans()
   })
 
-  it('shows loading state and handles fetch error with retry', async () => {
+  it('renders live Overview metrics and supports keyboard tab navigation', async () => {
     const user = userEvent.setup()
-    const fetchSpy = vi
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce({ ok: false, status: 500 } as Response)
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => initialBooks,
-      } as Response)
-
-    renderAdminDashboard()
-
-    expect(screen.getByRole('status')).toHaveTextContent('Loading catalog inventory...')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Failed to load books (500)')
-
-    await user.click(screen.getByRole('button', { name: 'Try again' }))
-
-    expect(fetchSpy).toHaveBeenCalledTimes(2)
-    expect(await screen.findByRole('link', { name: 'Atomic Habits' })).toBeInTheDocument()
-  })
-
-  it('renders inventory with effective available copies accounting for active loans', async () => {
-    mockFetchWithInitialBooks()
+    mockFetchByResource()
     useLoanStore.setState({
       loans: [
         {
@@ -126,17 +146,77 @@ describe('AdminDashboardPage', () => {
 
     renderAdminDashboard()
 
+    const overviewTab = screen.getByRole('tab', { name: 'Overview' })
+    expect(overviewTab).toHaveAttribute('aria-selected', 'true')
+    expect(await screen.findByText('2 available to borrow')).toBeInTheDocument()
+    expect(screen.getByText('1 loan this session')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Loans by genre' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Quick actions' })).not.toBeInTheDocument()
+
+    await user.click(overviewTab)
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('tab', { name: 'Catalog' })).toHaveAttribute('aria-selected', 'true')
+    expect(await screen.findByRole('link', { name: 'Atomic Habits' })).toBeInTheDocument()
+
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('tab', { name: 'Members' })).toHaveAttribute('aria-selected', 'true')
+    expect(await screen.findByRole('heading', { name: 'Members' })).toBeInTheDocument()
+  })
+
+  it('shows Catalog loading state and handles fetch error with retry', async () => {
+    const user = userEvent.setup()
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+      if (url.includes('members.json')) {
+        return { ok: true, json: async () => initialMembers } as Response
+      }
+      if (fetchSpy.mock.calls.filter(([arg]) => String(arg).includes('books.json')).length === 1) {
+        return { ok: false, status: 500 } as Response
+      }
+      return { ok: true, json: async () => initialBooks } as Response
+    })
+
+    renderAdminDashboard('/admin/dashboard?tab=catalog')
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading books…')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Failed to load books (500)')
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('link', { name: 'Atomic Habits' })).toBeInTheDocument()
+  })
+
+  it('renders inventory with effective available copies accounting for active loans', async () => {
+    mockFetchByResource()
+    useLoanStore.setState({
+      loans: [
+        {
+          id: 'LN-1',
+          bookId: 'BK-001',
+          userId: 'USR-1',
+          bookTitle: 'Atomic Habits',
+          bookAuthor: 'James Clear',
+          bookGenre: 'Self-help',
+          borrowedAt: '2026-11-10T12:00:00.000Z',
+          dueDate: '2026-11-24T12:00:00.000Z',
+          status: 'active',
+        },
+      ],
+    })
+
+    renderAdminDashboard('/admin/dashboard?tab=catalog')
+
     const inventory = await screen.findByRole('list', { name: 'Book catalog inventory' })
     expect(within(inventory).getByText('2 / 5')).toBeInTheDocument()
     expect(within(inventory).getByText('0 / 4')).toBeInTheDocument()
-    expect(screen.getByText(/temporary and reset when you reload the page/i)).toBeInTheDocument()
+    expect(screen.getByText(/edits reset when you reload the page/i)).toBeInTheDocument()
   })
 
   it('validates create book form fields and creates a new book immediately', async () => {
     const user = userEvent.setup()
-    mockFetchWithInitialBooks()
+    mockFetchByResource()
 
-    renderAdminDashboard()
+    renderAdminDashboard('/admin/dashboard?tab=catalog')
     await screen.findByRole('link', { name: 'Atomic Habits' })
 
     await user.click(screen.getByRole('button', { name: '+ Add book' }))
@@ -155,7 +235,7 @@ describe('AdminDashboardPage', () => {
     await user.tab()
     expect(screen.getByText('Available copies cannot exceed total copies.')).toBeInTheDocument()
 
-    const isbnInput = screen.getByLabelText(/isbn/i)
+    const isbnInput = screen.getByLabelText(/^isbn/i)
     await user.type(isbnInput, 'bad-isbn')
     await user.tab()
     expect(screen.getByText('Enter a valid 10- or 13-digit ISBN.')).toBeInTheDocument()
@@ -168,8 +248,8 @@ describe('AdminDashboardPage', () => {
     await user.type(screen.getByLabelText(/total copies/i), '4')
     await user.clear(availableInput)
     await user.type(availableInput, '3')
-    await user.clear(screen.getByLabelText(/rating/i))
-    await user.type(screen.getByLabelText(/rating/i), '4.9')
+    await user.clear(screen.getByLabelText(/^rating/i))
+    await user.type(screen.getByLabelText(/^rating/i), '4.9')
     await user.clear(isbnInput)
     await user.type(isbnInput, '978-0593135204')
     await user.type(
@@ -188,9 +268,9 @@ describe('AdminDashboardPage', () => {
 
   it('pre-populates edit form, preserves book ID, validates updates, and updates immediately', async () => {
     const user = userEvent.setup()
-    mockFetchWithInitialBooks()
+    mockFetchByResource()
 
-    renderAdminDashboard()
+    renderAdminDashboard('/admin/dashboard?tab=catalog')
     await screen.findByRole('link', { name: 'Atomic Habits' })
 
     await user.click(screen.getByRole('button', { name: 'Edit Atomic Habits' }))
@@ -215,12 +295,12 @@ describe('AdminDashboardPage', () => {
 
   it('displays submission error feedback when update fails', async () => {
     const user = userEvent.setup()
-    mockFetchWithInitialBooks()
+    mockFetchByResource()
     vi.spyOn(bookService, 'updateBook').mockRejectedValueOnce(
       new Error('Update service unavailable'),
     )
 
-    renderAdminDashboard()
+    renderAdminDashboard('/admin/dashboard?tab=catalog')
     await screen.findByRole('link', { name: 'Atomic Habits' })
 
     await user.click(screen.getByRole('button', { name: 'Edit Atomic Habits' }))
@@ -233,7 +313,7 @@ describe('AdminDashboardPage', () => {
 
   it('requires confirmation dialog to delete a book and handles deletion errors', async () => {
     const user = userEvent.setup()
-    mockFetchWithInitialBooks()
+    mockFetchByResource()
     useLoanStore.setState({
       loans: [
         {
@@ -250,17 +330,15 @@ describe('AdminDashboardPage', () => {
       ],
     })
 
-    renderAdminDashboard()
+    renderAdminDashboard('/admin/dashboard?tab=catalog')
     await screen.findByRole('link', { name: 'Atomic Habits' })
 
-    // Cancel keeps the book
     await user.click(screen.getByRole('button', { name: 'Delete The Alchemist' }))
     const cancelDialog = screen.getByRole('dialog', { name: 'Remove book from catalog?' })
     await user.click(within(cancelDialog).getByRole('button', { name: 'Cancel' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'The Alchemist' })).toBeInTheDocument()
 
-    // Active loan blocks deleting Atomic Habits and shows error inside dialog
     await user.click(screen.getByRole('button', { name: 'Delete Atomic Habits' }))
     const blockedDialog = screen.getByRole('dialog', { name: 'Remove book from catalog?' })
     await user.click(within(blockedDialog).getByRole('button', { name: 'Delete book' }))
@@ -269,12 +347,151 @@ describe('AdminDashboardPage', () => {
     )
     await user.click(within(blockedDialog).getByRole('button', { name: 'Cancel' }))
 
-    // Confirming delete on The Alchemist removes it immediately
     await user.click(screen.getByRole('button', { name: 'Delete The Alchemist' }))
     const confirmDialog = screen.getByRole('dialog', { name: 'Remove book from catalog?' })
     await user.click(within(confirmDialog).getByRole('button', { name: 'Delete book' }))
 
     expect(await screen.findByText('Book removed from catalog.')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'The Alchemist' })).not.toBeInTheDocument()
+  })
+
+  it('tracks seeded, newly registered, and signed-in members with search and status filtering', async () => {
+    const user = userEvent.setup()
+    mockFetchByResource()
+    memberService.registerMemberRecord(
+      { id: 'USR-200', name: 'Samira Chen', email: 'samira@booktrail.org', role: 'member' },
+      '2026-12-26T10:00:00.000Z',
+    )
+    useLoanStore.setState({
+      loans: [
+        {
+          id: 'LN-1',
+          bookId: 'BK-001',
+          userId: 'USR-1',
+          bookTitle: 'Atomic Habits',
+          bookAuthor: 'James Clear',
+          bookGenre: 'Self-help',
+          borrowedAt: '2026-11-10T12:00:00.000Z',
+          dueDate: '2026-11-24T12:00:00.000Z',
+          status: 'active',
+        },
+      ],
+    })
+
+    renderAdminDashboard('/admin/dashboard?tab=members')
+
+    const memberList = await screen.findByRole('list', { name: 'Library members' })
+    expect(within(memberList).getByText('Samira Chen')).toBeInTheDocument()
+    expect(within(memberList).getByText('Signed in')).toBeInTheDocument()
+    expect(within(memberList).getByText('1 / 3')).toBeInTheDocument()
+    expect(within(memberList).getByText(/1 sign-in/)).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('Search members by name, email, or ID'), 'ravindu')
+    expect(within(memberList).getByText('Ravindu Bandara')).toBeInTheDocument()
+    expect(within(memberList).queryByText('Samira Chen')).not.toBeInTheDocument()
+
+    await user.clear(screen.getByLabelText('Search members by name, email, or ID'))
+    await user.selectOptions(screen.getByLabelText('Filter members by status'), 'inactive')
+    expect(within(memberList).getByText('Ravindu Bandara')).toBeInTheDocument()
+    expect(within(memberList).queryByText('Samira Chen')).not.toBeInTheDocument()
+
+    await user.selectOptions(screen.getByLabelText('Filter members by status'), 'all')
+    await user.selectOptions(screen.getByLabelText('Filter members by role'), 'admin')
+    expect(within(memberList).getByText('Jordan Patel')).toBeInTheDocument()
+    expect(within(memberList).queryByText('Ravindu Bandara')).not.toBeInTheDocument()
+
+    await user.selectOptions(screen.getByLabelText('Filter members by role'), 'all')
+    await user.selectOptions(screen.getByLabelText('Filter members by session'), 'signed-in')
+    expect(within(memberList).getByText('Jordan Patel')).toBeInTheDocument()
+    expect(within(memberList).queryByText('Samira Chen')).not.toBeInTheDocument()
+  })
+
+  it('filters Catalog books by search, genre, effective availability, and rating without genre chips', async () => {
+    const user = userEvent.setup()
+    mockFetchByResource([
+      ...initialBooks,
+      {
+        id: 'BK-003',
+        title: 'Quick Notes',
+        author: 'Sam Lee',
+        genre: 'History',
+        description: 'Short historical essays.',
+        publishedYear: 2020,
+        totalCopies: 2,
+        availableCopies: 1,
+        rating: 3.7,
+      },
+    ])
+    useLoanStore.setState({
+      loans: [
+        {
+          id: 'LN-1',
+          bookId: 'BK-003',
+          userId: 'USR-1',
+          bookTitle: 'Quick Notes',
+          bookAuthor: 'Sam Lee',
+          bookGenre: 'History',
+          borrowedAt: '2026-11-10T12:00:00.000Z',
+          dueDate: '2026-11-24T12:00:00.000Z',
+          status: 'active',
+        },
+      ],
+    })
+
+    renderAdminDashboard('/admin/dashboard?tab=catalog')
+
+    const inventory = await screen.findByRole('list', { name: 'Book catalog inventory' })
+    expect(within(inventory).getByRole('link', { name: 'Atomic Habits' })).toBeInTheDocument()
+    expect(within(inventory).getByRole('link', { name: 'Quick Notes' })).toBeInTheDocument()
+
+    expect(
+      screen.queryByRole('group', { name: 'Catalog genre quick filters' }),
+    ).not.toBeInTheDocument()
+
+    await user.selectOptions(screen.getByLabelText('Filter catalog by genre'), 'Fiction')
+    expect(within(inventory).getByRole('link', { name: 'The Alchemist' })).toBeInTheDocument()
+    expect(within(inventory).queryByRole('link', { name: 'Atomic Habits' })).not.toBeInTheDocument()
+
+    await user.selectOptions(screen.getByLabelText('Filter catalog by genre'), 'All')
+
+    // Availability uses effective copies (Quick Notes has 1 base copy minus 1 active loan = 0)
+    await user.selectOptions(screen.getByLabelText('Filter catalog by availability'), 'on-loan')
+    expect(within(inventory).getByRole('link', { name: 'The Alchemist' })).toBeInTheDocument()
+    expect(within(inventory).getByRole('link', { name: 'Quick Notes' })).toBeInTheDocument()
+    expect(within(inventory).queryByRole('link', { name: 'Atomic Habits' })).not.toBeInTheDocument()
+
+    await user.selectOptions(screen.getByLabelText('Filter catalog by availability'), 'all')
+    await user.selectOptions(screen.getByLabelText('Filter catalog by rating'), 'below-4.0')
+    expect(within(inventory).getByRole('link', { name: 'Quick Notes' })).toBeInTheDocument()
+    expect(within(inventory).queryByRole('link', { name: 'Atomic Habits' })).not.toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('Search catalog books by title, author, or ISBN'), 'zzzz')
+    expect(screen.getByText('No matching books')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(await screen.findByRole('link', { name: 'Atomic Habits' })).toBeInTheDocument()
+  })
+
+  it('shows Members loading error with retry', async () => {
+    const user = userEvent.setup()
+    let memberAttempts = 0
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+      if (url.includes('members.json')) {
+        memberAttempts += 1
+        if (memberAttempts === 1) {
+          return { ok: false, status: 503 } as Response
+        }
+        return { ok: true, json: async () => initialMembers } as Response
+      }
+      return { ok: true, json: async () => initialBooks } as Response
+    })
+
+    renderAdminDashboard('/admin/dashboard?tab=members')
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading members…')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Failed to load members (503)')
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByRole('list', { name: 'Library members' })).toBeInTheDocument()
   })
 })
