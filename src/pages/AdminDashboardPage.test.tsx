@@ -40,16 +40,16 @@ const initialBooks: Book[] = [
 const initialMembers: Member[] = [
   {
     id: 'ADM-1',
-    name: 'Jordan Patel',
-    email: 'librarian@booktrail.org',
+    name: 'Kamal Dassanayake',
+    email: 'kamal24@gmail.com',
     role: 'admin',
     joinedAt: '2026-01-10T09:00:00.000Z',
     status: 'active',
   },
   {
     id: 'USR-1',
-    name: 'Alex Rivera',
-    email: 'alex@booktrail.org',
+    name: 'Dilruk Jayasinghe',
+    email: 'dilruk@gmail.com',
     role: 'member',
     joinedAt: '2026-03-14T10:30:00.000Z',
     status: 'active',
@@ -66,7 +66,12 @@ const initialMembers: Member[] = [
 
 const signInAdmin = () => {
   useAuthStore.getState().setSession({
-    user: { id: 'ADM-1', name: 'Jordan Patel', email: 'librarian@booktrail.org', role: 'admin' },
+    user: {
+      id: 'ADM-1',
+      name: 'Kamal Dassanayake',
+      email: 'kamal24@gmail.com',
+      role: 'admin',
+    },
     token: 'bt-sim-admin-test',
   })
 }
@@ -397,12 +402,12 @@ describe('AdminDashboardPage', () => {
 
     await user.selectOptions(screen.getByLabelText('Filter members by status'), 'all')
     await user.selectOptions(screen.getByLabelText('Filter members by role'), 'admin')
-    expect(within(memberList).getByText('Jordan Patel')).toBeInTheDocument()
+    expect(within(memberList).getByText('Kamal Dassanayake')).toBeInTheDocument()
     expect(within(memberList).queryByText('Ravindu Bandara')).not.toBeInTheDocument()
 
     await user.selectOptions(screen.getByLabelText('Filter members by role'), 'all')
     await user.selectOptions(screen.getByLabelText('Filter members by session'), 'signed-in')
-    expect(within(memberList).getByText('Jordan Patel')).toBeInTheDocument()
+    expect(within(memberList).getByText('Kamal Dassanayake')).toBeInTheDocument()
     expect(within(memberList).queryByText('Samira Chen')).not.toBeInTheDocument()
   })
 

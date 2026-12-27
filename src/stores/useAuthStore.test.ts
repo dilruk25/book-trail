@@ -31,11 +31,11 @@ describe('useAuthStore', () => {
     expect(useAuthStore.getState().token).toBeNull()
 
     useAuthStore.getState().setSession({
-      user: { id: 'USR-1', name: 'Alex Rivera', email: 'alex@booktrail.org', role: 'member' },
+      user: { id: 'USR-1', name: 'Dilruk Jayasinghe', email: 'dilruk@gmail.com', role: 'member' },
       token: 'bt-sim-member-test',
     })
 
-    expect(useAuthStore.getState().user?.email).toBe('alex@booktrail.org')
+    expect(useAuthStore.getState().user?.email).toBe('dilruk@gmail.com')
     expect(useAuthStore.getState().token).toBe('bt-sim-member-test')
 
     useAuthStore.getState().clearSession()
@@ -51,7 +51,7 @@ describe('useAuthStore', () => {
 
     await act(async () => {
       await result.current.login({
-        email: 'alex@booktrail.org',
+        email: 'dilruk@gmail.com',
         password: 'Reader123!',
       })
     })
@@ -63,7 +63,7 @@ describe('useAuthStore', () => {
     await act(async () => {
       await expect(
         result.current.login({
-          email: 'alex@booktrail.org',
+          email: 'dilruk@gmail.com',
           password: 'WrongPassword!',
         }),
       ).rejects.toThrow('Invalid email or password')

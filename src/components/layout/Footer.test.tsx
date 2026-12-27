@@ -126,7 +126,7 @@ describe('Footer', () => {
     guestRender.unmount()
 
     useAuthStore.getState().setSession({
-      user: { id: 'USR-1', name: 'Alex Rivera', email: 'alex@booktrail.org', role: 'member' },
+      user: { id: 'USR-1', name: 'Dilruk Jayasinghe', email: 'dilruk@gmail.com', role: 'member' },
       token: 'bt-sim-member-test',
     })
     renderFooter()
@@ -139,7 +139,12 @@ describe('Footer', () => {
 
   it('shows Admin dashboard tab links and hides reader sign-up links for admins', () => {
     useAuthStore.getState().setSession({
-      user: { id: 'ADM-1', name: 'Jordan Patel', email: 'librarian@booktrail.org', role: 'admin' },
+      user: {
+        id: 'ADM-1',
+        name: 'Kamal Dassanayake',
+        email: 'kamal24@gmail.com',
+        role: 'admin',
+      },
       token: 'bt-sim-admin-test',
     })
 

@@ -20,7 +20,7 @@ const renderMyLoansPage = () =>
 describe('MyLoansPage', () => {
   beforeEach(() => {
     useAuthStore.getState().setSession({
-      user: { id: 'USR-1', name: 'Alex Rivera', email: 'alex@booktrail.org', role: 'member' },
+      user: { id: 'USR-1', name: 'Dilruk Jayasinghe', email: 'dilruk@gmail.com', role: 'member' },
       token: 'bt-sim-member-test',
     })
     useLoanStore.getState().resetLoans()
@@ -35,7 +35,7 @@ describe('MyLoansPage', () => {
     const { container } = renderMyLoansPage()
 
     expect(screen.getByRole('heading', { name: 'My loans' })).toBeInTheDocument()
-    expect(screen.getByText('Alex Rivera · 0 of 3 active loans')).toBeInTheDocument()
+    expect(screen.getByText('Dilruk Jayasinghe · 0 of 3 active loans')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'No active loans' })).toBeInTheDocument()
     expect(screen.queryByText('⌕')).not.toBeInTheDocument()
     expect(container.querySelector('svg[aria-hidden="true"]')).toBeInTheDocument()
@@ -62,7 +62,7 @@ describe('MyLoansPage', () => {
 
     renderMyLoansPage()
 
-    expect(screen.getByText('Alex Rivera · 1 of 3 active loan')).toBeInTheDocument()
+    expect(screen.getByText('Dilruk Jayasinghe · 1 of 3 active loan')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Atomic Habits' })).toHaveAttribute(
       'href',
       '/books/BK-001',

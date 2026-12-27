@@ -15,16 +15,17 @@ import {
 const seedMembers: Member[] = [
   {
     id: 'ADM-1',
-    name: 'Jordan Patel',
-    email: 'librarian@booktrail.org',
+    name: 'Kamal Dassanayake',
+    email: 'kamal24@gmail.com',
+    username: 'kamaldassanayake24',
     role: 'admin',
     joinedAt: '2026-01-10T09:00:00.000Z',
     status: 'active',
   },
   {
     id: 'USR-1',
-    name: 'Alex Rivera',
-    email: 'alex@booktrail.org',
+    name: 'Dilruk Jayasinghe',
+    email: 'dilruk@gmail.com',
     role: 'member',
     joinedAt: '2026-03-14T10:30:00.000Z',
     status: 'active',
@@ -106,11 +107,11 @@ describe('memberService', () => {
     } as Response)
 
     recordMemberLogin(
-      { id: 'USR-1', name: 'Alex Rivera', email: 'alex@booktrail.org', role: 'member' },
+      { id: 'USR-1', name: 'Dilruk Jayasinghe', email: 'dilruk@gmail.com', role: 'member' },
       '2026-12-20T10:00:00.000Z',
     )
     recordMemberLogin(
-      { id: 'USR-1', name: 'Alex Rivera', email: 'alex@booktrail.org', role: 'member' },
+      { id: 'USR-1', name: 'Dilruk Jayasinghe', email: 'dilruk@gmail.com', role: 'member' },
       '2026-12-21T10:00:00.000Z',
     )
     registerMemberRecord(
@@ -163,8 +164,13 @@ describe('memberService', () => {
     const base = { searchQuery: '', status: 'all', role: 'all', session: 'all' } as const
 
     expect(
-      filterMembers(members, { ...base, searchQuery: 'alex' }, 'ADM-1').map((m) => m.id),
+      filterMembers(members, { ...base, searchQuery: 'dilruk' }, 'ADM-1').map((m) => m.id),
     ).toEqual(['USR-1'])
+    expect(
+      filterMembers(members, { ...base, searchQuery: 'kamaldassanayake24' }, 'ADM-1').map(
+        (m) => m.id,
+      ),
+    ).toEqual(['ADM-1'])
     expect(
       filterMembers(members, { ...base, searchQuery: 'USR-104' }, 'ADM-1').map((m) => m.id),
     ).toEqual(['USR-104'])
@@ -207,6 +213,6 @@ describe('memberService', () => {
     )
 
     expect(activity.map((item) => item.kind)).toEqual(['login', 'loan', 'member'])
-    expect(activity[1].detail).toBe('Alex Rivera · Atomic Habits')
+    expect(activity[1].detail).toBe('Dilruk Jayasinghe · Atomic Habits')
   })
 })
