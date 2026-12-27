@@ -149,17 +149,17 @@ describe('App routing', () => {
     expect(await screen.findByRole('heading', { name: 'Welcome back.' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Dashboard' })).not.toBeInTheDocument()
 
-    await user.type(screen.getByLabelText(/email address/i), 'librarian@booktrail.org')
+    await user.type(screen.getByLabelText(/email address/i), 'kamal24@gmail.com')
     await user.type(screen.getByLabelText(/^password/i), 'Admin123!')
     await user.click(screen.getByRole('button', { name: 'Log in' }))
 
     expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
-    expect(within(screen.getByRole('main')).getByText(/Jordan Patel/)).toBeInTheDocument()
+    expect(within(screen.getByRole('main')).getByText(/Kamal Dassanayake/)).toBeInTheDocument()
   })
 
   it('blocks non-admin members from accessing /admin/dashboard', async () => {
     useAuthStore.getState().setSession({
-      user: { id: 'USR-1', name: 'Alex Rivera', email: 'alex@booktrail.org', role: 'member' },
+      user: { id: 'USR-1', name: 'Dilruk Jayasinghe', email: 'dilruk@gmail.com', role: 'member' },
       token: 'bt-sim-member-test',
     })
 
@@ -173,7 +173,7 @@ describe('App routing', () => {
 
   it('redirects already-authenticated users away from /login and /register', async () => {
     useAuthStore.getState().setSession({
-      user: { id: 'USR-1', name: 'Alex Rivera', email: 'alex@booktrail.org', role: 'member' },
+      user: { id: 'USR-1', name: 'Dilruk Jayasinghe', email: 'dilruk@gmail.com', role: 'member' },
       token: 'bt-sim-member-test',
     })
 
@@ -196,7 +196,7 @@ describe('App routing', () => {
 
     act(() => {
       useAuthStore.getState().setSession({
-        user: { id: 'USR-1', name: 'Alex Rivera', email: 'alex@booktrail.org', role: 'member' },
+        user: { id: 'USR-1', name: 'Dilruk Jayasinghe', email: 'dilruk@gmail.com', role: 'member' },
         token: 'bt-sim-member-test',
       })
     })
@@ -223,7 +223,7 @@ describe('App routing', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
 
     await user.click(screen.getByRole('link', { name: 'Log in' }))
-    await user.type(screen.getByLabelText(/email address/i), 'alex@booktrail.org')
+    await user.type(screen.getByLabelText(/email address/i), 'dilruk@gmail.com')
     await user.type(screen.getByLabelText(/^password/i), 'Reader123!')
     await user.click(screen.getByRole('button', { name: 'Log in' }))
 
@@ -232,14 +232,14 @@ describe('App routing', () => {
     })
 
     expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
-    expect(screen.getByText('Alex Rivera')).toBeInTheDocument()
+    expect(screen.getByText('Dilruk Jayasinghe')).toBeInTheDocument()
     const mainNav = screen.getByRole('navigation', { name: 'Main navigation' })
     expect(within(mainNav).queryByRole('link', { name: 'Dashboard' })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Toggle navigation menu' }))
     const mobileMenu = document.getElementById('mobile-nav-menu')
     expect(mobileMenu).not.toBeNull()
-    expect(within(mobileMenu!).getByText('alex@booktrail.org')).toBeInTheDocument()
+    expect(within(mobileMenu!).getByText('dilruk@gmail.com')).toBeInTheDocument()
     expect(within(mobileMenu!).getByRole('button', { name: 'Log out' })).toBeInTheDocument()
 
     await user.click(within(mobileMenu!).getByRole('button', { name: 'Log out' }))
@@ -282,7 +282,7 @@ describe('App routing', () => {
 
     expect(await screen.findByRole('heading', { name: 'Welcome back.' })).toBeInTheDocument()
 
-    await user.type(screen.getByLabelText(/email address/i), 'alex@booktrail.org')
+    await user.type(screen.getByLabelText(/email address/i), 'dilruk@gmail.com')
     await user.type(screen.getByLabelText(/^password/i), 'Reader123!')
     await user.click(screen.getByRole('button', { name: 'Log in' }))
 
@@ -296,7 +296,12 @@ describe('App routing', () => {
   it('shows Dashboard link second after Home for admins and redirects away from /admin/dashboard on logout', async () => {
     const user = userEvent.setup()
     useAuthStore.getState().setSession({
-      user: { id: 'ADM-1', name: 'Jordan Patel', email: 'librarian@booktrail.org', role: 'admin' },
+      user: {
+        id: 'ADM-1',
+        name: 'Kamal Dassanayake',
+        email: 'kamal24@gmail.com',
+        role: 'admin',
+      },
       token: 'bt-sim-admin-test',
     })
 
@@ -344,8 +349,8 @@ describe('App routing', () => {
           json: async () => [
             {
               id: 'ADM-1',
-              name: 'Jordan Patel',
-              email: 'librarian@booktrail.org',
+              name: 'Kamal Dassanayake',
+              email: 'kamal24@gmail.com',
               role: 'admin',
               joinedAt: '2026-01-10T09:00:00.000Z',
               status: 'active',
@@ -372,7 +377,12 @@ describe('App routing', () => {
     })
 
     useAuthStore.getState().setSession({
-      user: { id: 'ADM-1', name: 'Jordan Patel', email: 'librarian@booktrail.org', role: 'admin' },
+      user: {
+        id: 'ADM-1',
+        name: 'Kamal Dassanayake',
+        email: 'kamal24@gmail.com',
+        role: 'admin',
+      },
       token: 'bt-sim-admin-test',
     })
 
@@ -467,7 +477,7 @@ describe('App routing', () => {
 
     expect(await screen.findByRole('heading', { name: 'Welcome back.' })).toBeInTheDocument()
 
-    await user.type(screen.getByLabelText(/email address/i), 'alex@booktrail.org')
+    await user.type(screen.getByLabelText(/email address/i), 'dilruk@gmail.com')
     await user.type(screen.getByLabelText(/^password/i), 'Reader123!')
     await user.click(screen.getByRole('button', { name: 'Log in' }))
 

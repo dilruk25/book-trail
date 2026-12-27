@@ -50,7 +50,7 @@ describe('LoginPage', () => {
     expect(screen.getByText('Enter a valid email address.')).toBeInTheDocument()
 
     await user.clear(emailInput)
-    await user.type(emailInput, 'alex@booktrail.org')
+    await user.type(emailInput, 'dilruk@gmail.com')
     expect(screen.queryByText('Enter a valid email address.')).not.toBeInTheDocument()
 
     await user.click(passwordInput)
@@ -94,7 +94,7 @@ describe('LoginPage', () => {
 
     renderLoginAt()
 
-    await user.type(screen.getByLabelText(/email address/i), 'alex@booktrail.org')
+    await user.type(screen.getByLabelText(/email address/i), 'dilruk@gmail.com')
     await user.type(screen.getByLabelText(/^password/i), 'WrongPass1!')
     await user.click(screen.getByRole('button', { name: 'Log in' }))
 
@@ -117,13 +117,13 @@ describe('LoginPage', () => {
       state: { from: { pathname: '/books/BK-001', search: '' } },
     })
 
-    await user.type(screen.getByLabelText(/email address/i), 'alex@booktrail.org')
+    await user.type(screen.getByLabelText(/email address/i), 'dilruk@gmail.com')
     await user.type(screen.getByLabelText(/^password/i), 'Reader123!')
     await user.click(screen.getByRole('button', { name: 'Log in' }))
 
     const status = await screen.findByRole('status')
-    expect(status).toHaveTextContent('Welcome back, Alex Rivera')
-    expect(useAuthStore.getState().user?.email).toBe('alex@booktrail.org')
+    expect(status).toHaveTextContent('Welcome back, Dilruk Jayasinghe')
+    expect(useAuthStore.getState().user?.email).toBe('dilruk@gmail.com')
 
     await waitFor(() => {
       expect(screen.getByText('Book Details Destination')).toBeInTheDocument()

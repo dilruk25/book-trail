@@ -66,7 +66,7 @@ Vite will provide a local URL, usually `http://localhost:5173/`, where the appli
 
 ## Catalog JSON Structure (`public/data/books.json`)
 
-Book records are fetched from `public/data/books.json` (`20` initial entries) via `fetchBooks()` in `src/services/bookService.ts`. Each entry uses:
+Book records are fetched from `public/data/books.json` (`30` initial entries, including `10` Sri Lankan English-language titles) via `fetchBooks()` in `src/services/bookService.ts`. Each entry uses:
 
 - `id` (`string`): Catalog identifier (e.g. `"BK-001"`).
 - `title`, `author`, `genre`, `description` (`string`): Core book details.
@@ -78,6 +78,7 @@ Book records are fetched from `public/data/books.json` (`20` initial entries) vi
 ## Image Sources & Acknowledgements
 
 - **Book cover images:** Selected records in `public/data/books.json` load cover artwork by ISBN from the [Open Library Covers API](https://openlibrary.org/dev/docs/api/covers) (`https://covers.openlibrary.org/b/isbn/{ISBN}-L.jpg?default=false`). Missing or unavailable covers fall back automatically to BookTrail's typographic cover component.
+- **Bibliographic metadata:** Sri Lankan catalog entries (`BK-021`–`BK-030`) were cross-checked against Open Library, the National Library of Sri Lanka (`natlib.lk`), and local publisher/bookseller listings with original short descriptions.
 - **Original UI assets:** Icons and hero artwork in `src/assets/` are project SVG assets created for this application.
 
 ## Testing
@@ -109,7 +110,7 @@ Tests use **Vitest** (`vitest.config.ts` with `jsdom` environment, `src/test/set
 
 BookTrail uses **simulated client-side authentication** (`src/services/authService.ts` and `src/stores/useAuthStore.ts`) for coursework demonstration:
 
-- **Demo accounts**: Member (`alex@booktrail.org` / `Reader123!`) and Admin (`librarian@booktrail.org` / `Admin123!`), plus in-memory member registration.
+- **Demo accounts**: Member (`dilruk@gmail.com` / `Reader123!`) and Admin (`kamal24@gmail.com` / `Admin123!`), plus in-memory member registration.
 - **Token storage decision**: The active `AuthSession` (`user` and simulated `bt-sim-*` token) is kept strictly in Zustand memory rather than `localStorage` or `sessionStorage`, and passwords are never persisted in browser storage.
 - **Client-side / XSS limitations**: Because there is no backend server, credential validation, simulated tokens, and client-side role checks (`member` vs `admin`) run in the browser and can be inspected or bypassed in DevTools, and would be exposed to XSS if real secrets existed. Production systems must issue `HttpOnly`, `Secure`, `SameSite` session cookies and enforce authentication and authorization on the server.
 

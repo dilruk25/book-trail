@@ -206,7 +206,7 @@ describe('HomePage', () => {
 
     useThemeStore.getState().setTheme('dark')
     useAuthStore.getState().setSession({
-      user: { id: 'USR-1', name: 'Alex Rivera', email: 'alex@booktrail.org', role: 'member' },
+      user: { id: 'USR-1', name: 'Dilruk Jayasinghe', email: 'dilruk@gmail.com', role: 'member' },
       token: 'bt-sim-member-test',
     })
 

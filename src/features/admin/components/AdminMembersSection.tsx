@@ -198,6 +198,7 @@ const AdminMembersSection = ({
                       {member.name}
                     </h3>
                     <p className="mt-[2px] truncate text-[13px] text-[var(--color-muted)]">
+                      {member.username ? `@${member.username} · ` : ''}
                       {member.email} · {member.id}
                     </p>
                   </div>

@@ -83,7 +83,7 @@ const RegisterForm = () => {
           name="name"
           autoComplete="name"
           required
-          placeholder="Alex Rivera"
+          placeholder="Kasun Liyanage"
           value={name}
           disabled={isFormLocked}
           error={nameError}
@@ -102,7 +102,7 @@ const RegisterForm = () => {
           name="email"
           autoComplete="email"
           required
-          placeholder="you@booktrail.org"
+          placeholder="name@example.com"
           value={email}
           disabled={isFormLocked}
           error={emailError}

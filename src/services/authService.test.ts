@@ -22,11 +22,11 @@ describe('authService', () => {
   it('validates full name, email format, password length, and password confirmation', () => {
     expect(validateFullName('   ')).toBe('Full name is required.')
     expect(validateFullName('A')).toBe(`Full name must be at least ${MIN_NAME_LENGTH} characters.`)
-    expect(validateFullName('Alex Rivera')).toBeUndefined()
+    expect(validateFullName('Dilruk Jayasinghe')).toBeUndefined()
 
     expect(validateEmail('')).toBe('Email address is required.')
     expect(validateEmail('not-an-email')).toBe('Enter a valid email address.')
-    expect(validateEmail('alex@booktrail.org')).toBeUndefined()
+    expect(validateEmail('dilruk@gmail.com')).toBeUndefined()
 
     expect(validatePassword('')).toBe('Password is required.')
     expect(validatePassword('        ', { enforceMinLength: true })).toBe('Password is required.')
@@ -51,7 +51,7 @@ describe('authService', () => {
       },
     })
 
-    expect(validateLoginForm({ email: 'alex@booktrail.org', password: 'Reader123!' })).toEqual({
+    expect(validateLoginForm({ email: 'dilruk@gmail.com', password: 'Reader123!' })).toEqual({
       isValid: true,
       errors: {},
     })
@@ -92,26 +92,26 @@ describe('authService', () => {
 
   it('simulates member and admin login and rejects invalid credentials', async () => {
     const memberSession = await simulateLogin({
-      email: 'ALEX@booktrail.org',
+      email: 'DILRUK@gmail.com',
       password: 'Reader123!',
     })
     expect(memberSession.user).toEqual({
       id: 'USR-1',
-      name: 'Alex Rivera',
-      email: 'alex@booktrail.org',
+      name: 'Dilruk Jayasinghe',
+      email: 'dilruk@gmail.com',
       role: 'member',
     })
     expect(memberSession.token).toMatch(/^bt-sim-member-/)
 
     const adminSession = await simulateLogin({
-      email: 'librarian@booktrail.org',
+      email: 'kamal24@gmail.com',
       password: 'Admin123!',
     })
     expect(adminSession.user.role).toBe('admin')
     expect(adminSession.token).toMatch(/^bt-sim-admin-/)
 
     await expect(
-      simulateLogin({ email: 'alex@booktrail.org', password: 'WrongPassword!' }),
+      simulateLogin({ email: 'dilruk@gmail.com', password: 'WrongPassword!' }),
     ).rejects.toThrow('Invalid email or password. Please check your details and try again.')
   })
 
@@ -140,7 +140,7 @@ describe('authService', () => {
     await expect(
       simulateRegister({
         name: 'Duplicate User',
-        email: 'alex@booktrail.org',
+        email: 'dilruk@gmail.com',
         password: 'StrongPassword1!',
         confirmPassword: 'StrongPassword1!',
       }),
