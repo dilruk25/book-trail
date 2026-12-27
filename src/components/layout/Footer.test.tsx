@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useAuthStore } from '../../stores/useAuthStore.ts'
 import Footer from './Footer.tsx'
 
 const renderFooter = (initialEntry = '/') =>
@@ -12,7 +13,12 @@ const renderFooter = (initialEntry = '/') =>
   )
 
 describe('Footer', () => {
+  beforeEach(() => {
+    useAuthStore.getState().clearSession()
+  })
+
   afterEach(() => {
+    useAuthStore.getState().clearSession()
     vi.useRealTimers()
     vi.restoreAllMocks()
   })
@@ -105,5 +111,57 @@ describe('Footer', () => {
 
     const copyright = screen.getByText('© 2026 BookTrail')
     expect(copyright.parentElement).toHaveClass('text-center')
+  })
+
+  it('shows Your library links for guests and hides Become a member for signed-in members', () => {
+    const guestRender = renderFooter()
+
+    expect(screen.getByRole('heading', { name: 'Your library', level: 2 })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'My loans' })).toHaveAttribute('href', '/loans')
+    expect(screen.getByRole('link', { name: 'Become a member' })).toHaveAttribute(
+      'href',
+      '/register',
+    )
+    expect(screen.queryByRole('heading', { name: 'Admin', level: 2 })).not.toBeInTheDocument()
+    guestRender.unmount()
+
+    useAuthStore.getState().setSession({
+      user: { id: 'USR-1', name: 'Alex Rivera', email: 'alex@booktrail.org', role: 'member' },
+      token: 'bt-sim-member-test',
+    })
+    renderFooter()
+
+    expect(screen.getByRole('heading', { name: 'Your library', level: 2 })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'My loans' })).toHaveAttribute('href', '/loans')
+    expect(screen.queryByRole('link', { name: 'Become a member' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Admin', level: 2 })).not.toBeInTheDocument()
+  })
+
+  it('shows Admin dashboard tab links and hides reader sign-up links for admins', () => {
+    useAuthStore.getState().setSession({
+      user: { id: 'ADM-1', name: 'Jordan Patel', email: 'librarian@booktrail.org', role: 'admin' },
+      token: 'bt-sim-admin-test',
+    })
+
+    renderFooter()
+
+    expect(screen.getByRole('heading', { name: 'Admin', level: 2 })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute(
+      'href',
+      '/admin/dashboard',
+    )
+    expect(screen.getByRole('link', { name: 'Catalog' })).toHaveAttribute(
+      'href',
+      '/admin/dashboard?tab=catalog',
+    )
+    expect(screen.getByRole('link', { name: 'Members' })).toHaveAttribute(
+      'href',
+      '/admin/dashboard?tab=members',
+    )
+    expect(
+      screen.queryByRole('heading', { name: 'Your library', level: 2 }),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Become a member' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'My loans' })).not.toBeInTheDocument()
   })
 })
