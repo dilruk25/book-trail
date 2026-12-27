@@ -6,6 +6,7 @@ export interface Member {
   id: string
   name: string
   email: string
+  username?: string
   role: UserRole
   joinedAt: string
   status: MemberStatus

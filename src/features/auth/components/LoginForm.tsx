@@ -73,7 +73,7 @@ const LoginForm = () => {
           name="email"
           autoComplete="email"
           required
-          placeholder="you@booktrail.org"
+          placeholder="name@example.com"
           value={email}
           disabled={isFormLocked}
           error={emailError}

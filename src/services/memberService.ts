@@ -29,6 +29,9 @@ const isUserRole = (value: unknown): value is UserRole => value === 'member' || 
 const isMemberStatus = (value: unknown): value is MemberStatus =>
   value === 'active' || value === 'inactive'
 
+const isOptionalString = (value: unknown): value is string | undefined =>
+  value === undefined || typeof value === 'string'
+
 const isMemberRecord = (value: unknown): value is Member => {
   if (typeof value !== 'object' || value === null) {
     return false
@@ -40,6 +43,7 @@ const isMemberRecord = (value: unknown): value is Member => {
     typeof candidate.id === 'string' &&
     typeof candidate.name === 'string' &&
     typeof candidate.email === 'string' &&
+    isOptionalString(candidate.username) &&
     isUserRole(candidate.role) &&
     typeof candidate.joinedAt === 'string' &&
     isMemberStatus(candidate.status)
@@ -140,6 +144,7 @@ export const filterMembers = (
       normalizedQuery === '' ||
       member.name.toLowerCase().includes(normalizedQuery) ||
       member.email.toLowerCase().includes(normalizedQuery) ||
+      (member.username?.toLowerCase().includes(normalizedQuery) ?? false) ||
       member.id.toLowerCase().includes(normalizedQuery)
 
     const matchesStatus = status === 'all' || member.status === status

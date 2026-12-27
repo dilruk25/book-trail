@@ -136,8 +136,8 @@ describe('RegisterPage', () => {
 
     renderRegisterAt()
 
-    await user.type(screen.getByLabelText(/full name/i), 'Alex Clone')
-    await user.type(screen.getByLabelText(/email address/i), 'alex@booktrail.org')
+    await user.type(screen.getByLabelText(/full name/i), 'Dilruk Clone')
+    await user.type(screen.getByLabelText(/email address/i), 'dilruk@gmail.com')
     await user.type(screen.getByLabelText(/^password/i), 'ValidPass123!')
     await user.type(screen.getByLabelText(/^confirm password/i), 'ValidPass123!')
     await user.click(screen.getByRole('button', { name: 'Create account' }))
