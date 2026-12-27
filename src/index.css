@@ -86,3 +86,7 @@
 :root[data-theme='dark'] .icon-adaptive {
   filter: brightness(0) invert(0.92);
 }
+
+.scroll-target {
+  scroll-margin-top: 24px;
+}
