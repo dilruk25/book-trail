@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import { simulateLogin, simulateRegister } from '../services/authService.ts'
+import { recordMemberLogin, registerMemberRecord } from '../services/memberService.ts'
 import type { AuthSession, AuthUser, LoginCredentials, RegisterPayload } from '../types/auth.ts'
 
 interface AuthState {
@@ -39,6 +40,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ isSubmitting: true, authError: null })
     try {
       const session = await simulateLogin(credentials)
+      recordMemberLogin(session.user)
       set({
         user: session.user,
         token: session.token,
@@ -57,6 +59,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ isSubmitting: true, authError: null })
     try {
       const session = await simulateRegister(payload)
+      registerMemberRecord(session.user)
       set({
         user: session.user,
         token: session.token,

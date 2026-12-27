@@ -193,7 +193,7 @@ const AdminBookForm = ({
             disabled={isSubmitting}
             helperText={
               activeLoanCount > 0
-                ? `Catalog base count before ${activeLoanCount} active session ${activeLoanCount === 1 ? 'loan' : 'loans'}.`
+                ? `Before ${activeLoanCount} active ${activeLoanCount === 1 ? 'loan is' : 'loans are'} subtracted.`
                 : 'Must not exceed total copies.'
             }
             error={fieldError('availableCopies')}
@@ -257,7 +257,7 @@ const AdminBookForm = ({
             name="description"
             rows={3}
             required
-            placeholder="Brief summary of the book..."
+            placeholder="Short summary..."
             value={values.description}
             disabled={isSubmitting}
             aria-invalid={descriptionError ? true : undefined}

@@ -1,0 +1,82 @@
+[
+  {
+    "id": "ADM-1",
+    "name": "Jordan Patel",
+    "email": "librarian@booktrail.org",
+    "role": "admin",
+    "joinedAt": "2026-01-10T09:00:00.000Z",
+    "status": "active"
+  },
+  {
+    "id": "USR-1",
+    "name": "Alex Rivera",
+    "email": "alex@booktrail.org",
+    "role": "member",
+    "joinedAt": "2026-03-14T10:30:00.000Z",
+    "status": "active"
+  },
+  {
+    "id": "USR-101",
+    "name": "Nadeesha Silva",
+    "email": "nadeesha.silva@booktrail.org",
+    "role": "member",
+    "joinedAt": "2026-04-22T14:15:00.000Z",
+    "status": "active"
+  },
+  {
+    "id": "USR-102",
+    "name": "Kasun Fernando",
+    "email": "kasun.fernando@booktrail.org",
+    "role": "member",
+    "joinedAt": "2026-05-08T11:20:00.000Z",
+    "status": "active"
+  },
+  {
+    "id": "USR-103",
+    "name": "Tharushi Jayasinghe",
+    "email": "tharushi.j@booktrail.org",
+    "role": "member",
+    "joinedAt": "2026-06-19T16:45:00.000Z",
+    "status": "active"
+  },
+  {
+    "id": "USR-104",
+    "name": "Ravindu Bandara",
+    "email": "ravindu.bandara@booktrail.org",
+    "role": "member",
+    "joinedAt": "2026-07-03T08:50:00.000Z",
+    "status": "inactive"
+  },
+  {
+    "id": "USR-105",
+    "name": "Amaya De Silva",
+    "email": "amaya.desilva@booktrail.org",
+    "role": "member",
+    "joinedAt": "2026-08-27T13:10:00.000Z",
+    "status": "active"
+  },
+  {
+    "id": "USR-106",
+    "name": "Dinuka Wickramasinghe",
+    "email": "dinuka.w@booktrail.org",
+    "role": "member",
+    "joinedAt": "2026-09-15T17:05:00.000Z",
+    "status": "active"
+  },
+  {
+    "id": "USR-107",
+    "name": "Dilani Rajapaksa",
+    "email": "dilani.r@booktrail.org",
+    "role": "member",
+    "joinedAt": "2026-10-29T12:00:00.000Z",
+    "status": "inactive"
+  },
+  {
+    "id": "USR-108",
+    "name": "Kavindi Perera",
+    "email": "kavindi.perera@booktrail.org",
+    "role": "member",
+    "joinedAt": "2026-11-18T15:30:00.000Z",
+    "status": "active"
+  }
+]
