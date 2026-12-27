@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useLocation } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import FilterSelect, { type FilterSelectOption } from '../../../components/ui/FilterSelect.tsx'
 import SearchBox from '../../../components/ui/SearchBox.tsx'
 import type { AvailabilityFilter, BookSortOption } from '../../../types/book.ts'
@@ -43,14 +43,19 @@ const BookFiltersBar = ({
   onPageReset,
 }: BookFiltersBarProps) => {
   const location = useLocation()
+  const navigate = useNavigate()
   const searchInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     const state = location.state as { focusSearch?: boolean } | null
     if (state?.focusSearch) {
       searchInputRef.current?.focus()
+      navigate(`${location.pathname}${location.search}${location.hash}`, {
+        replace: true,
+        state: null,
+      })
     }
-  }, [location.state])
+  }, [location.hash, location.pathname, location.search, location.state, navigate])
 
   const handleSearchSubmit = () => {
     if (onPageReset) {
