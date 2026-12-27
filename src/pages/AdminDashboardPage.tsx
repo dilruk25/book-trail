@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import AdminBookForm from '../features/admin/components/AdminBookForm.tsx'
 import AdminDashboardSection, {
   type AdminActionFeedback,
+  type AdminDashboardTab,
 } from '../features/admin/components/AdminDashboardSection.tsx'
 import {
   useBooksQuery,
@@ -9,17 +11,37 @@ import {
   useDeleteBookMutation,
   useUpdateBookMutation,
 } from '../hooks/useBooksQuery.ts'
+import { useMembersQuery } from '../hooks/useMembersQuery.ts'
 import { useAuthState } from '../stores/useAuthStore.ts'
 import { useLoanState } from '../stores/useLoanStore.ts'
 import type { Book, BookInput } from '../types/book.ts'
+import type { MemberActivityRecord } from '../types/member.ts'
 
 type FormState = { mode: 'create' } | { mode: 'edit'; book: Book } | null
 
 const EMPTY_BOOKS: Book[] = []
+const EMPTY_MEMBERS: MemberActivityRecord[] = []
+
+const parseDashboardTab = (value: string | null): AdminDashboardTab => {
+  if (value === 'catalog' || value === 'members') {
+    return value
+  }
+  return 'overview'
+}
 
 const AdminDashboardPage = () => {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab = parseDashboardTab(searchParams.get('tab'))
+
   const { user } = useAuthState()
   const { data: books = EMPTY_BOOKS, isLoading, isError, error, refetch } = useBooksQuery()
+  const {
+    data: members = EMPTY_MEMBERS,
+    isLoading: isMembersLoading,
+    isError: isMembersError,
+    error: membersError,
+    refetch: refetchMembers,
+  } = useMembersQuery()
   const { loans } = useLoanState()
 
   const createBookMutation = useCreateBookMutation()
@@ -39,15 +61,21 @@ const AdminDashboardPage = () => {
       ? loans.filter((loan) => loan.bookId === formState.book.id && loan.status === 'active').length
       : 0
 
+  const handleTabChange = (tab: AdminDashboardTab) => {
+    setSearchParams(tab === 'overview' ? {} : { tab })
+  }
+
   const handleOpenCreate = () => {
     setFormError(null)
     setActionFeedback(null)
+    handleTabChange('catalog')
     setFormState({ mode: 'create' })
   }
 
   const handleOpenEdit = (book: Book) => {
     setFormError(null)
     setActionFeedback(null)
+    handleTabChange('catalog')
     setFormState({ mode: 'edit', book })
   }
 
@@ -128,22 +156,33 @@ const AdminDashboardPage = () => {
   }
 
   const errorMessage = error instanceof Error ? error.message : 'Unable to load books.'
+  const membersErrorMessage =
+    membersError instanceof Error ? membersError.message : 'Unable to load members.'
 
   return (
     <AdminDashboardSection
+      activeTab={activeTab}
       user={user}
       books={books}
+      members={members}
       loans={loans}
       isLoading={isLoading}
       isError={isError}
       errorMessage={errorMessage}
+      isMembersLoading={isMembersLoading}
+      isMembersError={isMembersError}
+      membersErrorMessage={membersErrorMessage}
       isFormOpen={formState !== null}
       actionFeedback={actionFeedback}
       bookPendingDelete={bookPendingDelete}
       isDeleting={deleteBookMutation.isPending}
       deleteError={deleteError}
+      onTabChange={handleTabChange}
       onRetry={() => {
         void refetch()
+      }}
+      onRetryMembers={() => {
+        void refetchMembers()
       }}
       onOpenCreate={handleOpenCreate}
       onOpenEdit={handleOpenEdit}

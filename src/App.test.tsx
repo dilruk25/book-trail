@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.tsx'
 import { resetSimulatedAuthAccounts } from './services/authService.ts'
 import * as bookService from './services/bookService.ts'
+import { resetSimulatedMemberState } from './services/memberService.ts'
 import { useAuthStore } from './stores/useAuthStore.ts'
 import { useBookStore } from './stores/useBookStore.ts'
 import { useLoanStore } from './stores/useLoanStore.ts'
@@ -34,6 +35,7 @@ describe('App routing', () => {
     localStorage.clear()
     resetSimulatedAuthAccounts()
     bookService.resetSimulatedBookMutations()
+    resetSimulatedMemberState()
     useAuthStore.getState().clearSession()
     useLoanStore.getState().resetLoans()
     useBookStore.getState().resetFilters()
@@ -45,6 +47,7 @@ describe('App routing', () => {
     localStorage.clear()
     resetSimulatedAuthAccounts()
     bookService.resetSimulatedBookMutations()
+    resetSimulatedMemberState()
     useAuthStore.getState().clearSession()
     useLoanStore.getState().resetLoans()
     useBookStore.getState().resetFilters()
@@ -333,22 +336,40 @@ describe('App routing', () => {
 
   it('syncs admin book create, edit, and delete immediately across /books and /books/:id', async () => {
     const user = userEvent.setup()
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
-      ok: true,
-      json: async () => [
-        {
-          id: 'BK-001',
-          title: 'Atomic Habits',
-          author: 'James Clear',
-          genre: 'Self-help',
-          description: 'A practical guide to building good habits.',
-          publishedYear: 2018,
-          totalCopies: 5,
-          availableCopies: 3,
-          rating: 4.8,
-        },
-      ],
-    } as Response)
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+      if (url.includes('members.json')) {
+        return {
+          ok: true,
+          json: async () => [
+            {
+              id: 'ADM-1',
+              name: 'Jordan Patel',
+              email: 'librarian@booktrail.org',
+              role: 'admin',
+              joinedAt: '2026-01-10T09:00:00.000Z',
+              status: 'active',
+            },
+          ],
+        } as Response
+      }
+      return {
+        ok: true,
+        json: async () => [
+          {
+            id: 'BK-001',
+            title: 'Atomic Habits',
+            author: 'James Clear',
+            genre: 'Self-help',
+            description: 'A practical guide to building good habits.',
+            publishedYear: 2018,
+            totalCopies: 5,
+            availableCopies: 3,
+            rating: 4.8,
+          },
+        ],
+      } as Response
+    })
 
     useAuthStore.getState().setSession({
       user: { id: 'ADM-1', name: 'Jordan Patel', email: 'librarian@booktrail.org', role: 'admin' },
@@ -356,6 +377,7 @@ describe('App routing', () => {
     })
 
     renderAtRoute('/admin/dashboard')
+    await user.click(screen.getByRole('tab', { name: 'Catalog' }))
     await screen.findByRole('link', { name: 'Atomic Habits' })
 
     // Create a new book
@@ -369,7 +391,7 @@ describe('App routing', () => {
     await screen.findByText('Book added to catalog.')
 
     // Verify it appears in /books and /books/BK-002
-    await user.click(screen.getByRole('link', { name: 'View public catalog' }))
+    await user.click(screen.getByRole('link', { name: 'View catalog' }))
     expect(await screen.findByRole('heading', { name: 'Piranesi' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('link', { name: /Piranesi/i }))
@@ -379,6 +401,7 @@ describe('App routing', () => {
     // Return to Dashboard, edit Piranesi, verify on /books
     const mainNav = screen.getByRole('navigation', { name: 'Main navigation' })
     await user.click(within(mainNav).getByRole('link', { name: 'Dashboard' }))
+    await user.click(screen.getByRole('tab', { name: 'Catalog' }))
     await user.click(await screen.findByRole('button', { name: 'Edit Piranesi' }))
     const titleInput = screen.getByLabelText(/^title/i)
     await user.clear(titleInput)
@@ -386,19 +409,20 @@ describe('App routing', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
     await screen.findByText('Book details updated.')
 
-    await user.click(screen.getByRole('link', { name: 'View public catalog' }))
+    await user.click(screen.getByRole('link', { name: 'View catalog' }))
     expect(
       await screen.findByRole('heading', { name: 'Piranesi (Illustrated)' }),
     ).toBeInTheDocument()
 
     // Delete it and confirm it is gone from /books
     await user.click(within(mainNav).getByRole('link', { name: 'Dashboard' }))
+    await user.click(screen.getByRole('tab', { name: 'Catalog' }))
     await user.click(await screen.findByRole('button', { name: 'Delete Piranesi (Illustrated)' }))
     const dialog = screen.getByRole('dialog', { name: 'Remove book from catalog?' })
     await user.click(within(dialog).getByRole('button', { name: 'Delete book' }))
     await screen.findByText('Book removed from catalog.')
 
-    await user.click(screen.getByRole('link', { name: 'View public catalog' }))
+    await user.click(screen.getByRole('link', { name: 'View catalog' }))
     expect(await screen.findByRole('heading', { name: 'Atomic Habits' })).toBeInTheDocument()
     expect(
       screen.queryByRole('heading', { name: 'Piranesi (Illustrated)' }),

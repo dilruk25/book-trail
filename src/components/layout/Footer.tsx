@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import bookGlyph from '../../assets/icons/book-glyph.svg'
+import { useAuthState } from '../../stores/useAuthStore.ts'
 
 const OPEN_MINUTES = 9 * 60
 const CLOSE_MINUTES = 18 * 60
@@ -15,7 +16,12 @@ const isLibraryDeskOpen = (date: Date = new Date()): boolean => {
   return minutes >= OPEN_MINUTES && minutes < CLOSE_MINUTES
 }
 
+const LINK_CLASS_NAME =
+  'inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline md:min-h-[32px]'
+
 const Footer = () => {
+  const { user, isAuthenticated } = useAuthState()
+  const isAdmin = isAuthenticated && user?.role === 'admin'
   const isOpenNow = isLibraryDeskOpen()
 
   const handleBrandClick = () => {
@@ -71,21 +77,33 @@ const Footer = () => {
 
           <div className="col-span-1 flex min-w-0 flex-col">
             <h2 className="mb-[8px] text-[12px] leading-[1.4] font-semibold tracking-[0.08em] text-[var(--color-accent)] uppercase md:mb-[14px]">
-              Your library
+              {isAdmin ? 'Admin' : 'Your library'}
             </h2>
             <div className="flex flex-col md:gap-[4px]">
-              <Link
-                to="/loans"
-                className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline md:min-h-[32px]"
-              >
-                My loans
-              </Link>
-              <Link
-                to="/register"
-                className="inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline md:min-h-[32px]"
-              >
-                Become a member
-              </Link>
+              {isAdmin ? (
+                <>
+                  <Link to="/admin/dashboard" className={LINK_CLASS_NAME}>
+                    Overview
+                  </Link>
+                  <Link to="/admin/dashboard?tab=catalog" className={LINK_CLASS_NAME}>
+                    Catalog
+                  </Link>
+                  <Link to="/admin/dashboard?tab=members" className={LINK_CLASS_NAME}>
+                    Members
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link to="/loans" className={LINK_CLASS_NAME}>
+                    My loans
+                  </Link>
+                  {!isAuthenticated && (
+                    <Link to="/register" className={LINK_CLASS_NAME}>
+                      Become a member
+                    </Link>
+                  )}
+                </>
+              )}
             </div>
           </div>
 
