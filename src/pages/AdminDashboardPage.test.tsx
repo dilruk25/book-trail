@@ -386,6 +386,8 @@ describe('AdminDashboardPage', () => {
     renderAdminDashboard('/admin/dashboard?tab=members')
 
     const memberList = await screen.findByRole('list', { name: 'Library members' })
+    // Summary count matches currentUserId (ADM-1) even though Samira also has loginCount > 0.
+    expect(screen.getByText('4 total members · 1 currently signed in')).toBeInTheDocument()
     expect(within(memberList).getByText('Samira Chen')).toBeInTheDocument()
     expect(within(memberList).getByText('Signed in')).toBeInTheDocument()
     expect(within(memberList).getByText('1 / 3')).toBeInTheDocument()

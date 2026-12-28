@@ -11,6 +11,7 @@ export interface AdminOverviewSectionProps {
   books: Book[]
   members: MemberActivityRecord[]
   loans: LoanRecord[]
+  currentUserId?: string
   effectiveAvailableTotal: number
   isBooksLoading: boolean
   isBooksError: boolean
@@ -33,6 +34,7 @@ const AdminOverviewSection = ({
   books,
   members,
   loans,
+  currentUserId,
   effectiveAvailableTotal,
   isBooksLoading,
   isBooksError,
@@ -48,7 +50,7 @@ const AdminOverviewSection = ({
   const overdueLoansCount = activeLoans.filter(
     (loan) => new Date(loan.dueDate).getTime() < nowMs,
   ).length
-  const signedInMembersCount = members.filter((member) => member.loginCount > 0).length
+  const signedInMembersCount = members.filter((member) => member.id === currentUserId).length
 
   const genreBreakdown = getGenreBreakdown(books, loans, 5)
   const hasActiveLoans = activeLoans.length > 0
@@ -121,7 +123,7 @@ const AdminOverviewSection = ({
             {isMembersLoading ? '…' : members.length}
           </p>
           <p className="text-[13px] text-[var(--color-muted)]">
-            {isMembersLoading ? 'Loading…' : `${signedInMembersCount} signed in this session`}
+            {isMembersLoading ? 'Loading…' : `${signedInMembersCount} currently signed in`}
           </p>
         </div>
 

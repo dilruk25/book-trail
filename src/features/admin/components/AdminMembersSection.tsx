@@ -92,7 +92,7 @@ const AdminMembersSection = ({
     [paginatedMembers.currentPage, paginatedMembers.totalPages],
   )
 
-  const signedInSessionCount = members.filter((member) => member.loginCount > 0).length
+  const signedInSessionCount = members.filter((member) => member.id === currentUserId).length
 
   const handleSearchChange = (value: string) => {
     setSearchQuery(value)
@@ -161,7 +161,7 @@ const AdminMembersSection = ({
             Members
           </h2>
           <p className="text-[14px] text-[var(--color-muted)]">
-            {members.length} total members · {signedInSessionCount} signed in this session
+            {members.length} total members · {signedInSessionCount} currently signed in
           </p>
         </div>
 

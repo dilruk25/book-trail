@@ -327,6 +327,7 @@ const AdminDashboardSection = ({
             books={books}
             members={members}
             loans={loans}
+            currentUserId={user?.id}
             effectiveAvailableTotal={effectiveAvailableTotal}
             isBooksLoading={isLoading}
             isBooksError={isError}
