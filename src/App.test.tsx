@@ -596,4 +596,24 @@ describe('App routing', () => {
 
     section.remove()
   })
+
+  it('resets stale catalog filters when clicking Explore books in Navbar', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue([])
+    useBookStore.getState().setSearchQuery('stale query')
+    useBookStore.getState().setSelectedGenre('Fiction')
+    useBookStore.getState().setCurrentPage(2)
+
+    renderAtRoute('/about')
+
+    const mainNav = screen.getByRole('navigation', { name: 'Main navigation' })
+    await user.click(within(mainNav).getByRole('link', { name: 'Explore books' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Find your next great read.' }),
+    ).toBeInTheDocument()
+    expect(useBookStore.getState().searchQuery).toBe('')
+    expect(useBookStore.getState().selectedGenre).toBe('All')
+    expect(useBookStore.getState().currentPage).toBe(1)
+  })
 })

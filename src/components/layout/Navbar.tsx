@@ -5,6 +5,7 @@ import menuGlyph from '../../assets/icons/menu-glyph.svg'
 import moonGlyph from '../../assets/icons/moon-glyph.svg'
 import searchGlyph from '../../assets/icons/search-glyph.svg'
 import { useAuthState } from '../../stores/useAuthStore.ts'
+import { useBookStore } from '../../stores/useBookStore.ts'
 import { useThemeStore } from '../../stores/useThemeStore.ts'
 import { getButtonClasses } from '../ui/buttonStyles.ts'
 import Dialog from '../ui/Dialog.tsx'
@@ -47,6 +48,7 @@ const Navbar = () => {
   const navigate = useNavigate()
   const theme = useThemeStore((state) => state.theme)
   const toggleTheme = useThemeStore((state) => state.toggleTheme)
+  const resetFilters = useBookStore((state) => state.resetFilters)
   const { user, isAuthenticated, clearSession } = useAuthState()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false)
@@ -84,7 +86,12 @@ const Navbar = () => {
           key={item.to}
           to={item.to}
           end={item.end}
-          onClick={onItemClick}
+          onClick={() => {
+            if (item.to === '/books') {
+              resetFilters()
+            }
+            onItemClick?.()
+          }}
           className={({ isActive }) =>
             isActive
               ? 'inline-flex min-h-[44px] items-center text-[var(--color-text)] transition hover:text-[var(--color-accent)]'
