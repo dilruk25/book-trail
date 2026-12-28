@@ -3,7 +3,7 @@ import Button from '../components/ui/Button.tsx'
 import FeaturedBooksSection from '../features/home/components/FeaturedBooksSection.tsx'
 import HeroSection from '../features/home/components/HeroSection.tsx'
 import { LOAN_PERIOD_DAYS, MAX_ACTIVE_LOANS } from '../services/loanService.ts'
-import { useAuthState } from '../stores/useAuthStore.ts'
+import { useAuthStore } from '../stores/useAuthStore.ts'
 import { useBookStore } from '../stores/useBookStore.ts'
 
 const BROWSE_GENRES = ['Fiction', 'Mystery', 'Self-help', 'History', 'Children'] as const
@@ -28,7 +28,7 @@ const BORROWING_STEPS = [
 
 const HomePage = () => {
   const navigate = useNavigate()
-  const { isAuthenticated } = useAuthState()
+  const isAuthenticated = useAuthStore((state) => Boolean(state.user && state.token))
   const setSelectedGenre = useBookStore((state) => state.setSelectedGenre)
   const resetFilters = useBookStore((state) => state.resetFilters)
 

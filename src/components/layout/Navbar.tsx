@@ -4,7 +4,7 @@ import bookGlyph from '../../assets/icons/book-glyph.svg'
 import menuGlyph from '../../assets/icons/menu-glyph.svg'
 import moonGlyph from '../../assets/icons/moon-glyph.svg'
 import searchGlyph from '../../assets/icons/search-glyph.svg'
-import { useAuthState } from '../../stores/useAuthStore.ts'
+import { useAuthStore } from '../../stores/useAuthStore.ts'
 import { useBookStore } from '../../stores/useBookStore.ts'
 import { useThemeStore } from '../../stores/useThemeStore.ts'
 import { getButtonClasses } from '../ui/buttonStyles.ts'
@@ -49,7 +49,9 @@ const Navbar = () => {
   const theme = useThemeStore((state) => state.theme)
   const toggleTheme = useThemeStore((state) => state.toggleTheme)
   const resetFilters = useBookStore((state) => state.resetFilters)
-  const { user, isAuthenticated, clearSession } = useAuthState()
+  const user = useAuthStore((state) => state.user)
+  const isAuthenticated = useAuthStore((state) => Boolean(state.user && state.token))
+  const clearSession = useAuthStore((state) => state.clearSession)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false)
 

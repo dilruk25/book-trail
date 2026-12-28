@@ -9,11 +9,11 @@ import {
   formatLoanDisplayDate,
   getActiveLoansForUser,
 } from '../services/loanService.ts'
-import { useAuthState } from '../stores/useAuthStore.ts'
+import { useAuthStore } from '../stores/useAuthStore.ts'
 import { useLoanState } from '../stores/useLoanStore.ts'
 
 const MyLoansPage = () => {
-  const { user } = useAuthState()
+  const user = useAuthStore((state) => state.user)
   const { loans, returnBook } = useLoanState()
   const [returningLoanId, setReturningLoanId] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
