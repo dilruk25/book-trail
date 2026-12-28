@@ -63,7 +63,7 @@ const FeaturedBooksSection = () => {
             onClick={resetFilters}
             className="inline-flex min-h-[44px] items-center self-start text-[14px] leading-[1.45] font-medium text-[var(--color-accent)] hover:underline md:self-auto"
           >
-            View full catalog →
+            Explore all books →
           </Link>
         </div>
 
