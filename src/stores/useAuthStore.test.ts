@@ -45,7 +45,7 @@ describe('useAuthStore', () => {
     expect(useAuthStore.getState().token).toBeNull()
   })
 
-  it('authenticates via login, stores error on failure, and exposes shallow state via useAuthState', async () => {
+  it('authenticates via login, rejects invalid credentials, and exposes shallow state via useAuthState', async () => {
     const { result } = renderHook(() => useAuthState())
 
     expect(result.current.isAuthenticated).toBe(false)
@@ -59,7 +59,6 @@ describe('useAuthStore', () => {
 
     expect(result.current.isAuthenticated).toBe(true)
     expect(result.current.user?.role).toBe('member')
-    expect(result.current.authError).toBeNull()
 
     await act(async () => {
       await expect(
@@ -69,8 +68,6 @@ describe('useAuthStore', () => {
         }),
       ).rejects.toThrow('Invalid email or password')
     })
-
-    expect(useAuthStore.getState().authError).toContain('Invalid email or password')
   })
 
   it('registers a new member and clears only auth state on clearSession without resetting theme or filters', async () => {
@@ -103,7 +100,6 @@ describe('useAuthStore', () => {
 
     expect(useAuthStore.getState().user).toBeNull()
     expect(useAuthStore.getState().token).toBeNull()
-    expect(useAuthStore.getState().authError).toBeNull()
     expect(useThemeStore.getState().theme).toBe('dark')
     expect(useBookStore.getState().searchQuery).toBe('Habits')
   })

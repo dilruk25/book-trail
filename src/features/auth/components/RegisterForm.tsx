@@ -8,10 +8,11 @@ import { useAuthRedirect } from '../hooks/useAuthRedirect.ts'
 import AuthFormShell from './AuthFormShell.tsx'
 
 const RegisterForm = () => {
-  const { isSubmitting, authError, clearAuthError, register } = useAuthState()
-  const { fromState, successMessage, isRedirecting, startRedirect } =
-    useAuthRedirect(clearAuthError)
+  const { register } = useAuthState()
+  const { fromState, successMessage, isRedirecting, startRedirect } = useAuthRedirect()
 
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [authError, setAuthError] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -22,6 +23,8 @@ const RegisterForm = () => {
     password: false,
     confirmPassword: false,
   })
+
+  const clearAuthError = () => setAuthError(null)
 
   const validation = validateRegisterForm({ name, email, password, confirmPassword })
   const nameError = touched.name ? validation.errors.name : undefined
@@ -47,14 +50,20 @@ const RegisterForm = () => {
       return
     }
 
+    setIsSubmitting(true)
+    setAuthError(null)
     try {
       const session = await register({ name, email, password, confirmPassword })
       startRedirect(
         `Welcome to BookTrail, ${session.user.name}. Your membership is ready…`,
         session.user.role,
       )
-    } catch {
-      // Error state is managed by useAuthStore and displayed via Feedback alert.
+    } catch (error) {
+      setAuthError(
+        error instanceof Error ? error.message : 'Unable to create your account. Please try again.',
+      )
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
