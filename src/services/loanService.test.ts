@@ -168,4 +168,21 @@ describe('useLoanStore concurrent borrow guard', () => {
     expect(results.filter((r) => r.status === 'rejected')).toHaveLength(1)
     expect(useLoanStore.getState().loans).toHaveLength(1)
   })
+
+  it('prevents concurrent returnBook calls from overwriting the returned timestamp', async () => {
+    useLoanStore.setState({ loans: [makeLoan({ id: 'LN-1', status: 'active' })] })
+
+    const results = await Promise.allSettled([
+      useLoanStore.getState().returnBook('LN-1'),
+      useLoanStore.getState().returnBook('LN-1'),
+    ])
+
+    const fulfilled = results.filter((r) => r.status === 'fulfilled')
+    const rejected = results.filter((r) => r.status === 'rejected')
+
+    expect(fulfilled).toHaveLength(1)
+    expect(rejected).toHaveLength(1)
+    expect(rejected[0].reason).toMatchObject({ message: 'This loan has already been returned.' })
+    expect(useLoanStore.getState().loans[0].returnedAt).toBe(fulfilled[0].value.returnedAt)
+  })
 })
