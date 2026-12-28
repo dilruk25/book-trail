@@ -1,10 +1,10 @@
 import { Link } from 'react-router'
 import { getButtonClasses } from '../components/ui/buttonStyles.ts'
 import { LOAN_PERIOD_DAYS, MAX_ACTIVE_LOANS } from '../services/loanService.ts'
-import { useAuthState } from '../stores/useAuthStore.ts'
+import { useAuthStore } from '../stores/useAuthStore.ts'
 
 const AboutPage = () => {
-  const { isAuthenticated } = useAuthState()
+  const isAuthenticated = useAuthStore((state) => Boolean(state.user && state.token))
 
   return (
     <section

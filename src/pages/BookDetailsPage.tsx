@@ -14,7 +14,7 @@ import {
   getActiveLoanForBook,
   getEffectiveAvailableCopies,
 } from '../services/loanService.ts'
-import { useAuthState } from '../stores/useAuthStore.ts'
+import { useAuthStore } from '../stores/useAuthStore.ts'
 import { useLoanState } from '../stores/useLoanStore.ts'
 
 const BookDetailsPage = () => {
@@ -24,7 +24,8 @@ const BookDetailsPage = () => {
 
   const { data: book, isLoading, isError, error, refetch } = useBookByIdQuery(normalizedId)
   const { data: allBooks } = useBooksQuery()
-  const { user, isAuthenticated } = useAuthState()
+  const user = useAuthStore((state) => state.user)
+  const isAuthenticated = useAuthStore((state) => Boolean(state.user && state.token))
   const { loans, borrowBook, returnBook } = useLoanState()
 
   const [activeDialog, setActiveDialog] = useState<BookLoanDialogMode | null>(null)

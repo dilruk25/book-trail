@@ -1,5 +1,5 @@
 import bookGlyph from '../../assets/icons/book-glyph.svg'
-import { useAuthState } from '../../stores/useAuthStore.ts'
+import { useAuthStore } from '../../stores/useAuthStore.ts'
 import { useBookStore } from '../../stores/useBookStore.ts'
 import ScrollLink from '../ui/ScrollLink.tsx'
 
@@ -33,9 +33,11 @@ const LINK_CLASS_NAME =
   'inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline md:min-h-[32px]'
 
 const Footer = () => {
-  const { user, isAuthenticated } = useAuthState()
+  const isAuthenticated = useAuthStore((state) => Boolean(state.user && state.token))
+  const isAdmin = useAuthStore((state) =>
+    Boolean(state.user && state.token && state.user.role === 'admin'),
+  )
   const resetFilters = useBookStore((state) => state.resetFilters)
-  const isAdmin = isAuthenticated && user?.role === 'admin'
   const isOpenNow = isLibraryDeskOpen()
 
   return (
