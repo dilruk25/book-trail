@@ -46,7 +46,7 @@ const BookCollectionSection = ({
     >
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[24px] px-[24px] py-[36px] md:gap-[28px] md:px-[40px] md:py-[40px] lg:px-[64px] xl:px-[96px]">
         {isLoading ? (
-          <div className="min-h-[60vh]">
+          <div className="min-h-[40vh]">
             <Feedback
               variant="loading"
               title="Loading books..."

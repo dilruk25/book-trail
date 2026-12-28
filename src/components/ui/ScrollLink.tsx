@@ -2,7 +2,7 @@ import type { MouseEvent } from 'react'
 import { Link, useLocation, useResolvedPath, type LinkProps } from 'react-router'
 import { scrollToTarget, scrollToTop } from '../../services/scrollService.ts'
 
-export type ScrollTarget = 'top' | 'none' | (string & {})
+export type ScrollTarget = string
 
 export interface ScrollLinkProps extends LinkProps {
   /** Scroll target when navigating on the current route or same pathname (`'top'`, `'none'`, or element ID). */
