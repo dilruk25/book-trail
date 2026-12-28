@@ -46,21 +46,13 @@ const HomePage = () => {
         className="w-full bg-[var(--color-background)]"
       >
         <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[20px] px-[24px] pb-[20px] md:px-[40px] lg:px-[64px] xl:px-[96px]">
-          <div className="flex flex-col gap-[10px] border-t border-[var(--color-border)] pt-[32px] sm:flex-row sm:items-center sm:justify-between">
+          <div className="border-t border-[var(--color-border)] pt-[32px]">
             <h2
               id="browse-genre-heading"
               className="font-serif text-[26px] leading-[1.25] font-normal text-[var(--color-text)] md:text-[28px]"
             >
               Browse by genre
             </h2>
-
-            <Link
-              to="/books"
-              onClick={resetFilters}
-              className="inline-flex min-h-[44px] items-center self-start text-[14px] leading-[1.45] font-medium text-[var(--color-accent)] hover:underline sm:self-auto"
-            >
-              Explore all books →
-            </Link>
           </div>
 
           <div className="grid grid-cols-1 gap-[12px] sm:grid-cols-2 lg:grid-cols-5 lg:gap-[16px]">

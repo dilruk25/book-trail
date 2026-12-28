@@ -15,7 +15,7 @@ const MyLoansPage = lazy(() => import('./pages/MyLoansPage.tsx'))
 const RegisterPage = lazy(() => import('./pages/RegisterPage.tsx'))
 
 const RouteFallback = () => (
-  <div className="mx-auto min-h-screen w-full max-w-[1440px] px-[24px] py-[36px] md:px-[40px] lg:px-[64px] xl:px-[96px]">
+  <div className="mx-auto min-h-[40vh] w-full max-w-[1440px] px-[24px] py-[36px] md:px-[40px] lg:px-[64px] xl:px-[96px]">
     <Feedback variant="loading" title="Loading page…" message="Preparing your next view." compact />
   </div>
 )
