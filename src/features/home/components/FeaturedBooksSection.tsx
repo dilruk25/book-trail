@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Link } from 'react-router'
 import BookCard from '../../../components/ui/BookCard.tsx'
 import Button from '../../../components/ui/Button.tsx'
+import { getButtonClasses } from '../../../components/ui/buttonStyles.ts'
 import Feedback from '../../../components/ui/Feedback.tsx'
 import { useBooksQuery } from '../../../hooks/useBooksQuery.ts'
 import { getEffectiveAvailableCopies } from '../../../services/loanService.ts'
@@ -97,11 +98,7 @@ const FeaturedBooksSection = () => {
             title="No featured books available yet."
             message="Visit the catalog to browse all titles on the shelf."
             action={
-              <Link
-                to="/books"
-                onClick={resetFilters}
-                className="inline-flex min-h-[48px] items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[22px] py-[13px] text-[14px] font-semibold text-[var(--color-accent)] transition hover:bg-[var(--color-tint)]/50"
-              >
+              <Link to="/books" onClick={resetFilters} className={getButtonClasses('secondary')}>
                 View full catalog
               </Link>
             }

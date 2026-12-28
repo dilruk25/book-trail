@@ -1,6 +1,7 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import Button from '../../../components/ui/Button.tsx'
+import { getButtonClasses } from '../../../components/ui/buttonStyles.ts'
 import Dialog from '../../../components/ui/Dialog.tsx'
 import Feedback from '../../../components/ui/Feedback.tsx'
 import { getEffectiveAvailableCopies } from '../../../services/loanService.ts'
@@ -137,10 +138,7 @@ const AdminDashboardSection = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-[12px]">
-          <Link
-            to="/books"
-            className="inline-flex min-h-[48px] items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[20px] py-[12px] text-[14px] leading-[1.45] font-semibold text-[var(--color-accent)] transition hover:bg-[var(--color-tint)]/50"
-          >
+          <Link to="/books" className={getButtonClasses('secondary', 'px-[20px] py-[12px]')}>
             View catalog
           </Link>
           <Button variant="primary" disabled={isFormOpen} onClick={onOpenCreate}>

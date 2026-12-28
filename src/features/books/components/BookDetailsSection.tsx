@@ -3,6 +3,7 @@ import checkGlyph from '../../../assets/icons/check-glyph.svg'
 import Badge from '../../../components/ui/Badge.tsx'
 import BookCover from '../../../components/ui/BookCover.tsx'
 import Button from '../../../components/ui/Button.tsx'
+import { getButtonClasses } from '../../../components/ui/buttonStyles.ts'
 import Feedback, { SearchGlyphIcon } from '../../../components/ui/Feedback.tsx'
 import {
   LOAN_PERIOD_DAYS,
@@ -39,11 +40,9 @@ export interface BookDetailsSectionProps {
   onOpenReturnDialog: () => void
 }
 
-const SECONDARY_LINK_CLASS_NAME =
-  'inline-flex min-h-[48px] w-full items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[22px] py-[13px] text-[14px] leading-[1.45] font-semibold text-[var(--color-accent)] transition hover:bg-[var(--color-tint)]/50 md:w-auto'
+const SECONDARY_LINK_CLASS_NAME = getButtonClasses('secondary', 'w-full md:w-auto')
 
-const PRIMARY_LINK_CLASS_NAME =
-  'inline-flex min-h-[48px] items-center justify-center rounded-[8px] bg-[var(--color-accent)] px-[22px] py-[13px] text-[14px] leading-[1.45] font-semibold text-[var(--color-on-accent)] transition hover:opacity-95'
+const PRIMARY_LINK_CLASS_NAME = getButtonClasses('primary')
 
 const BookDetailsSection = ({
   book,
@@ -291,7 +290,7 @@ const BookDetailsSection = ({
                   <Link
                     to="/register"
                     state={{ from: location }}
-                    className="inline-flex min-h-[48px] items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[22px] py-[13px] text-[14px] leading-[1.45] font-semibold text-[var(--color-accent)] transition hover:bg-[var(--color-tint)]/50"
+                    className={getButtonClasses('secondary')}
                   >
                     Join the library
                   </Link>
