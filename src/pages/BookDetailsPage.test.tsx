@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { createMemoryRouter, MemoryRouter, Route, RouterProvider, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as bookService from '../services/bookService.ts'
 import { useAuthStore } from '../stores/useAuthStore.ts'
@@ -344,5 +344,43 @@ describe('BookDetailsPage', () => {
 
     expect(screen.getByRole('heading', { name: 'Book not found' })).toBeInTheDocument()
     expect(getBookSpy).not.toHaveBeenCalled()
+  })
+
+  it('should close the borrow dialog when navigating to a different book route', async () => {
+    const user = userEvent.setup()
+    signInMember()
+    vi.spyOn(bookService, 'getBookById').mockImplementation(async (id) => {
+      return catalogBooks.find((item) => item.id === id) ?? null
+    })
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
+
+    const queryClient = new QueryClient({
+      defaultOptions: {
+        queries: {
+          retry: false,
+        },
+      },
+    })
+    const router = createMemoryRouter([{ path: '/books/:id', element: <BookDetailsPage /> }], {
+      initialEntries: ['/books/BK-001'],
+    })
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    )
+
+    expect(await screen.findByRole('heading', { name: 'Atomic Habits' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Borrow this book →' }))
+    expect(screen.getByRole('dialog', { name: 'Start a new chapter?' })).toBeInTheDocument()
+
+    await act(async () => {
+      await router.navigate('/books/BK-002')
+    })
+
+    expect(await screen.findByRole('heading', { name: 'Deep Work' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })
