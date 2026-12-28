@@ -16,6 +16,8 @@ interface AuthState {
   register: (payload: RegisterPayload) => Promise<AuthSession>
 }
 
+let authAttemptId = 0
+
 /**
  * Zustand store managing BookTrail's simulated client-side authentication session.
  *
@@ -33,13 +35,23 @@ export const useAuthStore = create<AuthState>((set) => ({
   token: null,
   isSubmitting: false,
   authError: null,
-  setSession: ({ user, token }) => set({ user, token, authError: null }),
-  clearSession: () => set({ user: null, token: null, authError: null, isSubmitting: false }),
+  setSession: ({ user, token }) => {
+    authAttemptId += 1
+    set({ user, token, authError: null })
+  },
+  clearSession: () => {
+    authAttemptId += 1
+    set({ user: null, token: null, authError: null, isSubmitting: false })
+  },
   clearAuthError: () => set({ authError: null }),
   login: async (credentials) => {
+    const attemptId = ++authAttemptId
     set({ isSubmitting: true, authError: null })
     try {
       const session = await simulateLogin(credentials)
+      if (attemptId !== authAttemptId) {
+        return session
+      }
       recordMemberLogin(session.user)
       set({
         user: session.user,
@@ -49,16 +61,22 @@ export const useAuthStore = create<AuthState>((set) => ({
       })
       return session
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Unable to sign in. Please try again.'
-      set({ isSubmitting: false, authError: message })
+      if (attemptId === authAttemptId) {
+        const message =
+          error instanceof Error ? error.message : 'Unable to sign in. Please try again.'
+        set({ isSubmitting: false, authError: message })
+      }
       throw error
     }
   },
   register: async (payload) => {
+    const attemptId = ++authAttemptId
     set({ isSubmitting: true, authError: null })
     try {
       const session = await simulateRegister(payload)
+      if (attemptId !== authAttemptId) {
+        return session
+      }
       registerMemberRecord(session.user)
       set({
         user: session.user,
@@ -68,9 +86,13 @@ export const useAuthStore = create<AuthState>((set) => ({
       })
       return session
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Unable to create your account. Please try again.'
-      set({ isSubmitting: false, authError: message })
+      if (attemptId === authAttemptId) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : 'Unable to create your account. Please try again.'
+        set({ isSubmitting: false, authError: message })
+      }
       throw error
     }
   },
