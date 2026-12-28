@@ -3,17 +3,29 @@ import { useAuthState } from '../../stores/useAuthStore.ts'
 import { useBookStore } from '../../stores/useBookStore.ts'
 import ScrollLink from '../ui/ScrollLink.tsx'
 
+const LIBRARY_TIME_ZONE = 'Asia/Colombo'
 const OPEN_MINUTES = 9 * 60
 const CLOSE_MINUTES = 18 * 60
 const LIBRARY_MAPS_URL =
   'https://www.google.com/maps/search/?api=1&query=123+Galle+Road+Colombo+03+Sri+Lanka'
 
+const COLOMBO_CLOCK_FORMATTER = new Intl.DateTimeFormat('en-US', {
+  timeZone: LIBRARY_TIME_ZONE,
+  weekday: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+})
+
 const isLibraryDeskOpen = (date: Date = new Date()): boolean => {
-  const day = date.getDay()
-  if (day < 1 || day > 6) {
+  const parts = COLOMBO_CLOCK_FORMATTER.formatToParts(date)
+  const weekday = parts.find((part) => part.type === 'weekday')?.value
+  if (!weekday || weekday === 'Sun') {
     return false
   }
-  const minutes = date.getHours() * 60 + date.getMinutes()
+  const hour = Number(parts.find((part) => part.type === 'hour')?.value ?? '0')
+  const minute = Number(parts.find((part) => part.type === 'minute')?.value ?? '0')
+  const minutes = hour * 60 + minute
   return minutes >= OPEN_MINUTES && minutes < CLOSE_MINUTES
 }
 
