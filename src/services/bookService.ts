@@ -479,7 +479,8 @@ export const getBookCatalogView = (
   params: BookFilterCriteria & { currentPage: number; pageSize: number },
 ): BookCatalogView => {
   const genres = getBookGenres(books)
-  const filteredBooks = filterBooks(books, params)
+  const effectiveGenre = genres.includes(params.selectedGenre) ? params.selectedGenre : 'All'
+  const filteredBooks = filterBooks(books, { ...params, selectedGenre: effectiveGenre })
   const sortedBooks = sortBooks(filteredBooks, params.sortBy)
   const paginated = paginateBooks(sortedBooks, params.currentPage, params.pageSize)
   const paginationTokens = getPaginationTokens(paginated.currentPage, paginated.totalPages)
