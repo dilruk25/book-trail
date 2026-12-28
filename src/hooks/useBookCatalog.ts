@@ -51,11 +51,12 @@ export const useBookCatalog = () => {
 
   const errorMessage = error instanceof Error ? error.message : 'Unable to load books.'
   const isEmpty = !isLoading && !isError && catalogView.totalFilteredCount === 0
+  const effectiveGenre = catalogView.genres.includes(selectedGenre) ? selectedGenre : 'All'
 
   return {
     ...catalogView,
     searchQuery,
-    selectedGenre,
+    selectedGenre: effectiveGenre,
     availability,
     sortBy,
     isLoading,
