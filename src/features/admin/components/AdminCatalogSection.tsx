@@ -6,7 +6,11 @@ import Feedback from '../../../components/ui/Feedback.tsx'
 import FilterSelect, { type FilterSelectOption } from '../../../components/ui/FilterSelect.tsx'
 import Pagination from '../../../components/ui/Pagination.tsx'
 import SearchBox from '../../../components/ui/SearchBox.tsx'
-import { filterBooks, getBookGenres } from '../../../services/bookService.ts'
+import {
+  AVAILABILITY_FILTER_OPTIONS,
+  filterBooks,
+  getBookGenres,
+} from '../../../services/bookService.ts'
 import { getEffectiveAvailableCopies } from '../../../services/loanService.ts'
 import { getPaginationTokens, paginateItems } from '../../../services/paginationService.ts'
 import { scrollToTarget } from '../../../services/scrollService.ts'
@@ -27,12 +31,6 @@ export interface AdminCatalogSectionProps {
 }
 
 type RatingFilter = 'all' | '4.5' | '4.0' | 'below-4.0'
-
-const AVAILABILITY_OPTIONS: readonly FilterSelectOption<AvailabilityFilter>[] = [
-  { value: 'all', label: 'Availability: All' },
-  { value: 'available', label: 'Availability: Available' },
-  { value: 'on-loan', label: 'Availability: On loan' },
-]
 
 const RATING_OPTIONS: readonly FilterSelectOption<RatingFilter>[] = [
   { value: 'all', label: 'Rating: All' },
@@ -197,7 +195,7 @@ const AdminCatalogSection = ({
               <FilterSelect
                 label="Filter catalog by availability"
                 value={availability}
-                options={AVAILABILITY_OPTIONS}
+                options={AVAILABILITY_FILTER_OPTIONS}
                 onChange={handleAvailabilityChange}
               />
 
