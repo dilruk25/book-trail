@@ -64,7 +64,8 @@ export const bookToFormValues = (book: Book): BookFormValues => ({
   coverImage: book.coverImage ?? '',
 })
 
-const isValidCoverImage = (value: string): boolean => {
+/** Returns true only for relative root paths (excluding protocol-relative `//`) or http(s) URLs. */
+export const isValidCoverImage = (value: string): boolean => {
   if (value.startsWith('/') && !value.startsWith('//')) {
     return value.length > 1
   }

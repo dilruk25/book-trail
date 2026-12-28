@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { isValidCoverImage } from '../../services/bookService.ts'
 
 export interface BookCoverProps {
   title: string
@@ -36,7 +37,7 @@ const resolveCoverSrc = (
   size: 'card' | 'detail',
 ): string | undefined => {
   const trimmed = coverImage?.trim()
-  if (!trimmed) {
+  if (!trimmed || !isValidCoverImage(trimmed)) {
     return undefined
   }
   if (size === 'card' && trimmed.startsWith('https://covers.openlibrary.org/b/')) {
