@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import Badge from '../components/ui/Badge.tsx'
 import Button from '../components/ui/Button.tsx'
+import { getButtonClasses } from '../components/ui/buttonStyles.ts'
 import Feedback from '../components/ui/Feedback.tsx'
 import {
   MAX_ACTIVE_LOANS,
@@ -88,10 +89,7 @@ const MyLoansPage = () => {
             title="No active loans"
             message="You have no active loans right now. Explore the catalog to borrow your next read."
             action={
-              <Link
-                to="/books"
-                className="inline-flex min-h-[48px] items-center justify-center rounded-[8px] bg-[var(--color-accent)] px-[22px] py-[13px] text-[14px] leading-[1.45] font-semibold text-[var(--color-on-accent)] transition hover:opacity-95"
-              >
+              <Link to="/books" className={getButtonClasses('primary')}>
                 Explore books →
               </Link>
             }

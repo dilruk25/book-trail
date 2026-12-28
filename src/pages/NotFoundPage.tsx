@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { getButtonClasses } from '../components/ui/buttonStyles.ts'
 
 const NotFoundPage = () => {
   return (
@@ -18,17 +19,11 @@ const NotFoundPage = () => {
       </p>
 
       <div className="flex w-full flex-col gap-[12px] pt-[8px] sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
-        <Link
-          to="/"
-          className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[8px] bg-[var(--color-accent)] px-[22px] py-[13px] text-[14px] leading-[1.45] font-semibold text-[var(--color-on-accent)] transition hover:opacity-95 sm:w-auto"
-        >
+        <Link to="/" className={getButtonClasses('primary', 'w-full sm:w-auto')}>
           Back to home
         </Link>
 
-        <Link
-          to="/books"
-          className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[22px] py-[13px] text-[14px] leading-[1.45] font-semibold text-[var(--color-accent)] transition hover:bg-[var(--color-tint)]/50 sm:w-auto"
-        >
+        <Link to="/books" className={getButtonClasses('secondary', 'w-full sm:w-auto')}>
           Explore books
         </Link>
       </div>
