@@ -23,6 +23,15 @@ let deletedBookIds = new Set<string>()
 let knownBaseBookIds: Set<string> | null = null
 let bookSequence = 0
 
+export const AVAILABILITY_FILTER_OPTIONS: readonly {
+  value: 'all' | 'available' | 'on-loan'
+  label: string
+}[] = [
+  { value: 'all', label: 'Availability: All' },
+  { value: 'available', label: 'Availability: Available' },
+  { value: 'on-loan', label: 'Availability: On loan' },
+]
+
 export const EMPTY_BOOK_FORM_VALUES: BookFormValues = {
   title: '',
   author: '',

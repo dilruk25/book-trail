@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import FilterSelect, { type FilterSelectOption } from '../../../components/ui/FilterSelect.tsx'
 import SearchBox from '../../../components/ui/SearchBox.tsx'
+import { AVAILABILITY_FILTER_OPTIONS } from '../../../services/bookService.ts'
 import type { AvailabilityFilter, BookSortOption } from '../../../types/book.ts'
 
 export interface BookFiltersBarProps {
@@ -16,12 +17,6 @@ export interface BookFiltersBarProps {
   onSortChange: (sortBy: BookSortOption) => void
   onPageReset?: () => void
 }
-
-const AVAILABILITY_OPTIONS: readonly FilterSelectOption<AvailabilityFilter>[] = [
-  { value: 'all', label: 'Availability: All' },
-  { value: 'available', label: 'Availability: Available' },
-  { value: 'on-loan', label: 'Availability: On loan' },
-]
 
 const SORT_OPTIONS: readonly FilterSelectOption<BookSortOption>[] = [
   { value: 'recommended', label: 'Sort: Recommended' },
@@ -95,7 +90,7 @@ const BookFiltersBar = ({
           <FilterSelect
             label="Filter by availability"
             value={availability}
-            options={AVAILABILITY_OPTIONS}
+            options={AVAILABILITY_FILTER_OPTIONS}
             onChange={onAvailabilityChange}
           />
 

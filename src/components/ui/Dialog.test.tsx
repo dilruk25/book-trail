@@ -118,4 +118,36 @@ describe('Dialog', () => {
 
     expect(screen.getByRole('button', { name: 'Cancel' })).not.toHaveFocus()
   })
+
+  it('traps Tab and Shift+Tab focus inside the dialog', async () => {
+    const user = userEvent.setup()
+
+    render(
+      <>
+        <button type="button">Outside before</button>
+        <Dialog
+          open
+          title="Confirm action?"
+          description="Proceed now."
+          confirmLabel="Confirm"
+          cancelLabel="Cancel"
+          onConfirm={vi.fn()}
+          onClose={vi.fn()}
+        />
+        <button type="button">Outside after</button>
+      </>,
+    )
+
+    const cancelButton = screen.getByRole('button', { name: 'Cancel' })
+    const confirmButton = screen.getByRole('button', { name: 'Confirm' })
+
+    expect(cancelButton).toHaveFocus()
+    await user.tab()
+    expect(confirmButton).toHaveFocus()
+    await user.tab()
+    expect(cancelButton).toHaveFocus()
+
+    await user.tab({ shift: true })
+    expect(confirmButton).toHaveFocus()
+  })
 })
