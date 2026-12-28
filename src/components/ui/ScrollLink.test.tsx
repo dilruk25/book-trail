@@ -73,9 +73,16 @@ describe('ScrollLink', () => {
     await user.click(screen.getByRole('link', { name: 'Stay put' }))
     await user.click(screen.getByRole('link', { name: 'Explore books' }))
 
-    await user.keyboard('{Control>}')
-    await user.click(screen.getByRole('link', { name: 'Open new tab' }))
-    await user.keyboard('{/Control}')
+    // Prevent jsdom's unimplemented navigation warning after ScrollLink handles the modified click.
+    const preventDocumentNav = (event: MouseEvent) => event.preventDefault()
+    document.addEventListener('click', preventDocumentNav)
+    try {
+      await user.keyboard('{Control>}')
+      await user.click(screen.getByRole('link', { name: 'Open new tab' }))
+      await user.keyboard('{/Control}')
+    } finally {
+      document.removeEventListener('click', preventDocumentNav)
+    }
 
     expect(scrollSpy).not.toHaveBeenCalled()
   })
