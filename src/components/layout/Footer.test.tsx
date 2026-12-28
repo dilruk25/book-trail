@@ -26,9 +26,10 @@ describe('Footer', () => {
     vi.restoreAllMocks()
   })
 
-  it('shows Open now status during Monday–Saturday library hours', () => {
+  it('shows Open now status during Monday–Saturday Colombo library hours', () => {
     vi.useFakeTimers()
-    vi.setSystemTime(new Date(2026, 11, 21, 10, 30))
+    // 2026-12-21T03:30:00Z is Monday 09:00 Asia/Colombo (opening time).
+    vi.setSystemTime(new Date('2026-12-21T03:30:00Z'))
 
     renderFooter()
 
@@ -59,15 +60,17 @@ describe('Footer', () => {
     )
   })
 
-  it('shows Closed status on Sunday and after closing time', () => {
+  it('shows Closed status on Sunday and after closing time in Asia/Colombo', () => {
     vi.useFakeTimers()
-    vi.setSystemTime(new Date(2026, 11, 20, 11, 0))
+    // 2026-12-20T05:30:00Z is Sunday 11:00 Asia/Colombo.
+    vi.setSystemTime(new Date('2026-12-20T05:30:00Z'))
 
     const sundayRender = renderFooter()
     expect(screen.getByText('● Closed')).toBeInTheDocument()
     sundayRender.unmount()
 
-    vi.setSystemTime(new Date(2026, 11, 26, 18, 0))
+    // 2026-12-26T12:30:00Z is Saturday 18:00 Asia/Colombo (closing time).
+    vi.setSystemTime(new Date('2026-12-26T12:30:00Z'))
     renderFooter()
     expect(screen.getByText('● Closed')).toBeInTheDocument()
   })
