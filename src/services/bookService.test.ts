@@ -645,5 +645,24 @@ describe('bookService', () => {
         ),
       ).rejects.toThrow('Total copies cannot be less than 2 active loans.')
     })
+
+    it('rejects updating or deleting unknown IDs before the catalog has been fetched', async () => {
+      resetSimulatedBookMutations()
+
+      await expect(
+        updateBook('FAKE-ID', {
+          title: 'Ghost Book',
+          author: 'Unknown',
+          genre: 'Fiction',
+          description: 'Should not exist.',
+          publishedYear: 2020,
+          totalCopies: 1,
+          availableCopies: 1,
+          rating: 4,
+        }),
+      ).rejects.toThrow('Book could not be found.')
+
+      await expect(deleteBook('FAKE-ID')).rejects.toThrow('Book could not be found.')
+    })
   })
 })

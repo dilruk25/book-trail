@@ -252,7 +252,7 @@ const bookExistsInOverlay = (id: string): boolean => {
   if (createdBooks.some((book) => book.id === id) || updatedBooksById.has(id)) {
     return true
   }
-  return knownBaseBookIds === null || knownBaseBookIds.has(id)
+  return knownBaseBookIds !== null && knownBaseBookIds.has(id)
 }
 
 const getBooksDataUrl = (): string => {
