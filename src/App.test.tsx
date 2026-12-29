@@ -261,18 +261,19 @@ describe('App routing', () => {
 
   it('returns a guest who clicks Log in to borrow back to the BookDetailsPage after login', async () => {
     const user = userEvent.setup()
-    vi.spyOn(bookService, 'getBookById').mockResolvedValue({
-      id: 'BK-001',
-      title: 'Atomic Habits',
-      author: 'James Clear',
-      genre: 'Self-help',
-      description: 'A practical guide to building good habits.',
-      publishedYear: 2018,
-      totalCopies: 5,
-      availableCopies: 3,
-      rating: 4.8,
-    })
-    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue([])
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue([
+      {
+        id: 'BK-001',
+        title: 'Atomic Habits',
+        author: 'James Clear',
+        genre: 'Self-help',
+        description: 'A practical guide to building good habits.',
+        publishedYear: 2018,
+        totalCopies: 5,
+        availableCopies: 3,
+        rating: 4.8,
+      },
+    ])
 
     renderAtRoute('/books/BK-001')
 

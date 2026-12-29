@@ -6,7 +6,7 @@ import BookDetailsSection, {
 import BookLoanDialog, {
   type BookLoanDialogMode,
 } from '../features/books/components/BookLoanDialog.tsx'
-import { useBookByIdQuery, useBooksQuery } from '../hooks/useBooksQuery.ts'
+import { useBooksQuery } from '../hooks/useBooksQuery.ts'
 import { getRelatedBooks } from '../services/bookService.ts'
 import {
   evaluateBorrowEligibility,
@@ -22,8 +22,13 @@ const BookDetailsPage = () => {
   const normalizedId = id?.trim() ?? ''
   const isInvalidId = normalizedId.length === 0
 
-  const { data: book, isLoading, isError, error, refetch } = useBookByIdQuery(normalizedId)
-  const { data: allBooks } = useBooksQuery()
+  const {
+    data: allBooks,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useBooksQuery({ enabled: !isInvalidId })
   const user = useAuthStore((state) => state.user)
   const isAuthenticated = useAuthStore((state) => Boolean(state.user && state.token))
   const { loans, borrowBook, returnBook } = useLoanState()
@@ -42,7 +47,10 @@ const BookDetailsPage = () => {
   >(null)
   const [guestNoticeBookId, setGuestNoticeBookId] = useState<string | null>(null)
 
-  const resolvedBook = book ?? null
+  const resolvedBook = useMemo(
+    () => allBooks?.find((item) => item.id === normalizedId) ?? null,
+    [allBooks, normalizedId],
+  )
 
   const relatedBooks = useMemo(() => {
     if (!resolvedBook || !allBooks) {
