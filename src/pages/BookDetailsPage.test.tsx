@@ -102,8 +102,7 @@ describe('BookDetailsPage', () => {
   })
 
   it('should display loading state while book details are being fetched', () => {
-    vi.spyOn(bookService, 'getBookById').mockImplementation(() => new Promise(() => {}))
-    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
+    vi.spyOn(bookService, 'fetchBooks').mockImplementation(() => new Promise(() => {}))
 
     renderBookDetailsAt('/books/BK-001')
 
@@ -111,13 +110,13 @@ describe('BookDetailsPage', () => {
   })
 
   it('should display book details, breadcrumb, edition metadata, and related books when retrieved', async () => {
-    const getBookSpy = vi.spyOn(bookService, 'getBookById').mockResolvedValue(sampleBook)
-    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
+    const fetchBooksSpy = vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
 
     renderBookDetailsAt('/books/BK-001')
 
     expect(await screen.findByRole('heading', { name: 'Atomic Habits' })).toBeInTheDocument()
-    expect(getBookSpy).toHaveBeenCalledWith('BK-001', expect.any(AbortSignal))
+    expect(fetchBooksSpy).toHaveBeenCalledTimes(1)
+    expect(fetchBooksSpy).toHaveBeenCalledWith(expect.any(AbortSignal))
 
     const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
     expect(within(breadcrumb).getByRole('link', { name: 'Explore books' })).toHaveAttribute(
@@ -159,8 +158,9 @@ describe('BookDetailsPage', () => {
       availableCopies: 0,
       rating: 4.6,
     }
-    vi.spyOn(bookService, 'getBookById').mockResolvedValue(unavailableBook)
-    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(
+      catalogBooks.map((item) => (item.id === 'BK-003' ? unavailableBook : item)),
+    )
 
     renderBookDetailsAt('/books/BK-003')
 
@@ -172,7 +172,6 @@ describe('BookDetailsPage', () => {
 
   it('should display guest authentication notice when an unauthenticated user clicks borrow', async () => {
     const user = userEvent.setup()
-    vi.spyOn(bookService, 'getBookById').mockResolvedValue(sampleBook)
     vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
 
     renderBookDetailsAt('/books/BK-001')
@@ -199,7 +198,6 @@ describe('BookDetailsPage', () => {
   it('should allow an authenticated member to borrow and return a book via confirmation dialogs', async () => {
     const user = userEvent.setup()
     signInMember()
-    vi.spyOn(bookService, 'getBookById').mockResolvedValue(sampleBook)
     vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
 
     renderBookDetailsAt('/books/BK-001')
@@ -270,7 +268,6 @@ describe('BookDetailsPage', () => {
         },
       ],
     })
-    vi.spyOn(bookService, 'getBookById').mockResolvedValue(sampleBook)
     vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
 
     renderBookDetailsAt('/books/BK-001')
@@ -286,11 +283,10 @@ describe('BookDetailsPage', () => {
 
   it('should display error state and retry when Try again is clicked', async () => {
     const user = userEvent.setup()
-    const getBookSpy = vi
-      .spyOn(bookService, 'getBookById')
+    const fetchBooksSpy = vi
+      .spyOn(bookService, 'fetchBooks')
       .mockRejectedValueOnce(new Error('Failed to load books (500)'))
-      .mockResolvedValueOnce(sampleBook)
-    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
+      .mockResolvedValueOnce(catalogBooks)
 
     renderBookDetailsAt('/books/BK-001')
 
@@ -299,12 +295,11 @@ describe('BookDetailsPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Try again' }))
 
-    expect(getBookSpy).toHaveBeenCalledTimes(2)
+    expect(fetchBooksSpy).toHaveBeenCalledTimes(2)
     expect(await screen.findByRole('heading', { name: 'Atomic Habits' })).toBeInTheDocument()
   })
 
   it('should display not-found state when the book ID does not exist', async () => {
-    vi.spyOn(bookService, 'getBookById').mockResolvedValue(null)
     vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
 
     renderBookDetailsAt('/books/UNKNOWN-ID')
@@ -318,8 +313,9 @@ describe('BookDetailsPage', () => {
       ...sampleBook,
       coverImage: 'https://example.com/atomic-habits.jpg',
     }
-    vi.spyOn(bookService, 'getBookById').mockResolvedValue(bookWithCover)
-    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(
+      catalogBooks.map((item) => (item.id === 'BK-001' ? bookWithCover : item)),
+    )
 
     renderBookDetailsAt('/books/BK-001')
 
@@ -338,12 +334,12 @@ describe('BookDetailsPage', () => {
   })
 
   it('should display not-found state without fetching when route parameter is blank', () => {
-    const getBookSpy = vi.spyOn(bookService, 'getBookById')
+    const fetchBooksSpy = vi.spyOn(bookService, 'fetchBooks')
 
     renderBookDetailsAt('/books/%20%20')
 
     expect(screen.getByRole('heading', { name: 'Book not found' })).toBeInTheDocument()
-    expect(getBookSpy).not.toHaveBeenCalled()
+    expect(fetchBooksSpy).not.toHaveBeenCalled()
   })
 
   it('should close the borrow dialog when navigating to a different book route', async () => {
