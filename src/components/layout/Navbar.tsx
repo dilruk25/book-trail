@@ -1,9 +1,11 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 import bookGlyph from '../../assets/icons/book-glyph.svg'
 import menuGlyph from '../../assets/icons/menu-glyph.svg'
 import moonGlyph from '../../assets/icons/moon-glyph.svg'
 import searchGlyph from '../../assets/icons/search-glyph.svg'
+import { memberQueryKeys } from '../../hooks/useMembersQuery.ts'
 import { useAuthStore } from '../../stores/useAuthStore.ts'
 import { useBookStore } from '../../stores/useBookStore.ts'
 import { useThemeStore } from '../../stores/useThemeStore.ts'
@@ -46,6 +48,7 @@ const UserAvatarIcon = () => (
 
 const Navbar = () => {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const theme = useThemeStore((state) => state.theme)
   const toggleTheme = useThemeStore((state) => state.toggleTheme)
   const resetFilters = useBookStore((state) => state.resetFilters)
@@ -79,6 +82,7 @@ const Navbar = () => {
   const handleConfirmLogout = () => {
     setIsLogoutDialogOpen(false)
     clearSession()
+    queryClient.removeQueries({ queryKey: memberQueryKeys.all })
   }
 
   const renderNavLinks = (onItemClick?: () => void) => (
