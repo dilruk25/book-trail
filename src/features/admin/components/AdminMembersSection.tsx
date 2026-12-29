@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import Button from '../../../components/ui/Button.tsx'
 import Feedback from '../../../components/ui/Feedback.tsx'
 import FilterSelect, { type FilterSelectOption } from '../../../components/ui/FilterSelect.tsx'
@@ -68,28 +68,21 @@ const AdminMembersSection = ({
   const [sessionFilter, setSessionFilter] = useState<MemberSessionFilter>('all')
   const [currentPage, setCurrentPage] = useState(1)
 
-  const filteredMembers = useMemo(
-    () =>
-      filterMembers(
-        members,
-        {
-          searchQuery,
-          status: statusFilter,
-          role: roleFilter,
-          session: sessionFilter,
-        },
-        currentUserId,
-      ),
-    [members, searchQuery, statusFilter, roleFilter, sessionFilter, currentUserId],
+  const filteredMembers = filterMembers(
+    members,
+    {
+      searchQuery,
+      status: statusFilter,
+      role: roleFilter,
+      session: sessionFilter,
+    },
+    currentUserId,
   )
 
-  const paginatedMembers = useMemo(
-    () => paginateItems(filteredMembers, currentPage, ADMIN_MEMBERS_PAGE_SIZE),
-    [filteredMembers, currentPage],
-  )
-  const paginationTokens = useMemo(
-    () => getPaginationTokens(paginatedMembers.currentPage, paginatedMembers.totalPages),
-    [paginatedMembers.currentPage, paginatedMembers.totalPages],
+  const paginatedMembers = paginateItems(filteredMembers, currentPage, ADMIN_MEMBERS_PAGE_SIZE)
+  const paginationTokens = getPaginationTokens(
+    paginatedMembers.currentPage,
+    paginatedMembers.totalPages,
   )
 
   const signedInSessionCount = members.filter((member) => member.id === currentUserId).length

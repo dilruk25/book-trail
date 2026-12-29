@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useParams } from 'react-router'
 import BookDetailsSection, {
   type LoanActionFeedback,
@@ -47,17 +47,9 @@ const BookDetailsPage = () => {
   >(null)
   const [guestNoticeBookId, setGuestNoticeBookId] = useState<string | null>(null)
 
-  const resolvedBook = useMemo(
-    () => allBooks?.find((item) => item.id === normalizedId) ?? null,
-    [allBooks, normalizedId],
-  )
+  const resolvedBook = allBooks?.find((item) => item.id === normalizedId) ?? null
 
-  const relatedBooks = useMemo(() => {
-    if (!resolvedBook || !allBooks) {
-      return []
-    }
-    return getRelatedBooks(allBooks, resolvedBook, 3)
-  }, [allBooks, resolvedBook])
+  const relatedBooks = resolvedBook && allBooks ? getRelatedBooks(allBooks, resolvedBook, 3) : []
 
   const effectiveAvailableCopies = resolvedBook
     ? getEffectiveAvailableCopies(resolvedBook, loans)
