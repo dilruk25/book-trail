@@ -42,12 +42,14 @@ const BookFiltersBar = ({
   const searchInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    const state = location.state as { focusSearch?: boolean } | null
-    if (state?.focusSearch) {
+    const state = location.state as Record<string, unknown> | null
+    if (state && typeof state === 'object' && state.focusSearch === true) {
       searchInputRef.current?.focus()
+      const nextState = { ...state }
+      delete nextState.focusSearch
       navigate(`${location.pathname}${location.search}${location.hash}`, {
         replace: true,
-        state: null,
+        state: Object.keys(nextState).length > 0 ? nextState : null,
       })
     }
   }, [location.hash, location.pathname, location.search, location.state, navigate])
