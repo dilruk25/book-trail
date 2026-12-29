@@ -11,7 +11,7 @@ import type { LoanRecord } from '../types/loan.ts'
 
 const CATALOG_STALE_TIME_MS = 5 * 60 * 1000
 
-const bookQueryKeys = {
+export const bookQueryKeys = {
   all: ['books'] as const,
   detail: (id: string) => ['books', 'detail', id] as const,
 }

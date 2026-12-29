@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.tsx'
 import ScrollLink from './components/ui/ScrollLink.tsx'
+import { memberQueryKeys } from './hooks/useMembersQuery.ts'
 import { resetSimulatedAuthAccounts } from './services/authService.ts'
 import * as bookService from './services/bookService.ts'
 import { resetSimulatedMemberState } from './services/memberService.ts'
@@ -596,7 +597,6 @@ describe('App routing', () => {
 
     section.remove()
   })
-
   it('resets stale catalog filters when clicking Explore books in Navbar', async () => {
     const user = userEvent.setup()
     vi.spyOn(bookService, 'fetchBooks').mockResolvedValue([])
@@ -615,5 +615,51 @@ describe('App routing', () => {
     expect(useBookStore.getState().searchQuery).toBe('')
     expect(useBookStore.getState().selectedGenre).toBe('All')
     expect(useBookStore.getState().currentPage).toBe(1)
+  })
+
+  it('removes cached members data from QueryClient when logging out', async () => {
+    const user = userEvent.setup()
+    useAuthStore.getState().setSession({
+      user: {
+        id: 'ADM-1',
+        name: 'Kamal Dassanayake',
+        email: 'kamal24@gmail.com',
+        role: 'admin',
+      },
+      token: 'bt-sim-admin-test',
+    })
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    queryClient.setQueryData(memberQueryKeys.all, [
+      {
+        id: 'USR-1',
+        name: 'Dilruk Jayasinghe',
+        email: 'dilruk@gmail.com',
+        role: 'member',
+        joinedAt: '2026-01-10T09:00:00.000Z',
+        status: 'active',
+        lastLoginAt: null,
+        loginCount: 0,
+      },
+    ])
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/about']}>
+          <App />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    expect(queryClient.getQueryData(memberQueryKeys.all)).toBeDefined()
+
+    await user.click(screen.getByRole('button', { name: 'Log out' }))
+    const logoutDialog = screen.getByRole('dialog', { name: 'Log out?' })
+    await user.click(within(logoutDialog).getByRole('button', { name: 'Log out' }))
+
+    expect(useAuthStore.getState().user).toBeNull()
+    expect(queryClient.getQueryData(memberQueryKeys.all)).toBeUndefined()
   })
 })

@@ -1,7 +1,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { fetchMembers } from '../services/memberService.ts'
 
-const memberQueryKeys = {
+export const memberQueryKeys = {
   all: ['members'] as const,
 }
 
