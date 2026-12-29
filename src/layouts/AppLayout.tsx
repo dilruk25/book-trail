@@ -5,7 +5,7 @@ import Navbar from '../components/layout/Navbar.tsx'
 import { scrollToLocation, scrollToTarget } from '../services/scrollService.ts'
 
 const AppLayout = () => {
-  const { pathname, hash } = useLocation()
+  const { pathname, hash, key } = useLocation()
   const navigationType = useNavigationType()
   const isHomeMatch = Boolean(useMatch({ path: '/', end: true }))
   const isCatalogMatch = Boolean(useMatch('/books'))
@@ -31,7 +31,7 @@ const AppLayout = () => {
         window.cancelAnimationFrame(frameId)
       }
     }
-  }, [pathname, hash, navigationType])
+  }, [pathname, hash, key, navigationType])
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--color-background)] text-[var(--color-text)]">

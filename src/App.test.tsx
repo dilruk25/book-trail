@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { Link, MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.tsx'
 import ScrollLink from './components/ui/ScrollLink.tsx'
@@ -616,6 +616,37 @@ describe('App routing', () => {
     expect(useBookStore.getState().searchQuery).toBe('')
     expect(useBookStore.getState().selectedGenre).toBe('All')
     expect(useBookStore.getState().currentPage).toBe(1)
+  })
+
+  it('re-scrolls to the same hash target when a plain Link is clicked again', async () => {
+    const user = userEvent.setup()
+    const section = document.createElement('section')
+    section.id = 'repeat-target'
+    const scrollIntoView = vi.fn()
+    section.scrollIntoView = scrollIntoView
+    document.body.appendChild(section)
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/about#repeat-target']}>
+          <Link to="/about#repeat-target">Jump again</Link>
+          <App />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    const link = screen.getByRole('link', { name: 'Jump again' })
+    await user.click(link)
+    await user.click(link)
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(2)
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'auto', block: 'start' })
+
+    section.remove()
   })
 
   it('removes cached members data from QueryClient when logging out', async () => {
