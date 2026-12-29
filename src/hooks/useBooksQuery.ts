@@ -27,7 +27,8 @@ export const useCreateBookMutation = () => {
 
   return useMutation({
     mutationFn: (input: BookInput) => createBook(input),
-    onSuccess: (createdBook) => {
+    onSuccess: async (createdBook) => {
+      await queryClient.cancelQueries({ queryKey: bookQueryKeys.all })
       const current = queryClient.getQueryData<Book[]>(bookQueryKeys.all)
       if (current) {
         queryClient.setQueryData<Book[]>(bookQueryKeys.all, [createdBook, ...current])
@@ -49,7 +50,8 @@ export const useUpdateBookMutation = () => {
       input: BookInput
       loans?: LoanRecord[]
     }) => updateBook(id, input, loans),
-    onSuccess: (updatedBook) => {
+    onSuccess: async (updatedBook) => {
+      await queryClient.cancelQueries({ queryKey: bookQueryKeys.all })
       queryClient.setQueryData<Book[]>(bookQueryKeys.all, (current) =>
         current?.map((book) => (book.id === updatedBook.id ? updatedBook : book)),
       )
@@ -62,7 +64,8 @@ export const useDeleteBookMutation = () => {
 
   return useMutation({
     mutationFn: ({ id, loans = [] }: { id: string; loans?: LoanRecord[] }) => deleteBook(id, loans),
-    onSuccess: (_data, { id }) => {
+    onSuccess: async (_data, { id }) => {
+      await queryClient.cancelQueries({ queryKey: bookQueryKeys.all })
       queryClient.setQueryData<Book[]>(bookQueryKeys.all, (current) =>
         current?.filter((book) => book.id !== id),
       )
