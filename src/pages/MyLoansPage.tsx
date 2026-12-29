@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import Badge from '../components/ui/Badge.tsx'
 import Button from '../components/ui/Button.tsx'
@@ -21,12 +21,9 @@ const MyLoansPage = () => {
 
   const userId = user?.id ?? ''
 
-  const activeLoans = useMemo(() => getActiveLoansForUser(loans, userId), [loans, userId])
+  const activeLoans = getActiveLoansForUser(loans, userId)
 
-  const returnedLoans = useMemo(
-    () => loans.filter((loan) => loan.userId === userId && loan.status === 'returned'),
-    [loans, userId],
-  )
+  const returnedLoans = loans.filter((loan) => loan.userId === userId && loan.status === 'returned')
 
   const handleReturnLoan = async (loanId: string, bookTitle: string) => {
     setReturningLoanId(loanId)

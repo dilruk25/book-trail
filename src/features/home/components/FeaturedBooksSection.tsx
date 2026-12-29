@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import { Link } from 'react-router'
 import BookCard from '../../../components/ui/BookCard.tsx'
 import Button from '../../../components/ui/Button.tsx'
@@ -16,27 +15,23 @@ const FeaturedBooksSection = () => {
   const { loans } = useLoanState()
   const resetFilters = useBookStore((state) => state.resetFilters)
 
-  const featuredBooks = useMemo(
-    () =>
-      books
-        .map((book) => ({
-          ...book,
-          availableCopies: getEffectiveAvailableCopies(book, loans),
-        }))
-        .sort((a, b) => {
-          const aAvailable = a.availableCopies > 0 ? 1 : 0
-          const bAvailable = b.availableCopies > 0 ? 1 : 0
-          if (aAvailable !== bAvailable) {
-            return bAvailable - aAvailable
-          }
-          if (a.rating !== b.rating) {
-            return b.rating - a.rating
-          }
-          return a.title.localeCompare(b.title)
-        })
-        .slice(0, FEATURED_BOOK_LIMIT),
-    [books, loans],
-  )
+  const featuredBooks = books
+    .map((book) => ({
+      ...book,
+      availableCopies: getEffectiveAvailableCopies(book, loans),
+    }))
+    .sort((a, b) => {
+      const aAvailable = a.availableCopies > 0 ? 1 : 0
+      const bAvailable = b.availableCopies > 0 ? 1 : 0
+      if (aAvailable !== bAvailable) {
+        return bAvailable - aAvailable
+      }
+      if (a.rating !== b.rating) {
+        return b.rating - a.rating
+      }
+      return a.title.localeCompare(b.title)
+    })
+    .slice(0, FEATURED_BOOK_LIMIT)
 
   const errorMessage = error instanceof Error ? error.message : 'Unable to load featured books.'
 

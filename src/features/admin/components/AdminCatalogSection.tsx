@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import Badge from '../../../components/ui/Badge.tsx'
 import Button from '../../../components/ui/Button.tsx'
@@ -62,46 +62,35 @@ const AdminCatalogSection = ({
   const [rating, setRating] = useState<RatingFilter>('all')
   const [currentPage, setCurrentPage] = useState(1)
 
-  const genres = useMemo(() => getBookGenres(books), [books])
+  const genres = getBookGenres(books)
   const activeGenre = genres.includes(selectedGenre) ? selectedGenre : 'All'
-  const genreOptions = useMemo(
-    () =>
-      genres.map((genre) => ({
-        value: genre,
-        label: genre === 'All' ? 'All genres' : genre,
-      })),
-    [genres],
-  )
+  const genreOptions = genres.map((genre) => ({
+    value: genre,
+    label: genre === 'All' ? 'All genres' : genre,
+  }))
 
-  const filteredBooks = useMemo(() => {
-    const matched = filterBooks(books, {
-      searchQuery,
-      selectedGenre: activeGenre,
-      availability: 'all',
-    })
+  const filteredBooks = filterBooks(books, {
+    searchQuery,
+    selectedGenre: activeGenre,
+    availability: 'all',
+  }).filter((book) => {
+    const effectiveAvailable = getEffectiveAvailableCopies(book, loans)
+    const matchesAvailability =
+      availability === 'all' ||
+      (availability === 'available' ? effectiveAvailable > 0 : effectiveAvailable === 0)
+    const matchesRating =
+      rating === 'all' ||
+      (rating === '4.5' && book.rating >= 4.5) ||
+      (rating === '4.0' && book.rating >= 4.0) ||
+      (rating === 'below-4.0' && book.rating < 4.0)
 
-    return matched.filter((book) => {
-      const effectiveAvailable = getEffectiveAvailableCopies(book, loans)
-      const matchesAvailability =
-        availability === 'all' ||
-        (availability === 'available' ? effectiveAvailable > 0 : effectiveAvailable === 0)
-      const matchesRating =
-        rating === 'all' ||
-        (rating === '4.5' && book.rating >= 4.5) ||
-        (rating === '4.0' && book.rating >= 4.0) ||
-        (rating === 'below-4.0' && book.rating < 4.0)
+    return matchesAvailability && matchesRating
+  })
 
-      return matchesAvailability && matchesRating
-    })
-  }, [books, loans, searchQuery, activeGenre, availability, rating])
-
-  const paginatedCatalog = useMemo(
-    () => paginateItems(filteredBooks, currentPage, ADMIN_CATALOG_PAGE_SIZE),
-    [filteredBooks, currentPage],
-  )
-  const paginationTokens = useMemo(
-    () => getPaginationTokens(paginatedCatalog.currentPage, paginatedCatalog.totalPages),
-    [paginatedCatalog.currentPage, paginatedCatalog.totalPages],
+  const paginatedCatalog = paginateItems(filteredBooks, currentPage, ADMIN_CATALOG_PAGE_SIZE)
+  const paginationTokens = getPaginationTokens(
+    paginatedCatalog.currentPage,
+    paginatedCatalog.totalPages,
   )
 
   const handleSearchChange = (value: string) => {
