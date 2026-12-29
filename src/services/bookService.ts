@@ -264,6 +264,9 @@ const getBooksDataUrl = (): string => {
 const isOptionalString = (value: unknown): value is string | undefined =>
   value === undefined || typeof value === 'string'
 
+const isNonEmptyString = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim().length > 0
+
 const isBookRecord = (value: unknown): value is Book => {
   if (typeof value !== 'object' || value === null) {
     return false
@@ -272,19 +275,24 @@ const isBookRecord = (value: unknown): value is Book => {
   const candidate = value as Record<string, unknown>
 
   return (
-    typeof candidate.id === 'string' &&
-    typeof candidate.title === 'string' &&
-    typeof candidate.author === 'string' &&
-    typeof candidate.genre === 'string' &&
+    isNonEmptyString(candidate.id) &&
+    isNonEmptyString(candidate.title) &&
+    isNonEmptyString(candidate.author) &&
+    isNonEmptyString(candidate.genre) &&
     typeof candidate.description === 'string' &&
     typeof candidate.publishedYear === 'number' &&
     Number.isFinite(candidate.publishedYear) &&
     typeof candidate.totalCopies === 'number' &&
-    Number.isFinite(candidate.totalCopies) &&
+    Number.isInteger(candidate.totalCopies) &&
+    candidate.totalCopies >= 1 &&
     typeof candidate.availableCopies === 'number' &&
-    Number.isFinite(candidate.availableCopies) &&
+    Number.isInteger(candidate.availableCopies) &&
+    candidate.availableCopies >= 0 &&
+    candidate.availableCopies <= candidate.totalCopies &&
     typeof candidate.rating === 'number' &&
     Number.isFinite(candidate.rating) &&
+    candidate.rating >= 0 &&
+    candidate.rating <= 5 &&
     isOptionalString(candidate.coverImage) &&
     isOptionalString(candidate.isbn)
   )
