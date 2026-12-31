@@ -7,11 +7,12 @@ import type {
   BookInput,
   BookSortOption,
   BookValidationResult,
-  PaginationToken,
 } from '../types/book.ts'
 import type { LoanRecord } from '../types/loan.ts'
+import { getPaginationTokens, paginateItems } from './paginationService.ts'
 
-const DEFAULT_PAGE_SIZE = 6
+export { getPaginationTokens }
+
 const MIN_PUBLISHED_YEAR = 1450
 const SIMULATED_CRUD_DELAY_MS = 80
 const ISBN_PATTERN = /^(?:\d{9}[\dX]|\d{13})$/i
@@ -21,6 +22,15 @@ let updatedBooksById = new Map<string, Book>()
 let deletedBookIds = new Set<string>()
 let knownBaseBookIds: Set<string> | null = null
 let bookSequence = 0
+
+export const AVAILABILITY_FILTER_OPTIONS: readonly {
+  value: 'all' | 'available' | 'on-loan'
+  label: string
+}[] = [
+  { value: 'all', label: 'Availability: All' },
+  { value: 'available', label: 'Availability: Available' },
+  { value: 'on-loan', label: 'Availability: On loan' },
+]
 
 export const EMPTY_BOOK_FORM_VALUES: BookFormValues = {
   title: '',
@@ -63,7 +73,8 @@ export const bookToFormValues = (book: Book): BookFormValues => ({
   coverImage: book.coverImage ?? '',
 })
 
-const isValidCoverImage = (value: string): boolean => {
+/** Returns true only for relative root paths (excluding protocol-relative `//`) or http(s) URLs. */
+export const isValidCoverImage = (value: string): boolean => {
   if (value.startsWith('/') && !value.startsWith('//')) {
     return value.length > 1
   }
@@ -241,7 +252,7 @@ const bookExistsInOverlay = (id: string): boolean => {
   if (createdBooks.some((book) => book.id === id) || updatedBooksById.has(id)) {
     return true
   }
-  return knownBaseBookIds === null || knownBaseBookIds.has(id)
+  return knownBaseBookIds !== null && knownBaseBookIds.has(id)
 }
 
 const getBooksDataUrl = (): string => {
@@ -253,6 +264,9 @@ const getBooksDataUrl = (): string => {
 const isOptionalString = (value: unknown): value is string | undefined =>
   value === undefined || typeof value === 'string'
 
+const isNonEmptyString = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim().length > 0
+
 const isBookRecord = (value: unknown): value is Book => {
   if (typeof value !== 'object' || value === null) {
     return false
@@ -261,19 +275,24 @@ const isBookRecord = (value: unknown): value is Book => {
   const candidate = value as Record<string, unknown>
 
   return (
-    typeof candidate.id === 'string' &&
-    typeof candidate.title === 'string' &&
-    typeof candidate.author === 'string' &&
-    typeof candidate.genre === 'string' &&
+    isNonEmptyString(candidate.id) &&
+    isNonEmptyString(candidate.title) &&
+    isNonEmptyString(candidate.author) &&
+    isNonEmptyString(candidate.genre) &&
     typeof candidate.description === 'string' &&
     typeof candidate.publishedYear === 'number' &&
     Number.isFinite(candidate.publishedYear) &&
     typeof candidate.totalCopies === 'number' &&
-    Number.isFinite(candidate.totalCopies) &&
+    Number.isInteger(candidate.totalCopies) &&
+    candidate.totalCopies >= 1 &&
     typeof candidate.availableCopies === 'number' &&
-    Number.isFinite(candidate.availableCopies) &&
+    Number.isInteger(candidate.availableCopies) &&
+    candidate.availableCopies >= 0 &&
+    candidate.availableCopies <= candidate.totalCopies &&
     typeof candidate.rating === 'number' &&
     Number.isFinite(candidate.rating) &&
+    candidate.rating >= 0 &&
+    candidate.rating <= 5 &&
     isOptionalString(candidate.coverImage) &&
     isOptionalString(candidate.isbn)
   )
@@ -460,58 +479,7 @@ export const paginateBooks = (
   totalPages: number
   startIndex: number
   endIndex: number
-} => {
-  const flooredSize = Number.isFinite(pageSize) ? Math.floor(pageSize) : 0
-  const safePageSize = flooredSize > 0 ? flooredSize : DEFAULT_PAGE_SIZE
-
-  if (books.length === 0) {
-    return {
-      items: [],
-      currentPage: 1,
-      totalPages: 1,
-      startIndex: 0,
-      endIndex: 0,
-    }
-  }
-
-  const totalPages = Math.max(1, Math.ceil(books.length / safePageSize))
-  const flooredPage = Number.isFinite(requestedPage) ? Math.floor(requestedPage) : 1
-  const currentPage = Math.min(Math.max(1, flooredPage), totalPages)
-  const offset = (currentPage - 1) * safePageSize
-  const items = books.slice(offset, offset + safePageSize)
-
-  return {
-    items,
-    currentPage,
-    totalPages,
-    startIndex: offset + 1,
-    endIndex: offset + items.length,
-  }
-}
-
-/** Builds compact pagination tokens with ellipsis for large page counts. */
-export const getPaginationTokens = (currentPage: number, totalPages: number): PaginationToken[] => {
-  if (totalPages <= 1) {
-    return []
-  }
-
-  if (totalPages <= 7) {
-    return Array.from({ length: totalPages }, (_, index) => index + 1)
-  }
-
-  const flooredPage = Number.isFinite(currentPage) ? Math.floor(currentPage) : 1
-  const safePage = Math.min(Math.max(1, flooredPage), totalPages)
-
-  if (safePage <= 3) {
-    return [1, 2, 3, 4, 'ellipsis', totalPages]
-  }
-
-  if (safePage >= totalPages - 2) {
-    return [1, 'ellipsis', totalPages - 3, totalPages - 2, totalPages - 1, totalPages]
-  }
-
-  return [1, 'ellipsis', safePage - 1, safePage, safePage + 1, 'ellipsis', totalPages]
-}
+} => paginateItems(books, requestedPage, pageSize)
 
 /** Composes filtering, sorting, pagination, and genre extraction into a catalog view model. */
 export const getBookCatalogView = (
@@ -519,7 +487,8 @@ export const getBookCatalogView = (
   params: BookFilterCriteria & { currentPage: number; pageSize: number },
 ): BookCatalogView => {
   const genres = getBookGenres(books)
-  const filteredBooks = filterBooks(books, params)
+  const effectiveGenre = genres.includes(params.selectedGenre) ? params.selectedGenre : 'All'
+  const filteredBooks = filterBooks(books, { ...params, selectedGenre: effectiveGenre })
   const sortedBooks = sortBooks(filteredBooks, params.sortBy)
   const paginated = paginateBooks(sortedBooks, params.currentPage, params.pageSize)
   const paginationTokens = getPaginationTokens(paginated.currentPage, paginated.totalPages)

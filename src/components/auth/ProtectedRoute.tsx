@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { resolvePostAuthDestination } from '../../services/authService.ts'
-import { useAuthState } from '../../stores/useAuthStore.ts'
+import { useAuthStore } from '../../stores/useAuthStore.ts'
 import type { UserRole } from '../../types/auth.ts'
 
 export interface ProtectedRouteProps {
@@ -22,7 +22,8 @@ export const ProtectedRoute = ({
   children,
 }: ProtectedRouteProps) => {
   const location = useLocation()
-  const { user, isAuthenticated } = useAuthState()
+  const user = useAuthStore((state) => state.user)
+  const isAuthenticated = useAuthStore((state) => Boolean(state.user && state.token))
 
   if (!isAuthenticated || !user) {
     return <Navigate to={redirectTo} replace state={{ from: location }} />
@@ -47,7 +48,8 @@ export interface GuestRouteProps {
 
 const GuestRouteBoundary = ({ children }: GuestRouteProps) => {
   const location = useLocation()
-  const { user, isAuthenticated } = useAuthState()
+  const user = useAuthStore((state) => state.user)
+  const isAuthenticated = useAuthStore((state) => Boolean(state.user && state.token))
   const [startedAsGuest] = useState(() => !isAuthenticated)
 
   if (isAuthenticated && user && !startedAsGuest) {

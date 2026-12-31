@@ -32,6 +32,9 @@ const isMemberStatus = (value: unknown): value is MemberStatus =>
 const isOptionalString = (value: unknown): value is string | undefined =>
   value === undefined || typeof value === 'string'
 
+const isNonEmptyString = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim().length > 0
+
 const isMemberRecord = (value: unknown): value is Member => {
   if (typeof value !== 'object' || value === null) {
     return false
@@ -40,12 +43,13 @@ const isMemberRecord = (value: unknown): value is Member => {
   const candidate = value as Record<string, unknown>
 
   return (
-    typeof candidate.id === 'string' &&
-    typeof candidate.name === 'string' &&
-    typeof candidate.email === 'string' &&
+    isNonEmptyString(candidate.id) &&
+    isNonEmptyString(candidate.name) &&
+    isNonEmptyString(candidate.email) &&
     isOptionalString(candidate.username) &&
     isUserRole(candidate.role) &&
     typeof candidate.joinedAt === 'string' &&
+    !Number.isNaN(Date.parse(candidate.joinedAt)) &&
     isMemberStatus(candidate.status)
   )
 }

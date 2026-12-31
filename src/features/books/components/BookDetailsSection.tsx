@@ -3,6 +3,7 @@ import checkGlyph from '../../../assets/icons/check-glyph.svg'
 import Badge from '../../../components/ui/Badge.tsx'
 import BookCover from '../../../components/ui/BookCover.tsx'
 import Button from '../../../components/ui/Button.tsx'
+import { getButtonClasses } from '../../../components/ui/buttonStyles.ts'
 import Feedback, { SearchGlyphIcon } from '../../../components/ui/Feedback.tsx'
 import {
   LOAN_PERIOD_DAYS,
@@ -39,11 +40,9 @@ export interface BookDetailsSectionProps {
   onOpenReturnDialog: () => void
 }
 
-const SECONDARY_LINK_CLASS_NAME =
-  'inline-flex min-h-[48px] w-full items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[22px] py-[13px] text-[14px] leading-[1.45] font-semibold text-[var(--color-accent)] transition hover:bg-[var(--color-tint)]/50 md:w-auto'
+const SECONDARY_LINK_CLASS_NAME = getButtonClasses('secondary', 'w-full md:w-auto')
 
-const PRIMARY_LINK_CLASS_NAME =
-  'inline-flex min-h-[48px] items-center justify-center rounded-[8px] bg-[var(--color-accent)] px-[22px] py-[13px] text-[14px] leading-[1.45] font-semibold text-[var(--color-on-accent)] transition hover:opacity-95'
+const PRIMARY_LINK_CLASS_NAME = getButtonClasses('primary')
 
 const BookDetailsSection = ({
   book,
@@ -68,7 +67,7 @@ const BookDetailsSection = ({
 
   if (isLoading) {
     return (
-      <div className="mx-auto flex min-h-screen w-full max-w-[1440px] flex-col gap-[24px] px-[24px] py-[36px] md:px-[40px] lg:px-[64px] xl:px-[96px]">
+      <div className="mx-auto flex min-h-[40vh] w-full max-w-[1440px] flex-col gap-[24px] px-[24px] py-[36px] md:px-[40px] lg:px-[64px] xl:px-[96px]">
         <Feedback
           variant="loading"
           title="Finding your next read…"
@@ -131,20 +130,22 @@ const BookDetailsSection = ({
     { label: 'Loan period', value: `${LOAN_PERIOD_DAYS} days · Free to borrow` },
   ]
 
+  const isUnavailable = effectiveAvailableCopies <= 0
+
   const availabilityMessage = activeLoan
     ? `You have this book on loan · Due ${formatLoanDisplayDate(activeLoan.dueDate)}`
     : effectiveAvailableCopies > 0
       ? `${effectiveAvailableCopies} of ${book.totalCopies} copies ready for their next reader`
       : `All ${book.totalCopies} copies are currently on loan`
 
-  const helperCaption = !isAuthenticated
-    ? `Sign in to borrow. You can have up to ${MAX_ACTIVE_LOANS} active loans.`
-    : activeLoan
-      ? `Borrowed on ${formatLoanDisplayDate(activeLoan.borrowedAt)}. Return anytime within ${LOAN_PERIOD_DAYS} days.`
-      : eligibility.reason === 'loan-limit-reached'
-        ? `You’ve reached the limit of ${MAX_ACTIVE_LOANS} active loans. Return a book to borrow another.`
-        : eligibility.reason === 'unavailable'
-          ? 'All copies are currently on loan. Check back soon.'
+  const helperCaption = activeLoan
+    ? `Borrowed on ${formatLoanDisplayDate(activeLoan.borrowedAt)}. Return anytime within ${LOAN_PERIOD_DAYS} days.`
+    : isUnavailable
+      ? 'All copies are currently on loan. Check back soon.'
+      : !isAuthenticated
+        ? `Sign in to borrow. You can have up to ${MAX_ACTIVE_LOANS} active loans.`
+        : eligibility.reason === 'loan-limit-reached'
+          ? `You’ve reached the limit of ${MAX_ACTIVE_LOANS} active loans. Return a book to borrow another.`
           : `You can borrow ${eligibility.remainingSlots} more ${eligibility.remainingSlots === 1 ? 'book' : 'books'}. Your next chapter is ready.`
 
   return (
@@ -213,13 +214,15 @@ const BookDetailsSection = ({
             </dl>
 
             <div className="flex w-full items-start gap-[8px]">
-              <img
-                src={checkGlyph}
-                alt=""
-                width={24}
-                height={24}
-                className="icon-adaptive size-6 shrink-0"
-              />
+              {(activeLoan || !isUnavailable) && (
+                <img
+                  src={checkGlyph}
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="icon-adaptive size-6 shrink-0"
+                />
+              )}
               <p className="flex-1 text-[14px] leading-[1.55] font-medium text-[var(--color-accent)]">
                 {availabilityMessage}
               </p>
@@ -238,6 +241,7 @@ const BookDetailsSection = ({
               {!isAuthenticated ? (
                 <Button
                   variant="primary"
+                  disabled={isUnavailable}
                   onClick={onGuestBorrowAttempt}
                   className="w-full md:w-auto"
                 >
@@ -274,7 +278,7 @@ const BookDetailsSection = ({
 
             <p className="text-[12px] leading-[1.55] text-[var(--color-muted)]">{helperCaption}</p>
 
-            {guestNoticeVisible && !isAuthenticated && (
+            {guestNoticeVisible && !isAuthenticated && !isUnavailable && (
               <div
                 role="status"
                 aria-label="Member sign-in required"
@@ -291,7 +295,7 @@ const BookDetailsSection = ({
                   <Link
                     to="/register"
                     state={{ from: location }}
-                    className="inline-flex min-h-[48px] items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[22px] py-[13px] text-[14px] leading-[1.45] font-semibold text-[var(--color-accent)] transition hover:bg-[var(--color-tint)]/50"
+                    className={getButtonClasses('secondary')}
                   >
                     Join the library
                   </Link>

@@ -7,14 +7,13 @@ import type { AuthSession, AuthUser, LoginCredentials, RegisterPayload } from '.
 interface AuthState {
   user: AuthUser | null
   token: string | null
-  isSubmitting: boolean
-  authError: string | null
   setSession: (session: AuthSession) => void
   clearSession: () => void
-  clearAuthError: () => void
   login: (credentials: LoginCredentials) => Promise<AuthSession>
   register: (payload: RegisterPayload) => Promise<AuthSession>
 }
+
+let authAttemptId = 0
 
 /**
  * Zustand store managing BookTrail's simulated client-side authentication session.
@@ -31,48 +30,33 @@ interface AuthState {
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   token: null,
-  isSubmitting: false,
-  authError: null,
-  setSession: ({ user, token }) => set({ user, token, authError: null }),
-  clearSession: () => set({ user: null, token: null, authError: null, isSubmitting: false }),
-  clearAuthError: () => set({ authError: null }),
+  setSession: ({ user, token }) => {
+    authAttemptId += 1
+    set({ user, token })
+  },
+  clearSession: () => {
+    authAttemptId += 1
+    set({ user: null, token: null })
+  },
   login: async (credentials) => {
-    set({ isSubmitting: true, authError: null })
-    try {
-      const session = await simulateLogin(credentials)
-      recordMemberLogin(session.user)
-      set({
-        user: session.user,
-        token: session.token,
-        isSubmitting: false,
-        authError: null,
-      })
+    const attemptId = ++authAttemptId
+    const session = await simulateLogin(credentials)
+    if (attemptId !== authAttemptId) {
       return session
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Unable to sign in. Please try again.'
-      set({ isSubmitting: false, authError: message })
-      throw error
     }
+    recordMemberLogin(session.user)
+    set({ user: session.user, token: session.token })
+    return session
   },
   register: async (payload) => {
-    set({ isSubmitting: true, authError: null })
-    try {
-      const session = await simulateRegister(payload)
-      registerMemberRecord(session.user)
-      set({
-        user: session.user,
-        token: session.token,
-        isSubmitting: false,
-        authError: null,
-      })
+    const attemptId = ++authAttemptId
+    const session = await simulateRegister(payload)
+    if (attemptId !== authAttemptId) {
       return session
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Unable to create your account. Please try again.'
-      set({ isSubmitting: false, authError: message })
-      throw error
     }
+    registerMemberRecord(session.user)
+    set({ user: session.user, token: session.token })
+    return session
   },
 }))
 
@@ -83,11 +67,8 @@ export const useAuthState = () =>
       user: state.user,
       token: state.token,
       isAuthenticated: Boolean(state.user && state.token),
-      isSubmitting: state.isSubmitting,
-      authError: state.authError,
       setSession: state.setSession,
       clearSession: state.clearSession,
-      clearAuthError: state.clearAuthError,
       login: state.login,
       register: state.register,
     })),

@@ -2,6 +2,7 @@ import BookCollectionSection from '../features/books/components/BookCollectionSe
 import BookExploreIntro from '../features/books/components/BookExploreIntro.tsx'
 import BookFiltersBar from '../features/books/components/BookFiltersBar.tsx'
 import { useBookCatalog } from '../hooks/useBookCatalog.ts'
+import { scrollToTarget } from '../services/scrollService.ts'
 
 const BookListPage = () => {
   const {
@@ -34,8 +35,7 @@ const BookListPage = () => {
   const handlePageChange = (page: number) => {
     setCurrentPage(page)
     if (page !== currentPage) {
-      const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' })
+      scrollToTarget('book-collection-section')
     }
   }
 

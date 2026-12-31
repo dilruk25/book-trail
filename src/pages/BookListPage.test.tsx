@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as bookService from '../services/bookService.ts'
 import { useBookStore } from '../stores/useBookStore.ts'
@@ -295,19 +295,51 @@ describe('BookListPage', () => {
     expect(screen.getByRole('heading', { name: 'Deep Work' })).toBeInTheDocument()
   })
 
-  it('should scroll to top when changing page and skip scrolling on active page click', async () => {
+  it('should scroll to top of books section when changing page and skip scrolling on active page click', async () => {
     const user = userEvent.setup()
-    const scrollSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const scrollIntoView = vi.fn()
     vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(paginatedMockBooks)
 
     renderBookListPage()
     await screen.findByText('Showing 1–6 of 8 books')
 
-    await user.click(screen.getByRole('button', { name: 'Next →' }))
-    expect(scrollSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
+    const section = document.getElementById('book-collection-section')
+    expect(section).not.toBeNull()
+    section!.scrollIntoView = scrollIntoView
 
-    scrollSpy.mockClear()
+    await user.click(screen.getByRole('button', { name: 'Next →' }))
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
+
+    scrollIntoView.mockClear()
     await user.click(screen.getByRole('button', { name: '2' }))
-    expect(scrollSpy).not.toHaveBeenCalled()
+    expect(scrollIntoView).not.toHaveBeenCalled()
+  })
+
+  it('should focus the search input and preserve unrelated location state keys', async () => {
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(mockBooks)
+    let capturedState: unknown
+
+    const StateProbe = () => {
+      capturedState = useLocation().state
+      return null
+    }
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter
+          initialEntries={[{ pathname: '/books', state: { focusSearch: true, from: '/about' } }]}
+        >
+          <StateProbe />
+          <BookListPage />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    expect(screen.getByLabelText('Search books by title or author')).toHaveFocus()
+    expect(capturedState).toEqual({ from: '/about' })
   })
 })

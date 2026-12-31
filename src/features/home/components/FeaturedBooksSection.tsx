@@ -1,7 +1,7 @@
-import { useMemo } from 'react'
 import { Link } from 'react-router'
 import BookCard from '../../../components/ui/BookCard.tsx'
 import Button from '../../../components/ui/Button.tsx'
+import { getButtonClasses } from '../../../components/ui/buttonStyles.ts'
 import Feedback from '../../../components/ui/Feedback.tsx'
 import { useBooksQuery } from '../../../hooks/useBooksQuery.ts'
 import { getEffectiveAvailableCopies } from '../../../services/loanService.ts'
@@ -15,27 +15,23 @@ const FeaturedBooksSection = () => {
   const { loans } = useLoanState()
   const resetFilters = useBookStore((state) => state.resetFilters)
 
-  const featuredBooks = useMemo(
-    () =>
-      books
-        .map((book) => ({
-          ...book,
-          availableCopies: getEffectiveAvailableCopies(book, loans),
-        }))
-        .sort((a, b) => {
-          const aAvailable = a.availableCopies > 0 ? 1 : 0
-          const bAvailable = b.availableCopies > 0 ? 1 : 0
-          if (aAvailable !== bAvailable) {
-            return bAvailable - aAvailable
-          }
-          if (a.rating !== b.rating) {
-            return b.rating - a.rating
-          }
-          return a.title.localeCompare(b.title)
-        })
-        .slice(0, FEATURED_BOOK_LIMIT),
-    [books, loans],
-  )
+  const featuredBooks = books
+    .map((book) => ({
+      ...book,
+      availableCopies: getEffectiveAvailableCopies(book, loans),
+    }))
+    .sort((a, b) => {
+      const aAvailable = a.availableCopies > 0 ? 1 : 0
+      const bAvailable = b.availableCopies > 0 ? 1 : 0
+      if (aAvailable !== bAvailable) {
+        return bAvailable - aAvailable
+      }
+      if (a.rating !== b.rating) {
+        return b.rating - a.rating
+      }
+      return a.title.localeCompare(b.title)
+    })
+    .slice(0, FEATURED_BOOK_LIMIT)
 
   const errorMessage = error instanceof Error ? error.message : 'Unable to load featured books.'
 
@@ -63,7 +59,7 @@ const FeaturedBooksSection = () => {
             onClick={resetFilters}
             className="inline-flex min-h-[44px] items-center self-start text-[14px] leading-[1.45] font-medium text-[var(--color-accent)] hover:underline md:self-auto"
           >
-            View full catalog →
+            Explore all books →
           </Link>
         </div>
 
@@ -97,11 +93,7 @@ const FeaturedBooksSection = () => {
             title="No featured books available yet."
             message="Visit the catalog to browse all titles on the shelf."
             action={
-              <Link
-                to="/books"
-                onClick={resetFilters}
-                className="inline-flex min-h-[48px] items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[22px] py-[13px] text-[14px] font-semibold text-[var(--color-accent)] transition hover:bg-[var(--color-tint)]/50"
-              >
+              <Link to="/books" onClick={resetFilters} className={getButtonClasses('secondary')}>
                 View full catalog
               </Link>
             }

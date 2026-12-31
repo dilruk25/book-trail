@@ -8,13 +8,16 @@ import { useAuthRedirect } from '../hooks/useAuthRedirect.ts'
 import AuthFormShell from './AuthFormShell.tsx'
 
 const LoginForm = () => {
-  const { isSubmitting, authError, clearAuthError, login } = useAuthState()
-  const { fromState, successMessage, isRedirecting, startRedirect } =
-    useAuthRedirect(clearAuthError)
+  const { login } = useAuthState()
+  const { fromState, successMessage, isRedirecting, startRedirect } = useAuthRedirect()
 
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [authError, setAuthError] = useState<string | null>(null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [touched, setTouched] = useState({ email: false, password: false })
+
+  const clearAuthError = () => setAuthError(null)
 
   const validation = validateLoginForm({ email, password })
   const emailError = touched.email ? validation.errors.email : undefined
@@ -30,14 +33,18 @@ const LoginForm = () => {
       return
     }
 
+    setIsSubmitting(true)
+    setAuthError(null)
     try {
       const session = await login({ email, password })
       startRedirect(
         `Welcome back, ${session.user.name}. Taking you to your library…`,
         session.user.role,
       )
-    } catch {
-      // Error state is managed by useAuthStore and displayed via Feedback alert.
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : 'Unable to sign in. Please try again.')
+    } finally {
+      setIsSubmitting(false)
     }
   }
 

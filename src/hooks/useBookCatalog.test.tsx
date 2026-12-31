@@ -197,4 +197,19 @@ describe('useBookCatalog', () => {
 
     expect(result.current.items.map((b) => b.id)).toEqual(['BK-001'])
   })
+
+  it('falls back to All when the selected genre no longer exists in the catalog', async () => {
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(mockBooks)
+    useBookStore.getState().setSelectedGenre('Deleted Genre')
+
+    const { result } = renderHook(() => useBookCatalog(), {
+      wrapper: createWrapper(),
+    })
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false))
+
+    expect(result.current.selectedGenre).toBe('All')
+    expect(result.current.totalFilteredCount).toBe(8)
+    expect(result.current.items).toHaveLength(6)
+  })
 })

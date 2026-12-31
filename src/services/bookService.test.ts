@@ -128,6 +128,24 @@ describe('bookService', () => {
       await expect(fetchBooks()).rejects.toThrow('Invalid books data format')
     })
 
+    it('fetchBooks_whenRecordViolatesDomainBounds_throwsError', async () => {
+      const invalidCases = [
+        { ...sampleBooks[0], id: '   ' },
+        { ...sampleBooks[0], totalCopies: 0, availableCopies: 0 },
+        { ...sampleBooks[0], totalCopies: 2, availableCopies: 3 },
+        { ...sampleBooks[0], rating: 5.5 },
+      ]
+
+      for (const invalidBook of invalidCases) {
+        vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+          ok: true,
+          json: async () => [invalidBook],
+        } as Response)
+
+        await expect(fetchBooks()).rejects.toThrow('Invalid books data format')
+      }
+    })
+
     it('fetchBooks_whenBaseUrlIsConfigured_requestsPublicDataPath', async () => {
       vi.stubEnv('BASE_URL', '/book-trail/')
       const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
@@ -644,6 +662,25 @@ describe('bookService', () => {
           [activeLoan, { ...activeLoan, id: 'LN-2', userId: 'USR-2' }],
         ),
       ).rejects.toThrow('Total copies cannot be less than 2 active loans.')
+    })
+
+    it('rejects updating or deleting unknown IDs before the catalog has been fetched', async () => {
+      resetSimulatedBookMutations()
+
+      await expect(
+        updateBook('FAKE-ID', {
+          title: 'Ghost Book',
+          author: 'Unknown',
+          genre: 'Fiction',
+          description: 'Should not exist.',
+          publishedYear: 2020,
+          totalCopies: 1,
+          availableCopies: 1,
+          rating: 4,
+        }),
+      ).rejects.toThrow('Book could not be found.')
+
+      await expect(deleteBook('FAKE-ID')).rejects.toThrow('Book could not be found.')
     })
   })
 })

@@ -7,6 +7,11 @@ on:
       - develop
       - 'feature/**'
       - 'bugfix/**'
+      - 'hotfix/**'
+      - 'refactor/**'
+      - 'chore/**'
+      - 'tests/**'
+      - 'release/**'
   pull_request:
     branches:
       - main

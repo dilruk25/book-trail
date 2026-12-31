@@ -1,9 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { Link, MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.tsx'
+import ScrollLink from './components/ui/ScrollLink.tsx'
+import { memberQueryKeys } from './hooks/useMembersQuery.ts'
 import { resetSimulatedAuthAccounts } from './services/authService.ts'
 import * as bookService from './services/bookService.ts'
 import { resetSimulatedMemberState } from './services/memberService.ts'
@@ -259,18 +261,19 @@ describe('App routing', () => {
 
   it('returns a guest who clicks Log in to borrow back to the BookDetailsPage after login', async () => {
     const user = userEvent.setup()
-    vi.spyOn(bookService, 'getBookById').mockResolvedValue({
-      id: 'BK-001',
-      title: 'Atomic Habits',
-      author: 'James Clear',
-      genre: 'Self-help',
-      description: 'A practical guide to building good habits.',
-      publishedYear: 2018,
-      totalCopies: 5,
-      availableCopies: 3,
-      rating: 4.8,
-    })
-    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue([])
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue([
+      {
+        id: 'BK-001',
+        title: 'Atomic Habits',
+        author: 'James Clear',
+        genre: 'Self-help',
+        description: 'A practical guide to building good habits.',
+        publishedYear: 2018,
+        totalCopies: 5,
+        availableCopies: 3,
+        rating: 4.8,
+      },
+    ])
 
     renderAtRoute('/books/BK-001')
 
@@ -561,5 +564,134 @@ describe('App routing', () => {
       await screen.findByRole('heading', { name: 'Find your next great read.' }),
     ).toBeInTheDocument()
     expect(scrollSpy).toHaveBeenCalledWith({ top: 0, behavior: 'auto' })
+  })
+
+  it('scrolls to hash target on forward route navigation', async () => {
+    const user = userEvent.setup()
+    const section = document.createElement('section')
+    section.id = 'custom-target'
+    const scrollIntoView = vi.fn()
+    section.scrollIntoView = scrollIntoView
+    document.body.appendChild(section)
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/']}>
+          <ScrollLink to="/about#custom-target">Jump to target</ScrollLink>
+          <App />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    await user.click(screen.getByRole('link', { name: 'Jump to target' }))
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'About BookTrail',
+      }),
+    ).toBeInTheDocument()
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' })
+
+    section.remove()
+  })
+  it('resets stale catalog filters when clicking Explore books in Navbar', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue([])
+    useBookStore.getState().setSearchQuery('stale query')
+    useBookStore.getState().setSelectedGenre('Fiction')
+    useBookStore.getState().setCurrentPage(2)
+
+    renderAtRoute('/about')
+
+    const mainNav = screen.getByRole('navigation', { name: 'Main navigation' })
+    await user.click(within(mainNav).getByRole('link', { name: 'Explore books' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Find your next great read.' }),
+    ).toBeInTheDocument()
+    expect(useBookStore.getState().searchQuery).toBe('')
+    expect(useBookStore.getState().selectedGenre).toBe('All')
+    expect(useBookStore.getState().currentPage).toBe(1)
+  })
+
+  it('re-scrolls to the same hash target when a plain Link is clicked again', async () => {
+    const user = userEvent.setup()
+    const section = document.createElement('section')
+    section.id = 'repeat-target'
+    const scrollIntoView = vi.fn()
+    section.scrollIntoView = scrollIntoView
+    document.body.appendChild(section)
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/about#repeat-target']}>
+          <Link to="/about#repeat-target">Jump again</Link>
+          <App />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    const link = screen.getByRole('link', { name: 'Jump again' })
+    await user.click(link)
+    await user.click(link)
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(2)
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'auto', block: 'start' })
+
+    section.remove()
+  })
+
+  it('removes cached members data from QueryClient when logging out', async () => {
+    const user = userEvent.setup()
+    useAuthStore.getState().setSession({
+      user: {
+        id: 'ADM-1',
+        name: 'Kamal Dassanayake',
+        email: 'kamal24@gmail.com',
+        role: 'admin',
+      },
+      token: 'bt-sim-admin-test',
+    })
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    queryClient.setQueryData(memberQueryKeys.all, [
+      {
+        id: 'USR-1',
+        name: 'Dilruk Jayasinghe',
+        email: 'dilruk@gmail.com',
+        role: 'member',
+        joinedAt: '2026-01-10T09:00:00.000Z',
+        status: 'active',
+        lastLoginAt: null,
+        loginCount: 0,
+      },
+    ])
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/about']}>
+          <App />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    expect(queryClient.getQueryData(memberQueryKeys.all)).toBeDefined()
+
+    await user.click(screen.getByRole('button', { name: 'Log out' }))
+    const logoutDialog = screen.getByRole('dialog', { name: 'Log out?' })
+    await user.click(within(logoutDialog).getByRole('button', { name: 'Log out' }))
+
+    expect(useAuthStore.getState().user).toBeNull()
+    expect(queryClient.getQueryData(memberQueryKeys.all)).toBeUndefined()
   })
 })

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useParams } from 'react-router'
 import BookDetailsSection, {
   type LoanActionFeedback,
@@ -6,7 +6,7 @@ import BookDetailsSection, {
 import BookLoanDialog, {
   type BookLoanDialogMode,
 } from '../features/books/components/BookLoanDialog.tsx'
-import { useBookByIdQuery, useBooksQuery } from '../hooks/useBooksQuery.ts'
+import { useBooksQuery } from '../hooks/useBooksQuery.ts'
 import { getRelatedBooks } from '../services/bookService.ts'
 import {
   evaluateBorrowEligibility,
@@ -14,7 +14,7 @@ import {
   getActiveLoanForBook,
   getEffectiveAvailableCopies,
 } from '../services/loanService.ts'
-import { useAuthState } from '../stores/useAuthStore.ts'
+import { useAuthStore } from '../stores/useAuthStore.ts'
 import { useLoanState } from '../stores/useLoanStore.ts'
 
 const BookDetailsPage = () => {
@@ -22,27 +22,34 @@ const BookDetailsPage = () => {
   const normalizedId = id?.trim() ?? ''
   const isInvalidId = normalizedId.length === 0
 
-  const { data: book, isLoading, isError, error, refetch } = useBookByIdQuery(normalizedId)
-  const { data: allBooks } = useBooksQuery()
-  const { user, isAuthenticated } = useAuthState()
+  const {
+    data: allBooks,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useBooksQuery({ enabled: !isInvalidId })
+  const user = useAuthStore((state) => state.user)
+  const isAuthenticated = useAuthStore((state) => Boolean(state.user && state.token))
   const { loans, borrowBook, returnBook } = useLoanState()
 
-  const [activeDialog, setActiveDialog] = useState<BookLoanDialogMode | null>(null)
+  const [activeDialog, setActiveDialog] = useState<{
+    mode: BookLoanDialogMode
+    bookId: string
+  } | null>(null)
   const [isSubmittingLoan, setIsSubmittingLoan] = useState(false)
-  const [loanActionError, setLoanActionError] = useState<string | null>(null)
+  const [loanActionError, setLoanActionError] = useState<{
+    message: string
+    bookId: string
+  } | null>(null)
   const [actionFeedback, setActionFeedback] = useState<
     (LoanActionFeedback & { bookId: string }) | null
   >(null)
   const [guestNoticeBookId, setGuestNoticeBookId] = useState<string | null>(null)
 
-  const resolvedBook = book ?? null
+  const resolvedBook = allBooks?.find((item) => item.id === normalizedId) ?? null
 
-  const relatedBooks = useMemo(() => {
-    if (!resolvedBook || !allBooks) {
-      return []
-    }
-    return getRelatedBooks(allBooks, resolvedBook, 3)
-  }, [allBooks, resolvedBook])
+  const relatedBooks = resolvedBook && allBooks ? getRelatedBooks(allBooks, resolvedBook, 3) : []
 
   const effectiveAvailableCopies = resolvedBook
     ? getEffectiveAvailableCopies(resolvedBook, loans)
@@ -69,34 +76,36 @@ const BookDetailsPage = () => {
   }
 
   const handleConfirmDialog = async () => {
-    if (!resolvedBook || !user || !activeDialog) {
+    if (!resolvedBook || !user || !activeDialog || activeDialog.bookId !== normalizedId) {
       return
     }
 
+    const targetBookId = resolvedBook.id
     setIsSubmittingLoan(true)
     setLoanActionError(null)
 
     try {
-      if (activeDialog === 'borrow') {
+      if (activeDialog.mode === 'borrow') {
         const createdLoan = await borrowBook(resolvedBook, user.id)
         setActionFeedback({
-          bookId: resolvedBook.id,
+          bookId: targetBookId,
           title: 'You’re ready to start reading.',
           message: `${resolvedBook.title} is now on your shelf. Please return it by ${formatLoanDisplayDate(createdLoan.dueDate)}.`,
         })
       } else if (activeLoan) {
         await returnBook(activeLoan.id)
         setActionFeedback({
-          bookId: resolvedBook.id,
+          bookId: targetBookId,
           title: 'Book returned to the shelf.',
           message: `${resolvedBook.title} has been moved to your borrowing history.`,
         })
       }
-      setActiveDialog(null)
+      setActiveDialog((prev) => (prev?.bookId === targetBookId ? null : prev))
     } catch (err) {
-      setLoanActionError(
-        err instanceof Error ? err.message : 'Unable to complete your library request.',
-      )
+      setLoanActionError({
+        bookId: targetBookId,
+        message: err instanceof Error ? err.message : 'Unable to complete your library request.',
+      })
     } finally {
       setIsSubmittingLoan(false)
     }
@@ -131,22 +140,22 @@ const BookDetailsPage = () => {
         onOpenBorrowDialog={() => {
           setLoanActionError(null)
           setActionFeedback(null)
-          setActiveDialog('borrow')
+          setActiveDialog({ mode: 'borrow', bookId: normalizedId })
         }}
         onOpenReturnDialog={() => {
           setLoanActionError(null)
           setActionFeedback(null)
-          setActiveDialog('return')
+          setActiveDialog({ mode: 'return', bookId: normalizedId })
         }}
       />
 
       {resolvedBook && (
         <BookLoanDialog
-          mode={activeDialog}
+          mode={activeDialog?.bookId === normalizedId ? activeDialog.mode : null}
           bookTitle={resolvedBook.title}
           activeLoanCount={eligibility.activeLoanCount}
           isSubmitting={isSubmittingLoan}
-          errorMessage={loanActionError}
+          errorMessage={loanActionError?.bookId === normalizedId ? loanActionError.message : null}
           onConfirm={() => {
             void handleConfirmDialog()
           }}

@@ -1,18 +1,19 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import Badge from '../components/ui/Badge.tsx'
 import Button from '../components/ui/Button.tsx'
+import { getButtonClasses } from '../components/ui/buttonStyles.ts'
 import Feedback from '../components/ui/Feedback.tsx'
 import {
   MAX_ACTIVE_LOANS,
   formatLoanDisplayDate,
   getActiveLoansForUser,
 } from '../services/loanService.ts'
-import { useAuthState } from '../stores/useAuthStore.ts'
+import { useAuthStore } from '../stores/useAuthStore.ts'
 import { useLoanState } from '../stores/useLoanStore.ts'
 
 const MyLoansPage = () => {
-  const { user } = useAuthState()
+  const user = useAuthStore((state) => state.user)
   const { loans, returnBook } = useLoanState()
   const [returningLoanId, setReturningLoanId] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -20,12 +21,9 @@ const MyLoansPage = () => {
 
   const userId = user?.id ?? ''
 
-  const activeLoans = useMemo(() => getActiveLoansForUser(loans, userId), [loans, userId])
+  const activeLoans = getActiveLoansForUser(loans, userId)
 
-  const returnedLoans = useMemo(
-    () => loans.filter((loan) => loan.userId === userId && loan.status === 'returned'),
-    [loans, userId],
-  )
+  const returnedLoans = loans.filter((loan) => loan.userId === userId && loan.status === 'returned')
 
   const handleReturnLoan = async (loanId: string, bookTitle: string) => {
     setReturningLoanId(loanId)
@@ -88,10 +86,7 @@ const MyLoansPage = () => {
             title="No active loans"
             message="You have no active loans right now. Explore the catalog to borrow your next read."
             action={
-              <Link
-                to="/books"
-                className="inline-flex min-h-[48px] items-center justify-center rounded-[8px] bg-[var(--color-accent)] px-[22px] py-[13px] text-[14px] leading-[1.45] font-semibold text-[var(--color-on-accent)] transition hover:opacity-95"
-              >
+              <Link to="/books" className={getButtonClasses('primary')}>
                 Explore books →
               </Link>
             }

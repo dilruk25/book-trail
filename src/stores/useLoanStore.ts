@@ -36,6 +36,9 @@ export const useLoanStore = create<LoanState>((set, get) => ({
     }
 
     const updatedLoan = await simulateReturnRequest(targetLoan)
+    if (get().loans.find((loan) => loan.id === loanId)?.status !== 'active') {
+      throw new Error('This loan has already been returned.')
+    }
     set((state) => ({
       loans: state.loans.map((loan) => (loan.id === loanId ? updatedLoan : loan)),
     }))

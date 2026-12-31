@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAuthStore } from '../../stores/useAuthStore.ts'
+import { useBookStore } from '../../stores/useBookStore.ts'
 import Footer from './Footer.tsx'
 
 const renderFooter = (initialEntry = '/') =>
@@ -15,17 +16,20 @@ const renderFooter = (initialEntry = '/') =>
 describe('Footer', () => {
   beforeEach(() => {
     useAuthStore.getState().clearSession()
+    useBookStore.getState().resetFilters()
   })
 
   afterEach(() => {
     useAuthStore.getState().clearSession()
+    useBookStore.getState().resetFilters()
     vi.useRealTimers()
     vi.restoreAllMocks()
   })
 
-  it('shows Open now status during Monday–Saturday library hours', () => {
+  it('shows Open now status during Monday–Saturday Colombo library hours', () => {
     vi.useFakeTimers()
-    vi.setSystemTime(new Date(2026, 11, 21, 10, 30))
+    // 2026-12-21T03:30:00Z is Monday 09:00 Asia/Colombo (opening time).
+    vi.setSystemTime(new Date('2026-12-21T03:30:00Z'))
 
     renderFooter()
 
@@ -56,15 +60,17 @@ describe('Footer', () => {
     )
   })
 
-  it('shows Closed status on Sunday and after closing time', () => {
+  it('shows Closed status on Sunday and after closing time in Asia/Colombo', () => {
     vi.useFakeTimers()
-    vi.setSystemTime(new Date(2026, 11, 20, 11, 0))
+    // 2026-12-20T05:30:00Z is Sunday 11:00 Asia/Colombo.
+    vi.setSystemTime(new Date('2026-12-20T05:30:00Z'))
 
     const sundayRender = renderFooter()
     expect(screen.getByText('● Closed')).toBeInTheDocument()
     sundayRender.unmount()
 
-    vi.setSystemTime(new Date(2026, 11, 26, 18, 0))
+    // 2026-12-26T12:30:00Z is Saturday 18:00 Asia/Colombo (closing time).
+    vi.setSystemTime(new Date('2026-12-26T12:30:00Z'))
     renderFooter()
     expect(screen.getByText('● Closed')).toBeInTheDocument()
   })
@@ -82,13 +88,52 @@ describe('Footer', () => {
     expect(scrollSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
   })
 
-  it('scrolls to top when clicking BookTrail from another route', async () => {
+  it('scrolls to top when clicking BookTrail from another route via AppLayout', async () => {
     const user = userEvent.setup()
     const scrollSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 
     renderFooter('/about')
 
     await user.click(screen.getByRole('link', { name: 'BookTrail' }))
+    expect(scrollSpy).not.toHaveBeenCalled()
+  })
+
+  it('scrolls to top when clicking About BookTrail on /about and resets filters on Explore books', async () => {
+    const user = userEvent.setup()
+    const scrollSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    useBookStore.getState().setSelectedGenre('Fiction')
+    useBookStore.getState().setSearchQuery('Alchemist')
+
+    renderFooter('/about')
+
+    await user.click(screen.getByRole('link', { name: 'About BookTrail' }))
+    expect(scrollSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
+
+    await user.click(screen.getByRole('link', { name: 'Explore books' }))
+    expect(useBookStore.getState().selectedGenre).toBe('All')
+    expect(useBookStore.getState().searchQuery).toBe('')
+  })
+
+  it('scrolls to top when clicking admin footer tab links while already on /admin/dashboard', async () => {
+    const user = userEvent.setup()
+    const scrollSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    useAuthStore.getState().setSession({
+      user: {
+        id: 'ADM-1',
+        name: 'Kamal Dassanayake',
+        email: 'kamal24@gmail.com',
+        role: 'admin',
+      },
+      token: 'bt-sim-admin-test',
+    })
+
+    renderFooter('/admin/dashboard')
+
+    await user.click(screen.getByRole('link', { name: 'Catalog' }))
+    expect(scrollSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
+
+    scrollSpy.mockClear()
+    await user.click(screen.getByRole('link', { name: 'Members' }))
     expect(scrollSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
   })
 

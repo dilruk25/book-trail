@@ -152,6 +152,20 @@ describe('memberService', () => {
     } as Response)
 
     await expect(fetchMembers()).rejects.toThrow('Invalid members data format')
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => [{ ...seedMembers[0], name: '   ' }],
+    } as Response)
+
+    await expect(fetchMembers()).rejects.toThrow('Invalid members data format')
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => [{ ...seedMembers[0], joinedAt: 'not-a-date' }],
+    } as Response)
+
+    await expect(fetchMembers()).rejects.toThrow('Invalid members data format')
   })
 
   it('filters members by query text and orthogonal status, role, and session filters', async () => {

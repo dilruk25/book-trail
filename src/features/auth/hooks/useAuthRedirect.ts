@@ -6,22 +6,16 @@ import type { UserRole } from '../../../types/auth.ts'
 const POST_AUTH_REDIRECT_DELAY_MS = 150
 
 /**
- * Shared post-authentication redirect and error-cleanup hook for Login and Register forms.
+ * Shared post-authentication redirect hook for Login and Register forms.
  * Keeps a brief success message visible before replacing history with the resolved route.
  */
-export const useAuthRedirect = (clearAuthError: () => void) => {
+export const useAuthRedirect = () => {
   const location = useLocation()
   const navigate = useNavigate()
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [pendingDestination, setPendingDestination] = useState<string | null>(null)
 
   const fromState = (location.state as { from?: unknown } | null)?.from
-
-  useEffect(() => {
-    return () => {
-      clearAuthError()
-    }
-  }, [clearAuthError])
 
   useEffect(() => {
     if (!pendingDestination) {

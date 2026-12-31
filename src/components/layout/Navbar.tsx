@@ -1,11 +1,15 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 import bookGlyph from '../../assets/icons/book-glyph.svg'
 import menuGlyph from '../../assets/icons/menu-glyph.svg'
 import moonGlyph from '../../assets/icons/moon-glyph.svg'
 import searchGlyph from '../../assets/icons/search-glyph.svg'
-import { useAuthState } from '../../stores/useAuthStore.ts'
+import { memberQueryKeys } from '../../hooks/useMembersQuery.ts'
+import { useAuthStore } from '../../stores/useAuthStore.ts'
+import { useBookStore } from '../../stores/useBookStore.ts'
 import { useThemeStore } from '../../stores/useThemeStore.ts'
+import { getButtonClasses } from '../ui/buttonStyles.ts'
 import Dialog from '../ui/Dialog.tsx'
 
 interface NavItem {
@@ -44,9 +48,13 @@ const UserAvatarIcon = () => (
 
 const Navbar = () => {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const theme = useThemeStore((state) => state.theme)
   const toggleTheme = useThemeStore((state) => state.toggleTheme)
-  const { user, isAuthenticated, clearSession } = useAuthState()
+  const resetFilters = useBookStore((state) => state.resetFilters)
+  const user = useAuthStore((state) => state.user)
+  const isAuthenticated = useAuthStore((state) => Boolean(state.user && state.token))
+  const clearSession = useAuthStore((state) => state.clearSession)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false)
 
@@ -74,6 +82,7 @@ const Navbar = () => {
   const handleConfirmLogout = () => {
     setIsLogoutDialogOpen(false)
     clearSession()
+    queryClient.removeQueries({ queryKey: memberQueryKeys.all })
   }
 
   const renderNavLinks = (onItemClick?: () => void) => (
@@ -83,7 +92,12 @@ const Navbar = () => {
           key={item.to}
           to={item.to}
           end={item.end}
-          onClick={onItemClick}
+          onClick={() => {
+            if (item.to === '/books') {
+              resetFilters()
+            }
+            onItemClick?.()
+          }}
           className={({ isActive }) =>
             isActive
               ? 'inline-flex min-h-[44px] items-center text-[var(--color-text)] transition hover:text-[var(--color-accent)]'
@@ -190,7 +204,7 @@ const Navbar = () => {
             <button
               type="button"
               onClick={handleLogoutRequest}
-              className="inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[18px] py-[12px] text-[14px] leading-[1.45] font-semibold whitespace-nowrap text-[var(--color-accent)] transition hover:bg-[var(--color-tint)]/50"
+              className={getButtonClasses('secondary', 'px-[18px] py-[12px] whitespace-nowrap')}
             >
               Log out
             </button>
@@ -204,12 +218,11 @@ const Navbar = () => {
               Log in
             </Link>
 
-            <Link
-              to="/register"
-              className="hidden min-h-[48px] items-center justify-center rounded-[8px] bg-[var(--color-accent)] px-[22px] py-[13px] text-[14px] leading-[1.45] font-semibold whitespace-nowrap text-[var(--color-on-accent)] transition hover:opacity-95 lg:inline-flex"
-            >
-              Join the library
-            </Link>
+            <span className="hidden lg:inline-flex">
+              <Link to="/register" className={getButtonClasses('primary', 'whitespace-nowrap')}>
+                Join the library
+              </Link>
+            </span>
           </>
         )}
       </div>
@@ -268,7 +281,7 @@ const Navbar = () => {
                 <button
                   type="button"
                   onClick={handleLogoutRequest}
-                  className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[22px] py-[13px] text-[14px] leading-[1.45] font-semibold text-[var(--color-accent)] transition hover:bg-[var(--color-tint)]/50"
+                  className={getButtonClasses('secondary', 'w-full')}
                 >
                   Log out
                 </button>
@@ -285,7 +298,7 @@ const Navbar = () => {
                 <Link
                   to="/register"
                   onClick={closeMenu}
-                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[8px] bg-[var(--color-accent)] px-[22px] py-[13px] text-[14px] leading-[1.45] font-semibold text-[var(--color-on-accent)] transition hover:opacity-95"
+                  className={getButtonClasses('primary', 'w-full')}
                 >
                   Join the library
                 </Link>

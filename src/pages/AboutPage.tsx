@@ -1,9 +1,10 @@
 import { Link } from 'react-router'
+import { getButtonClasses } from '../components/ui/buttonStyles.ts'
 import { LOAN_PERIOD_DAYS, MAX_ACTIVE_LOANS } from '../services/loanService.ts'
-import { useAuthState } from '../stores/useAuthStore.ts'
+import { useAuthStore } from '../stores/useAuthStore.ts'
 
 const AboutPage = () => {
-  const { isAuthenticated } = useAuthState()
+  const isAuthenticated = useAuthStore((state) => Boolean(state.user && state.token))
 
   return (
     <section
@@ -69,15 +70,12 @@ const AboutPage = () => {
         </p>
 
         <div className="flex w-full flex-col gap-[12px] pt-[4px] sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
-          <Link
-            to="/books"
-            className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[8px] bg-[var(--color-accent)] px-[22px] py-[13px] text-[14px] leading-[1.45] font-semibold text-[var(--color-on-accent)] transition hover:opacity-95 sm:w-auto"
-          >
+          <Link to="/books" className={getButtonClasses('primary', 'w-full sm:w-auto')}>
             Explore books →
           </Link>
           <Link
             to={isAuthenticated ? '/loans' : '/register'}
-            className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[22px] py-[13px] text-[14px] leading-[1.45] font-semibold text-[var(--color-accent)] transition hover:bg-[var(--color-tint)]/50 sm:w-auto"
+            className={getButtonClasses('secondary', 'w-full sm:w-auto')}
           >
             {isAuthenticated ? 'View my loans' : 'Join the library'}
           </Link>

@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
-import { useLocation } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import FilterSelect, { type FilterSelectOption } from '../../../components/ui/FilterSelect.tsx'
 import SearchBox from '../../../components/ui/SearchBox.tsx'
+import { AVAILABILITY_FILTER_OPTIONS } from '../../../services/bookService.ts'
 import type { AvailabilityFilter, BookSortOption } from '../../../types/book.ts'
 
 export interface BookFiltersBarProps {
@@ -16,12 +17,6 @@ export interface BookFiltersBarProps {
   onSortChange: (sortBy: BookSortOption) => void
   onPageReset?: () => void
 }
-
-const AVAILABILITY_OPTIONS: readonly FilterSelectOption<AvailabilityFilter>[] = [
-  { value: 'all', label: 'Availability: All' },
-  { value: 'available', label: 'Availability: Available' },
-  { value: 'on-loan', label: 'Availability: On loan' },
-]
 
 const SORT_OPTIONS: readonly FilterSelectOption<BookSortOption>[] = [
   { value: 'recommended', label: 'Sort: Recommended' },
@@ -43,14 +38,21 @@ const BookFiltersBar = ({
   onPageReset,
 }: BookFiltersBarProps) => {
   const location = useLocation()
+  const navigate = useNavigate()
   const searchInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    const state = location.state as { focusSearch?: boolean } | null
-    if (state?.focusSearch) {
+    const state = location.state as Record<string, unknown> | null
+    if (state && typeof state === 'object' && state.focusSearch === true) {
       searchInputRef.current?.focus()
+      const nextState = { ...state }
+      delete nextState.focusSearch
+      navigate(`${location.pathname}${location.search}${location.hash}`, {
+        replace: true,
+        state: Object.keys(nextState).length > 0 ? nextState : null,
+      })
     }
-  }, [location.state])
+  }, [location.hash, location.pathname, location.search, location.state, navigate])
 
   const handleSearchSubmit = () => {
     if (onPageReset) {
@@ -90,7 +92,7 @@ const BookFiltersBar = ({
           <FilterSelect
             label="Filter by availability"
             value={availability}
-            options={AVAILABILITY_OPTIONS}
+            options={AVAILABILITY_FILTER_OPTIONS}
             onChange={onAvailabilityChange}
           />
 

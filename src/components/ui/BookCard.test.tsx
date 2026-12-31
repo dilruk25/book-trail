@@ -94,4 +94,14 @@ describe('BookCard', () => {
     expect(coverImg).toHaveAttribute('width', '144')
     expect(coverImg).toHaveAttribute('height', '216')
   })
+
+  it('should ignore unsafe coverImage protocols and show typographic fallback', () => {
+    renderBookCard({
+      ...baseBook,
+      coverImage: 'file:///etc/passwd',
+    })
+
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+    expect(screen.getByText('Self-help')).toBeInTheDocument()
+  })
 })

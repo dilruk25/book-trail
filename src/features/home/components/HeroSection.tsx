@@ -8,6 +8,9 @@ import { useBookStore } from '../../../stores/useBookStore.ts'
 import { useThemeStore } from '../../../stores/useThemeStore.ts'
 
 const POPULAR_GENRES = ['Fiction', 'Self-help', 'Mystery'] as const
+const HERO_IMAGE_ALT =
+  'Three featured books with a librarian note reading: A good book changes everything.'
+const HERO_IMAGE_CLASS_NAME = 'h-auto w-full max-w-[460px] object-contain lg:max-w-[560px]'
 
 const HeroSection = () => {
   const navigate = useNavigate()
@@ -86,12 +89,24 @@ const HeroSection = () => {
 
         <div className="flex w-full justify-center lg:flex-1 lg:justify-end">
           <img
-            src={theme === 'dark' ? carouselImage1Dark : carouselImage1}
-            alt="Three featured books with a librarian note reading: A good book changes everything."
+            src={carouselImage1}
+            alt={HERO_IMAGE_ALT}
             width={602}
             height={520}
-            fetchPriority="high"
-            className="h-auto w-full max-w-[460px] object-contain lg:max-w-[560px]"
+            hidden={theme === 'dark'}
+            fetchPriority={theme === 'light' ? 'high' : 'low'}
+            decoding="async"
+            className={`${HERO_IMAGE_CLASS_NAME}${theme === 'dark' ? 'hidden' : ''}`}
+          />
+          <img
+            src={carouselImage1Dark}
+            alt={HERO_IMAGE_ALT}
+            width={602}
+            height={520}
+            hidden={theme !== 'dark'}
+            fetchPriority={theme === 'dark' ? 'high' : 'low'}
+            decoding="async"
+            className={`${HERO_IMAGE_CLASS_NAME}${theme !== 'dark' ? 'hidden' : ''}`}
           />
         </div>
       </div>

@@ -12,7 +12,7 @@ import {
   useUpdateBookMutation,
 } from '../hooks/useBooksQuery.ts'
 import { useMembersQuery } from '../hooks/useMembersQuery.ts'
-import { useAuthState } from '../stores/useAuthStore.ts'
+import { useAuthStore } from '../stores/useAuthStore.ts'
 import { useLoanState } from '../stores/useLoanStore.ts'
 import type { Book, BookInput } from '../types/book.ts'
 import type { MemberActivityRecord } from '../types/member.ts'
@@ -33,7 +33,7 @@ const AdminDashboardPage = () => {
   const [searchParams, setSearchParams] = useSearchParams()
   const activeTab = parseDashboardTab(searchParams.get('tab'))
 
-  const { user } = useAuthState()
+  const user = useAuthStore((state) => state.user)
   const { data: books = EMPTY_BOOKS, isLoading, isError, error, refetch } = useBooksQuery()
   const {
     data: members = EMPTY_MEMBERS,
