@@ -68,7 +68,9 @@ describe('MyLoansPage', () => {
       '/books/BK-001',
     )
 
-    await user.click(screen.getByRole('button', { name: 'Return Atomic Habits' }))
+    const returnButton = screen.getByRole('button', { name: 'Return Atomic Habits' })
+    expect(returnButton).toHaveTextContent('Return book')
+    await user.click(returnButton)
 
     expect(await screen.findByText('Book returned')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Borrowing history' })).toBeInTheDocument()
