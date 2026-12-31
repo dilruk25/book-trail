@@ -121,13 +121,14 @@ const MyLoansPage = () => {
 
                   <Button
                     variant="secondary"
+                    aria-label={isReturning ? undefined : `Return ${loan.bookTitle}`}
                     disabled={returningLoanId !== null}
                     onClick={() => {
                       void handleReturnLoan(loan.id, loan.bookTitle)
                     }}
                     className="w-full shrink-0 sm:w-auto"
                   >
-                    {isReturning ? 'Returning…' : `Return ${loan.bookTitle}`}
+                    {isReturning ? 'Returning…' : 'Return book'}
                   </Button>
                 </li>
               )
