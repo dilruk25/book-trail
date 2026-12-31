@@ -130,20 +130,22 @@ const BookDetailsSection = ({
     { label: 'Loan period', value: `${LOAN_PERIOD_DAYS} days · Free to borrow` },
   ]
 
+  const isUnavailable = effectiveAvailableCopies <= 0
+
   const availabilityMessage = activeLoan
     ? `You have this book on loan · Due ${formatLoanDisplayDate(activeLoan.dueDate)}`
     : effectiveAvailableCopies > 0
       ? `${effectiveAvailableCopies} of ${book.totalCopies} copies ready for their next reader`
       : `All ${book.totalCopies} copies are currently on loan`
 
-  const helperCaption = !isAuthenticated
-    ? `Sign in to borrow. You can have up to ${MAX_ACTIVE_LOANS} active loans.`
-    : activeLoan
-      ? `Borrowed on ${formatLoanDisplayDate(activeLoan.borrowedAt)}. Return anytime within ${LOAN_PERIOD_DAYS} days.`
-      : eligibility.reason === 'loan-limit-reached'
-        ? `You’ve reached the limit of ${MAX_ACTIVE_LOANS} active loans. Return a book to borrow another.`
-        : eligibility.reason === 'unavailable'
-          ? 'All copies are currently on loan. Check back soon.'
+  const helperCaption = activeLoan
+    ? `Borrowed on ${formatLoanDisplayDate(activeLoan.borrowedAt)}. Return anytime within ${LOAN_PERIOD_DAYS} days.`
+    : isUnavailable
+      ? 'All copies are currently on loan. Check back soon.'
+      : !isAuthenticated
+        ? `Sign in to borrow. You can have up to ${MAX_ACTIVE_LOANS} active loans.`
+        : eligibility.reason === 'loan-limit-reached'
+          ? `You’ve reached the limit of ${MAX_ACTIVE_LOANS} active loans. Return a book to borrow another.`
           : `You can borrow ${eligibility.remainingSlots} more ${eligibility.remainingSlots === 1 ? 'book' : 'books'}. Your next chapter is ready.`
 
   return (
@@ -212,13 +214,15 @@ const BookDetailsSection = ({
             </dl>
 
             <div className="flex w-full items-start gap-[8px]">
-              <img
-                src={checkGlyph}
-                alt=""
-                width={24}
-                height={24}
-                className="icon-adaptive size-6 shrink-0"
-              />
+              {(activeLoan || !isUnavailable) && (
+                <img
+                  src={checkGlyph}
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="icon-adaptive size-6 shrink-0"
+                />
+              )}
               <p className="flex-1 text-[14px] leading-[1.55] font-medium text-[var(--color-accent)]">
                 {availabilityMessage}
               </p>
@@ -237,6 +241,7 @@ const BookDetailsSection = ({
               {!isAuthenticated ? (
                 <Button
                   variant="primary"
+                  disabled={isUnavailable}
                   onClick={onGuestBorrowAttempt}
                   className="w-full md:w-auto"
                 >
@@ -273,7 +278,7 @@ const BookDetailsSection = ({
 
             <p className="text-[12px] leading-[1.55] text-[var(--color-muted)]">{helperCaption}</p>
 
-            {guestNoticeVisible && !isAuthenticated && (
+            {guestNoticeVisible && !isAuthenticated && !isUnavailable && (
               <div
                 role="status"
                 aria-label="Member sign-in required"
