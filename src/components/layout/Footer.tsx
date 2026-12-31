@@ -66,7 +66,7 @@ const Footer = () => {
           </div>
 
           <div className="col-span-1 flex min-w-0 flex-col">
-            <h2 className="mb-[8px] text-[12px] leading-[1.4] font-semibold tracking-[0.08em] text-[var(--color-accent)] uppercase md:mb-[14px]">
+            <h2 className="mb-[8px] font-sans text-[12px] leading-[1.4] font-semibold tracking-[0.08em] text-[var(--color-accent)] uppercase md:mb-[14px]">
               Discover
             </h2>
             <div className="flex flex-col md:gap-[4px]">
@@ -80,7 +80,7 @@ const Footer = () => {
           </div>
 
           <div className="col-span-1 flex min-w-0 flex-col">
-            <h2 className="mb-[8px] text-[12px] leading-[1.4] font-semibold tracking-[0.08em] text-[var(--color-accent)] uppercase md:mb-[14px]">
+            <h2 className="mb-[8px] font-sans text-[12px] leading-[1.4] font-semibold tracking-[0.08em] text-[var(--color-accent)] uppercase md:mb-[14px]">
               {isAdmin ? 'Admin' : 'Your library'}
             </h2>
             <div className="flex flex-col md:gap-[4px]">
@@ -112,7 +112,7 @@ const Footer = () => {
           </div>
 
           <div className="col-span-2 flex min-w-0 flex-col sm:col-span-1">
-            <h2 className="mb-[8px] text-[12px] leading-[1.4] font-semibold tracking-[0.08em] text-[var(--color-accent)] uppercase md:mb-[14px]">
+            <h2 className="mb-[8px] font-sans text-[12px] leading-[1.4] font-semibold tracking-[0.08em] text-[var(--color-accent)] uppercase md:mb-[14px]">
               Contact Us
             </h2>
             <div className="flex flex-col">
@@ -132,7 +132,7 @@ const Footer = () => {
         <div className="grid grid-cols-1 divide-y divide-[var(--color-border)] rounded-[12px] border border-[var(--color-border)] bg-[var(--color-tint)]/55 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
           <div className="flex flex-col gap-[8px] p-[20px] sm:p-[24px]">
             <div className="flex items-center justify-between gap-[12px]">
-              <h2 className="text-[12px] leading-[1.4] font-semibold tracking-[0.08em] text-[var(--color-accent)] uppercase">
+              <h2 className="font-sans text-[12px] leading-[1.4] font-semibold tracking-[0.08em] text-[var(--color-accent)] uppercase">
                 Opening Hours
               </h2>
               <span
@@ -154,7 +154,7 @@ const Footer = () => {
           </div>
 
           <div className="flex flex-col gap-[6px] p-[20px] sm:p-[24px]">
-            <h2 className="text-[12px] leading-[1.4] font-semibold tracking-[0.08em] text-[var(--color-accent)] uppercase">
+            <h2 className="font-sans text-[12px] leading-[1.4] font-semibold tracking-[0.08em] text-[var(--color-accent)] uppercase">
               Visit Us
             </h2>
             <address className="not-italic">
