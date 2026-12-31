@@ -222,18 +222,24 @@ describe('HomePage', () => {
     vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(mockBooks)
     renderHomePage()
 
-    const heroImage = screen.getByRole('img', {
+    expect(screen.getAllByAltText(/three featured books with a librarian note/i)).toHaveLength(2)
+
+    const lightImage = screen.getByRole('img', {
       name: /three featured books with a librarian note/i,
     })
-    const lightSrc = heroImage.getAttribute('src')
+    const lightSrc = lightImage.getAttribute('src')
     expect(lightSrc).toContain('carousel-image-1.svg')
 
     act(() => {
       useThemeStore.getState().setTheme('dark')
     })
 
-    const darkSrc = heroImage.getAttribute('src')
+    const darkImage = screen.getByRole('img', {
+      name: /three featured books with a librarian note/i,
+    })
+    const darkSrc = darkImage.getAttribute('src')
     expect(darkSrc).toContain('carousel-image-1-dark.svg')
     expect(darkSrc).not.toBe(lightSrc)
+    expect(lightImage).toHaveAttribute('hidden')
   })
 })
