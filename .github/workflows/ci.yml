@@ -8,8 +8,10 @@ on:
       - 'feature/**'
       - 'bugfix/**'
       - 'hotfix/**'
-      - 'fix/**'
       - 'refactor/**'
+      - 'chore/**'
+      - 'tests/**'
+      - 'release/**'
   pull_request:
     branches:
       - main
