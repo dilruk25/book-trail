@@ -170,6 +170,24 @@ describe('BookDetailsPage', () => {
     expect(screen.getByRole('button', { name: 'Borrow this book →' })).toBeDisabled()
   })
 
+  it('should disable borrowing and hide the sign-in notice for guests when a book is unavailable', async () => {
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
+
+    renderBookDetailsAt('/books/BK-003')
+
+    expect(await screen.findByRole('heading', { name: 'The Alchemist' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Borrow this book →' })).toBeDisabled()
+    expect(
+      screen.getByText('All copies are currently on loan. Check back soon.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('All 4 copies are currently on loan').parentElement?.querySelector('img'),
+    ).toBeNull()
+    expect(
+      screen.queryByRole('status', { name: 'Member sign-in required' }),
+    ).not.toBeInTheDocument()
+  })
+
   it('should display guest authentication notice when an unauthenticated user clicks borrow', async () => {
     const user = userEvent.setup()
     vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
