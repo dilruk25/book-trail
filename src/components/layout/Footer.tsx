@@ -1,33 +1,11 @@
 import bookGlyph from '../../assets/icons/book-glyph.svg'
+import { isLibraryDeskOpen } from '../../services/timeService.ts'
 import { useAuthStore } from '../../stores/useAuthStore.ts'
 import { useBookStore } from '../../stores/useBookStore.ts'
 import ScrollLink from '../ui/ScrollLink.tsx'
 
-const LIBRARY_TIME_ZONE = 'Asia/Colombo'
-const OPEN_MINUTES = 9 * 60
-const CLOSE_MINUTES = 18 * 60
 const LIBRARY_MAPS_URL =
   'https://www.google.com/maps/search/?api=1&query=123+Galle+Road+Colombo+03+Sri+Lanka'
-
-const COLOMBO_CLOCK_FORMATTER = new Intl.DateTimeFormat('en-US', {
-  timeZone: LIBRARY_TIME_ZONE,
-  weekday: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-})
-
-const isLibraryDeskOpen = (date: Date = new Date()): boolean => {
-  const parts = COLOMBO_CLOCK_FORMATTER.formatToParts(date)
-  const weekday = parts.find((part) => part.type === 'weekday')?.value
-  if (!weekday || weekday === 'Sun') {
-    return false
-  }
-  const hour = Number(parts.find((part) => part.type === 'hour')?.value ?? '0')
-  const minute = Number(parts.find((part) => part.type === 'minute')?.value ?? '0')
-  const minutes = hour * 60 + minute
-  return minutes >= OPEN_MINUTES && minutes < CLOSE_MINUTES
-}
 
 const LINK_CLASS_NAME =
   'inline-flex min-h-[44px] items-center text-[13px] leading-[1.45] text-[var(--color-muted)] hover:text-[var(--color-accent)] hover:underline md:min-h-[32px]'

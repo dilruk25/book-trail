@@ -3,8 +3,8 @@ import {
   LOAN_PERIOD_DAYS,
   MAX_ACTIVE_LOANS,
   computeDueDateIso,
-  formatLoanDisplayDate,
 } from '../../../services/loanService.ts'
+import { formatDisplayDate } from '../../../services/timeService.ts'
 
 export type BookLoanDialogMode = 'borrow' | 'return'
 
@@ -32,7 +32,7 @@ const BookLoanDialog = ({
   }
 
   const isReturn = mode === 'return'
-  const dueDateLabel = formatLoanDisplayDate(computeDueDateIso(new Date(), LOAN_PERIOD_DAYS))
+  const dueDateLabel = formatDisplayDate(computeDueDateIso(new Date(), LOAN_PERIOD_DAYS))
   const nextActiveCount = Math.min(MAX_ACTIVE_LOANS, activeLoanCount + 1)
 
   const title = isReturn ? 'Ready to pass it along?' : 'Start a new chapter?'

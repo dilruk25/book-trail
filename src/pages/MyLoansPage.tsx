@@ -4,11 +4,8 @@ import Badge from '../components/ui/Badge.tsx'
 import Button from '../components/ui/Button.tsx'
 import { getButtonClasses } from '../components/ui/buttonStyles.ts'
 import Feedback from '../components/ui/Feedback.tsx'
-import {
-  MAX_ACTIVE_LOANS,
-  formatLoanDisplayDate,
-  getActiveLoansForUser,
-} from '../services/loanService.ts'
+import { MAX_ACTIVE_LOANS, getActiveLoansForUser } from '../services/loanService.ts'
+import { formatDisplayDate } from '../services/timeService.ts'
 import { useAuthStore } from '../stores/useAuthStore.ts'
 import { useLoanState } from '../stores/useLoanStore.ts'
 
@@ -112,9 +109,9 @@ const MyLoansPage = () => {
                       {loan.bookAuthor} · {loan.bookGenre}
                     </p>
                     <p className="text-[13px] text-[var(--color-muted)]">
-                      Borrowed {formatLoanDisplayDate(loan.borrowedAt)} · Due{' '}
+                      Borrowed {formatDisplayDate(loan.borrowedAt)} · Due{' '}
                       <span className="font-medium text-[var(--color-text)]">
-                        {formatLoanDisplayDate(loan.dueDate)}
+                        {formatDisplayDate(loan.dueDate)}
                       </span>
                     </p>
                   </div>
@@ -159,7 +156,7 @@ const MyLoansPage = () => {
                   <p className="text-[13px] text-[var(--color-muted)]">{loan.bookAuthor}</p>
                 </div>
                 <p className="text-[13px] text-[var(--color-muted)]">
-                  Returned {loan.returnedAt ? formatLoanDisplayDate(loan.returnedAt) : 'recently'}
+                  Returned {loan.returnedAt ? formatDisplayDate(loan.returnedAt) : 'recently'}
                 </p>
               </li>
             ))}

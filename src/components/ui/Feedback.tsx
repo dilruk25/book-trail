@@ -54,27 +54,57 @@ const Feedback = ({
     <div
       role={role}
       className={[
-        'flex w-full flex-col items-start gap-[12px] rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)]',
-        compact ? 'p-[24px]' : 'p-[28px] md:p-[40px]',
+        'flex w-full flex-col items-start border border-[var(--color-border)] bg-[var(--color-surface)]',
+        compact
+          ? 'gap-[6px] rounded-[12px] p-[16px] md:px-[20px]'
+          : 'gap-[12px] rounded-[16px] p-[28px] md:p-[40px]',
         className,
       ]
         .filter(Boolean)
         .join(' ')}
     >
-      {variant === 'empty' ? (
-        <SearchGlyphIcon />
+      {compact ? (
+        <div className="flex items-center gap-[8px]">
+          {variant === 'empty' ? (
+            <SearchGlyphIcon />
+          ) : (
+            <span
+              aria-hidden="true"
+              className="text-[18px] leading-none font-semibold text-[var(--color-accent)]"
+            >
+              {VARIANT_GLYPHS[variant]}
+            </span>
+          )}
+          <h2 className="font-serif text-[18px] leading-[1.3] font-medium text-[var(--color-text)] md:text-[20px]">
+            {title}
+          </h2>
+        </div>
       ) : (
-        <span
-          aria-hidden="true"
-          className="text-[32px] leading-[1.1] font-normal text-[var(--color-accent)] md:text-[40px]"
-        >
-          {VARIANT_GLYPHS[variant]}
-        </span>
+        <>
+          {variant === 'empty' ? (
+            <SearchGlyphIcon />
+          ) : (
+            <span
+              aria-hidden="true"
+              className="text-[32px] leading-[1.1] font-normal text-[var(--color-accent)] md:text-[40px]"
+            >
+              {VARIANT_GLYPHS[variant]}
+            </span>
+          )}
+          <h2 className="font-serif text-[24px] leading-[1.3] font-normal text-[var(--color-text)] md:text-[28px]">
+            {title}
+          </h2>
+        </>
       )}
-      <h2 className="font-serif text-[24px] leading-[1.3] font-normal text-[var(--color-text)] md:text-[28px]">
-        {title}
-      </h2>
-      <p className="text-[15px] leading-[1.5] text-[var(--color-muted)]">{message}</p>
+      <p
+        className={
+          compact
+            ? 'text-[14px] leading-[1.5] text-[var(--color-muted)]'
+            : 'text-[15px] leading-[1.5] text-[var(--color-muted)]'
+        }
+      >
+        {message}
+      </p>
       {action && <div className="pt-[4px]">{action}</div>}
     </div>
   )

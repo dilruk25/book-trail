@@ -97,6 +97,7 @@ describe('BookDetailsPage', () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
+    vi.unstubAllEnvs()
     useAuthStore.getState().clearSession()
     useLoanStore.getState().resetLoans()
   })
@@ -232,10 +233,11 @@ describe('BookDetailsPage', () => {
 
     await user.click(within(borrowDialog).getByRole('button', { name: 'Confirm borrowing' }))
 
-    expect(await screen.findByText('Already on your shelf')).toBeInTheDocument()
-    expect(screen.getByText(/You have this book on loan · Due /)).toBeInTheDocument()
+    expect(await screen.findByText('You’re ready to start reading.')).toBeInTheDocument()
+    expect(screen.queryByText('Already on your shelf')).not.toBeInTheDocument()
+    expect(screen.queryByText(/You have this book on loan · Due /)).not.toBeInTheDocument()
     expect(screen.getByText('Available copies').nextElementSibling).toHaveTextContent('2')
-    expect(screen.getByText('You’re ready to start reading.')).toBeInTheDocument()
+    expect(screen.getByText(/Borrowed .* · Due /)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Return book' }))
 
@@ -245,6 +247,35 @@ describe('BookDetailsPage', () => {
     expect(await screen.findByRole('button', { name: 'Borrow this book →' })).toBeEnabled()
     expect(screen.getByText('3 of 5 copies ready for their next reader')).toBeInTheDocument()
     expect(screen.getByText('Book returned to the shelf.')).toBeInTheDocument()
+  })
+
+  it('should show on-loan due date status when revisiting a book with an existing active loan', async () => {
+    vi.stubEnv('TZ', 'Asia/Colombo')
+    signInMember()
+    useLoanStore.setState({
+      loans: [
+        {
+          id: 'LN-1',
+          bookId: 'BK-001',
+          userId: 'USR-1',
+          bookTitle: 'Atomic Habits',
+          bookAuthor: 'James Clear',
+          bookGenre: 'Self-help',
+          borrowedAt: '2026-12-31T21:37:00.000Z',
+          dueDate: '2027-01-14T21:37:00.000Z',
+          status: 'active',
+        },
+      ],
+    })
+    vi.spyOn(bookService, 'fetchBooks').mockResolvedValue(catalogBooks)
+
+    renderBookDetailsAt('/books/BK-001')
+
+    expect(await screen.findByRole('heading', { name: 'Atomic Habits' })).toBeInTheDocument()
+    expect(
+      screen.getByText('You have this book on loan · Due January 15, 2027'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Borrowed January 1, 2027 · Due January 15, 2027')).toBeInTheDocument()
   })
 
   it('should prevent borrowing when the member already has 3 active loans', async () => {
