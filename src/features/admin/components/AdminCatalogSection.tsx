@@ -241,7 +241,7 @@ const AdminCatalogSection = ({
                         className={`flex flex-col gap-[12px] rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] p-[20px] transition lg:rounded-none lg:border-0 lg:bg-transparent lg:px-[20px] lg:py-[16px] lg:hover:bg-[var(--color-tint)]/25 ${ROW_GRID_CLASSES}`}
                       >
                         <div className="min-w-0">
-                          <h2 className="font-serif text-[19px] leading-[1.35] font-medium text-[var(--color-text)] lg:text-[17px]">
+                          <h2 className="font-sans text-[19px] leading-[1.35] font-medium text-[var(--color-text)] lg:text-[17px]">
                             <Link
                               to={`/books/${book.id}`}
                               className="hover:text-[var(--color-accent)] hover:underline"

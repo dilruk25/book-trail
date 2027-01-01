@@ -101,7 +101,7 @@ const MyLoansPage = () => {
                     <Badge available={false} className="self-start" />
                     <Link
                       to={`/books/${loan.bookId}`}
-                      className="font-serif text-[22px] leading-[1.35] font-medium text-[var(--color-text)] hover:text-[var(--color-accent)] hover:underline"
+                      className="text-[22px] leading-[1.35] font-medium text-[var(--color-text)] hover:text-[var(--color-accent)] hover:underline"
                     >
                       {loan.bookTitle}
                     </Link>
@@ -149,7 +149,7 @@ const MyLoansPage = () => {
                 <div className="min-w-0">
                   <Link
                     to={`/books/${loan.bookId}`}
-                    className="font-serif text-[18px] font-medium text-[var(--color-text)] hover:text-[var(--color-accent)] hover:underline"
+                    className="text-[18px] font-medium text-[var(--color-text)] hover:text-[var(--color-accent)] hover:underline"
                   >
                     {loan.bookTitle}
                   </Link>
