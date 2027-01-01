@@ -1,5 +1,6 @@
 import type { Book } from '../types/book.ts'
 import type { LoanRecord } from '../types/loan.ts'
+import { addDaysIso } from './timeService.ts'
 
 export const MAX_ACTIVE_LOANS = 3
 export const LOAN_PERIOD_DAYS = 14
@@ -24,26 +25,7 @@ const wait = (ms: number): Promise<void> =>
 export const computeDueDateIso = (
   fromDate: Date = new Date(),
   days: number = LOAN_PERIOD_DAYS,
-): string => {
-  const due = new Date(fromDate.getTime())
-  due.setUTCDate(due.getUTCDate() + days)
-  return due.toISOString()
-}
-
-/** Formats an ISO date string as a readable calendar date (e.g. November 29, 2026). */
-export const formatLoanDisplayDate = (isoDate: string): string => {
-  const parsed = new Date(isoDate)
-  if (Number.isNaN(parsed.getTime())) {
-    return isoDate
-  }
-
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(parsed)
-}
+): string => addDaysIso(fromDate, days)
 
 /** Returns all active loans belonging to the given user. */
 export const getActiveLoansForUser = (loans: LoanRecord[], userId: string): LoanRecord[] =>

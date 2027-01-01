@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Button from '../../../components/ui/Button.tsx'
 import Feedback from '../../../components/ui/Feedback.tsx'
-import { formatLoanDisplayDate } from '../../../services/loanService.ts'
+import { formatDisplayDate } from '../../../services/timeService.ts'
 import { getGenreBreakdown, getRecentActivity } from '../../../services/memberService.ts'
 import type { Book } from '../../../types/book.ts'
 import type { LoanRecord } from '../../../types/loan.ts'
@@ -190,7 +190,7 @@ const AdminOverviewSection = ({
                     <p className="truncate text-[13px] text-[var(--color-muted)]">{item.detail}</p>
                   </div>
                   <p className="shrink-0 text-[12px] text-[var(--color-muted)]">
-                    {formatLoanDisplayDate(item.timestamp)}
+                    {formatDisplayDate(item.timestamp)}
                   </p>
                 </li>
               ))}

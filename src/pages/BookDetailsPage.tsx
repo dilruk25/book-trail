@@ -10,10 +10,10 @@ import { useBooksQuery } from '../hooks/useBooksQuery.ts'
 import { getRelatedBooks } from '../services/bookService.ts'
 import {
   evaluateBorrowEligibility,
-  formatLoanDisplayDate,
   getActiveLoanForBook,
   getEffectiveAvailableCopies,
 } from '../services/loanService.ts'
+import { formatDisplayDate } from '../services/timeService.ts'
 import { useAuthStore } from '../stores/useAuthStore.ts'
 import { useLoanState } from '../stores/useLoanStore.ts'
 
@@ -90,7 +90,7 @@ const BookDetailsPage = () => {
         setActionFeedback({
           bookId: targetBookId,
           title: 'You’re ready to start reading.',
-          message: `${resolvedBook.title} is now on your shelf. Please return it by ${formatLoanDisplayDate(createdLoan.dueDate)}.`,
+          message: `${resolvedBook.title} is now on your shelf. Please return it by ${formatDisplayDate(createdLoan.dueDate)}.`,
         })
       } else if (activeLoan) {
         await returnBook(activeLoan.id)

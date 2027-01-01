@@ -8,9 +8,9 @@ import Feedback, { SearchGlyphIcon } from '../../../components/ui/Feedback.tsx'
 import {
   LOAN_PERIOD_DAYS,
   MAX_ACTIVE_LOANS,
-  formatLoanDisplayDate,
   type BorrowEligibility,
 } from '../../../services/loanService.ts'
+import { formatDisplayDate } from '../../../services/timeService.ts'
 import type { Book } from '../../../types/book.ts'
 import type { LoanRecord } from '../../../types/loan.ts'
 import RelatedBooksSection from './RelatedBooksSection.tsx'
@@ -133,13 +133,13 @@ const BookDetailsSection = ({
   const isUnavailable = effectiveAvailableCopies <= 0
 
   const availabilityMessage = activeLoan
-    ? `You have this book on loan · Due ${formatLoanDisplayDate(activeLoan.dueDate)}`
+    ? `You have this book on loan · Due ${formatDisplayDate(activeLoan.dueDate)}`
     : effectiveAvailableCopies > 0
       ? `${effectiveAvailableCopies} of ${book.totalCopies} copies ready for their next reader`
       : `All ${book.totalCopies} copies are currently on loan`
 
   const helperCaption = activeLoan
-    ? `Borrowed on ${formatLoanDisplayDate(activeLoan.borrowedAt)}. Return anytime within ${LOAN_PERIOD_DAYS} days.`
+    ? `Borrowed ${formatDisplayDate(activeLoan.borrowedAt)} · Due ${formatDisplayDate(activeLoan.dueDate)}`
     : isUnavailable
       ? 'All copies are currently on loan. Check back soon.'
       : !isAuthenticated
@@ -213,20 +213,22 @@ const BookDetailsSection = ({
               ))}
             </dl>
 
-            <div className="flex w-full items-start gap-[8px]">
-              {(activeLoan || !isUnavailable) && (
-                <img
-                  src={checkGlyph}
-                  alt=""
-                  width={24}
-                  height={24}
-                  className="icon-adaptive size-6 shrink-0"
-                />
-              )}
-              <p className="flex-1 text-[14px] leading-[1.55] font-medium text-[var(--color-accent)]">
-                {availabilityMessage}
-              </p>
-            </div>
+            {!(activeLoan && actionFeedback) && (
+              <div className="flex w-full items-start gap-[8px]">
+                {(activeLoan || !isUnavailable) && (
+                  <img
+                    src={checkGlyph}
+                    alt=""
+                    width={24}
+                    height={24}
+                    className="icon-adaptive size-6 shrink-0"
+                  />
+                )}
+                <p className="flex-1 text-[14px] leading-[1.55] font-medium text-[var(--color-accent)]">
+                  {availabilityMessage}
+                </p>
+              </div>
+            )}
 
             {actionFeedback && (
               <Feedback
@@ -248,18 +250,9 @@ const BookDetailsSection = ({
                   Borrow this book →
                 </Button>
               ) : activeLoan ? (
-                <>
-                  <span className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[8px] bg-[var(--color-tint)] px-[22px] py-[13px] text-[14px] leading-[1.45] font-semibold text-[var(--color-accent)] md:w-auto">
-                    Already on your shelf
-                  </span>
-                  <Button
-                    variant="primary"
-                    onClick={onOpenReturnDialog}
-                    className="w-full md:w-auto"
-                  >
-                    Return book
-                  </Button>
-                </>
+                <Button variant="primary" onClick={onOpenReturnDialog} className="w-full md:w-auto">
+                  Return book
+                </Button>
               ) : (
                 <Button
                   variant="primary"

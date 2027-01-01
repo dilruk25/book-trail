@@ -4,14 +4,11 @@ import Feedback from '../../../components/ui/Feedback.tsx'
 import FilterSelect, { type FilterSelectOption } from '../../../components/ui/FilterSelect.tsx'
 import Pagination from '../../../components/ui/Pagination.tsx'
 import SearchBox from '../../../components/ui/SearchBox.tsx'
-import {
-  MAX_ACTIVE_LOANS,
-  formatLoanDisplayDate,
-  getActiveLoansForUser,
-} from '../../../services/loanService.ts'
+import { MAX_ACTIVE_LOANS, getActiveLoansForUser } from '../../../services/loanService.ts'
 import { filterMembers } from '../../../services/memberService.ts'
 import { getPaginationTokens, paginateItems } from '../../../services/paginationService.ts'
 import { scrollToTarget } from '../../../services/scrollService.ts'
+import { formatDisplayDate } from '../../../services/timeService.ts'
 import type { LoanRecord } from '../../../types/loan.ts'
 import type {
   MemberActivityRecord,
@@ -274,7 +271,7 @@ const AdminMembersSection = ({
 
                     <p className="text-[13px] text-[var(--color-muted)]">
                       <span className="font-medium lg:hidden">Joined: </span>
-                      {formatLoanDisplayDate(member.joinedAt)}
+                      {formatDisplayDate(member.joinedAt)}
                     </p>
 
                     <p className="text-[13px] font-medium text-[var(--color-text)]">
@@ -289,7 +286,7 @@ const AdminMembersSection = ({
                             {member.loginCount} {member.loginCount === 1 ? 'sign-in' : 'sign-ins'}
                           </span>
                           {' · '}
-                          {formatLoanDisplayDate(member.lastLoginAt)}
+                          {formatDisplayDate(member.lastLoginAt)}
                         </>
                       ) : (
                         'Not signed in yet'

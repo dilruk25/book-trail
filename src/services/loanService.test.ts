@@ -5,7 +5,6 @@ import {
   MAX_ACTIVE_LOANS,
   computeDueDateIso,
   evaluateBorrowEligibility,
-  formatLoanDisplayDate,
   getActiveLoanForBook,
   getActiveLoansForUser,
   getEffectiveAvailableCopies,
@@ -41,11 +40,10 @@ const makeLoan = (overrides: Partial<LoanRecord> = {}): LoanRecord => ({
 })
 
 describe('loanService', () => {
-  it('should compute due date 14 days ahead and format display date cleanly', () => {
+  it('should compute due date 14 days ahead using computeDueDateIso', () => {
     const dueIso = computeDueDateIso(new Date('2026-11-15T12:00:00.000Z'), LOAN_PERIOD_DAYS)
 
     expect(dueIso).toBe('2026-11-29T12:00:00.000Z')
-    expect(formatLoanDisplayDate(dueIso)).toBe('November 29, 2026')
   })
 
   it('should calculate effective available copies using only active loans', () => {
