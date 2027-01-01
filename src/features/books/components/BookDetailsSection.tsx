@@ -214,14 +214,14 @@ const BookDetailsSection = ({
             </dl>
 
             {!(activeLoan && actionFeedback) && (
-              <div className="flex w-full items-start gap-[8px]">
-                {(activeLoan || !isUnavailable) && (
+              <div className="flex w-full items-center gap-[8px]">
+                {!actionFeedback && (activeLoan || !isUnavailable) && (
                   <img
                     src={checkGlyph}
                     alt=""
-                    width={24}
-                    height={24}
-                    className="icon-adaptive size-6 shrink-0"
+                    width={18}
+                    height={18}
+                    className="icon-adaptive size-[18px] shrink-0"
                   />
                 )}
                 <p className="flex-1 text-[14px] leading-[1.55] font-medium text-[var(--color-accent)]">

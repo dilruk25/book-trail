@@ -54,7 +54,10 @@ const Feedback = ({
     <div
       role={role}
       className={[
-        'flex w-full flex-col items-start border border-[var(--color-border)] bg-[var(--color-surface)]',
+        'flex w-full flex-col items-start border',
+        compact && variant === 'success'
+          ? 'border-[var(--color-accent)]/35 bg-[var(--color-tint)]/75'
+          : 'border-[var(--color-border)] bg-[var(--color-surface)]',
         compact
           ? 'gap-[6px] rounded-[12px] p-[16px] md:px-[20px]'
           : 'gap-[12px] rounded-[16px] p-[28px] md:p-[40px]',
@@ -70,12 +73,12 @@ const Feedback = ({
           ) : (
             <span
               aria-hidden="true"
-              className="text-[18px] leading-none font-semibold text-[var(--color-accent)]"
+              className="text-[16px] leading-none font-semibold text-[var(--color-accent)]"
             >
               {VARIANT_GLYPHS[variant]}
             </span>
           )}
-          <h2 className="font-serif text-[18px] leading-[1.3] font-medium text-[var(--color-text)] md:text-[20px]">
+          <h2 className="font-sans text-[15px] leading-[1.4] font-semibold text-[var(--color-text)]">
             {title}
           </h2>
         </div>
