@@ -140,7 +140,7 @@ const Footer = () => {
                 href={LIBRARY_MAPS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex min-h-[44px] flex-col justify-center gap-[2px] text-[13px] leading-[1.5] text-[var(--color-muted)] hover:text-[var(--color-accent)] md:min-h-[32px] lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-[10px]"
+                className="group inline-flex min-h-[44px] flex-col justify-center gap-[2px] text-[13px] leading-[1.5] text-[var(--color-muted)] md:min-h-[32px] lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-[10px]"
               >
                 <span>123, Galle Road, Colombo 03, Sri Lanka</span>
                 <span className="text-[12px] font-medium whitespace-nowrap text-[var(--color-accent)] group-hover:underline">
