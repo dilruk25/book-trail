@@ -21,6 +21,7 @@ describe('Button', () => {
       'bg-[var(--color-surface)]',
       'border-[var(--color-border)]',
       'text-[var(--color-accent)]',
+      'hover:bg-[var(--color-tint)]',
     )
   })
 

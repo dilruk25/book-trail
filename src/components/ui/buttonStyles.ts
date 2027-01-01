@@ -6,7 +6,7 @@ const BASE_BUTTON_CLASSES =
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: 'bg-[var(--color-accent)] text-[var(--color-on-accent)] hover:opacity-95',
   secondary:
-    'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-accent)] hover:bg-[var(--color-tint)]/50',
+    'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-accent)] hover:bg-[var(--color-tint)]',
 }
 
 /** Returns BookTrail's shared button classes for both `<Button>` and styled `<Link>` controls. */
