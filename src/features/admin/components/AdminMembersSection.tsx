@@ -235,7 +235,7 @@ const AdminMembersSection = ({
                     className={`flex flex-col gap-[10px] rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] p-[20px] transition lg:rounded-none lg:border-0 lg:bg-transparent lg:px-[20px] lg:py-[16px] lg:hover:bg-[var(--color-tint)]/25 ${MEMBER_ROW_GRID_CLASSES}`}
                   >
                     <div className="min-w-0">
-                      <h3 className="font-serif text-[19px] leading-[1.35] font-medium text-[var(--color-text)] lg:text-[17px]">
+                      <h3 className="text-[19px] leading-[1.35] font-medium text-[var(--color-text)] lg:text-[17px]">
                         {member.name}
                       </h3>
                       <p className="mt-[2px] truncate text-[13px] text-[var(--color-muted)]">

@@ -24,7 +24,7 @@ const BookCard = ({ id, title, author, genre, availableCopies, coverImage }: Boo
 
         <Badge available={availableCopies > 0} className="self-start" />
 
-        <h2 className="font-serif text-[20px] leading-[1.45] font-medium text-[var(--color-text)]">
+        <h2 className="font-sans text-[20px] leading-[1.45] font-medium text-[var(--color-text)]">
           {title}
         </h2>
         <p className="text-[14px] leading-[1.45] text-[var(--color-muted)]">{author}</p>
